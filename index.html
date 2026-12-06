@@ -920,14 +920,6 @@
           L'accesso è consentito esclusivamente ai membri autorizzati di <strong>ZERO FLASH</strong> con credenziali rilasciate dall'Admin Supremo.
         </p>
 
-        <!-- Box Credenziali di Test -->
-        <div class="p-3.5 bg-editorial-cream dark:bg-[#0D1117] border border-dashed border-[#C7C3BA] dark:border-[#303846] font-mono text-[11px] space-y-1.5">
-          <div class="font-bold uppercase text-[#141414] dark:text-white tracking-wider">Credenziali preimpostate per test:</div>
-          <div>• <span class="text-editorial-red font-bold">Admin Supremo:</span> <code class="bg-black/5 dark:bg-white/10 px-1">direttore</code> / <code class="bg-black/5 dark:bg-white/10 px-1">zeroflash2026</code></div>
-          <div>• <span class="font-semibold">Admin:</span> <code class="bg-black/5 dark:bg-white/10 px-1">caporedattore</code> / <code class="bg-black/5 dark:bg-white/10 px-1">admin123</code></div>
-          <div>• <span class="font-semibold">Giornalista:</span> <code class="bg-black/5 dark:bg-white/10 px-1">giornalista</code> / <code class="bg-black/5 dark:bg-white/10 px-1">press123</code></div>
-        </div>
-
         <div id="loginErrorMsg" class="hidden p-2.5 bg-editorial-red/10 border-l-4 border-editorial-red text-editorial-red font-mono text-xs">
           Credenziali non valide o account non autorizzato.
         </div>
@@ -1117,7 +1109,7 @@
   <!-- JAVASCRIPT: STATO PERSISTENTE, AUTENTICAZIONE E LOGICHE EDITORIALI    -->
   <!-- ===================================================================== -->
   <script>
-    const STORAGE_KEY = 'zeroflash_editorial_state_v2';
+    const STORAGE_KEY = 'zeroflash_v3_prod';
 
     const CATEGORIES = [
       'CRONACA',
@@ -1128,12 +1120,10 @@
       'INCHIESTE E APPROFONDIMENTI'
     ];
 
-    // Stato iniziale predefinito
+    // Stato iniziale predefinito: solo l'account Admin Supremo configurato
     const DEFAULT_STATE = {
       users: [
-        { id: 'u1', username: 'direttore', password: 'zeroflash2026', role: 'supreme', displayName: 'Direttore ZeroCity' },
-        { id: 'u2', username: 'caporedattore', password: 'admin123', role: 'admin', displayName: 'Caporedattore' },
-        { id: 'u3', username: 'giornalista', password: 'press123', role: 'journalist', displayName: 'Inviato ZeroFlash' }
+        { id: 'u_supreme', username: '_imIdontremember', password: 'dirzeroflash2026', role: 'supreme', displayName: 'Direttore' }
       ],
       articles: [
         {
@@ -1260,15 +1250,21 @@
         footerDraftNote: 'Fase 1 — bozza grafica. Tutti i contenuti sono segnaposto.'
       },
       media: {
-        heroImg: '',
-        logoImg: '',
+        heroImg: '2026-12-06_15.30.37.jpg',
+        logoImg: 'Logo Minecraft Zero Flash News.png',
         categoryImages: {}
       }
     };
 
-    // Caricamento stato da localStorage
+    // Pulizia automatica eventuali vecchi dati demo dalle versioni precedenti e caricamento stato v3
     function loadState() {
       try {
+        ['zeroflash_editorial_state_v1', 'zeroflash_editorial_state_v2'].forEach(oldKey => {
+          if (localStorage.getItem(oldKey)) {
+            localStorage.removeItem(oldKey);
+          }
+        });
+
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
