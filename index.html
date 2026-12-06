@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO FLASH — Testata giornalistica della community ZeroCity</title>
+
+  <!-- Google Fonts: Inter (Sans), Newsreader (Serif editoriale), JetBrains Mono (Monospace tecnico) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            editorial: {
+              cream: '#FAF9F6',
+              darkBg: '#0D1117',
+              darkSurface: '#141922',
+              darkCard: '#181E29',
+              red: '#C81E1E',
+              borderLight: '#E5E2DC',
+              borderDark: '#2A313D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pattern griglia tecnica per Hero Banner */
+    .hero-grid-pattern {
+      background-color: #0D1117;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(13, 17, 23, 0.15) 0%, rgba(7, 9, 13, 0.85) 100%);
+      background-size: 46px 46px, 46px 46px, 100% 100%;
+    }
+
+    /* Pattern griglia tecnica per segnaposto immagini delle schede (Tema Chiaro) */
+    .card-grid-pattern {
+      background-color: #F2F1EE;
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Pattern griglia tecnica per segnaposto immagini delle schede (Tema Scuro) */
+    .dark .card-grid-pattern {
+      background-color: #1A202C;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Titolo monumentale con peso visivo compatto */
+    .masthead-title {
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 0.92;
+    }
+
+    /* Effetto hover e stato evidenziato della seconda card come negli screenshot */
+    .news-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .news-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.08);
+    }
+    .dark .news-card:hover {
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Evidenziazione campi modificabili in modalità Modifica Sito */
+    .site-edit-active [data-editable-key] {
+      outline: 2px dashed #C81E1E;
+      outline-offset: 4px;
+      cursor: text;
+      transition: background-color 0.15s ease;
+    }
+    .site-edit-active [data-editable-key]:hover {
+      background-color: rgba(200, 30, 30, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-editorial-cream text-[#141414] dark:bg-editorial-darkBg dark:text-[#F3F4F6] font-sans antialiased transition-colors duration-200 selection:bg-editorial-red selection:text-white">
+
+  <!-- Input file nascosto per caricare immagini (logo, hero, categorie, articoli) -->
+  <input type="file" id="hiddenImageUploader" accept="image/*" class="hidden" />
+
+  <!-- Banner fisso attivo SOLO quando l'Admin Supremo abilita la modalità Modifica Sito -->
+  <div id="liveEditBanner" class="hidden sticky top-0 z-50 bg-editorial-red text-white border-b border-black/20 shadow-md">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2 py-0.5 bg-black/25 font-mono text-[10px] font-bold uppercase tracking-widest">MODALITÀ MODIFICA SITO ATTIVA</span>
+        <span class="text-xs sm:text-[13px] font-medium">Clicca sui testi evidenziati per modificarli direttamente, carica foto o gestisci le immagini delle categorie.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openCategoryImagesModalBtn" type="button" class="px-3 py-1 bg-white/15 hover:bg-white/25 border border-white/40 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer">
+          Immagini Categorie
+        </button>
+        <button id="toggleBreakingBannerBtn" type="button" class="px-3 py-1 bg-white/15 hover:bg-white/25 border border-white/40 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer">
+          Fascia Ultim'ora: ON
+        </button>
+        <button id="saveAndExitEditBtn" type="button" class="px-3.5 py-1 bg-white text-[#141414] hover:bg-neutral-100 font-mono font-bold text-[11px] uppercase tracking-wider transition-colors cursor-pointer">
+          Salva e Chiudi Modifica
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP UTILITY BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header id="top" class="bg-editorial-cream dark:bg-[#0B0E14] border-b border-editorial-borderLight dark:border-editorial-borderDark transition-colors">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 min-h-12 py-1.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Data a sinistra -->
+      <div class="flex items-center gap-3">
+        <span data-editable-key="topDate" class="font-mono text-[11px] sm:text-xs text-[#4B5563] dark:text-[#9CA3AF] tracking-tight">
+          Domenica 6 Dicembre 2026
+        </span>
+        <span id="loggedUserBadge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 dark:bg-emerald-600"></span>
+          <span id="loggedUserText"></span>
+        </span>
+      </div>
+
+      <!-- Pulsanti a destra -->
+      <div class="flex items-center flex-wrap gap-2 shrink-0">
+        <!-- Pulsante esclusivo Admin Supremo: Modifica sito -->
+        <button
+          id="supremeEditSiteBtn"
+          type="button"
+          class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-editorial-red hover:bg-red-700 text-white font-mono text-[11px] sm:text-xs font-medium transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span>Modifica sito</span>
+        </button>
+
+        <!-- Pulsante Area Personale (visibile se loggato) -->
+        <button
+          id="openDashboardBtn"
+          type="button"
+          class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:opacity-90 font-mono text-[11px] sm:text-xs font-medium transition-opacity cursor-pointer"
+        >
+          <span>Area Personale</span>
+          <span id="pendingCountPill" class="hidden px-1.5 py-0.2 rounded-full bg-editorial-red text-white text-[10px]">0</span>
+        </button>
+
+        <!-- Pulsante Accesso Redazione / Esci -->
+        <button
+          id="staffAuthBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/80 dark:bg-[#141922] hover:bg-white dark:hover:bg-[#1D2432] text-[#1F2937] dark:text-[#E5E7EB] font-mono text-[11px] sm:text-xs transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="staffAuthBtnLabel">Accesso Redazione</span>
+        </button>
+
+        <button
+          id="openNotesBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/80 dark:bg-[#141922] hover:bg-white dark:hover:bg-[#1D2432] text-[#1F2937] dark:text-[#E5E7EB] font-mono text-[11px] sm:text-xs transition-colors cursor-pointer"
+        >
+          Note sulla proposta grafica
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Cambia tema chiaro/scuro"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/80 dark:bg-[#141922] hover:bg-white dark:hover:bg-[#1D2432] text-[#1F2937] dark:text-[#E5E7EB] font-mono text-[11px] sm:text-xs transition-colors cursor-pointer"
+        >
+          <!-- Icona Sole (visibile in modalità chiara) -->
+          <svg id="sunIcon" class="w-3.5 h-3.5 text-[#1F2937]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <!-- Icona Luna (visibile in modalità scura) -->
+          <svg id="moonIcon" class="w-3.5 h-3.5 text-[#E5E7EB] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="themeLabel">Chiaro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO BANNER                                                        -->
+  <!-- ===================================================================== -->
+  <section class="hero-grid-pattern relative w-full text-white overflow-hidden">
+    <!-- Contenitore immagine hero opzionale caricata dall'Admin Supremo -->
+    <img id="heroUploadedImg" src="" alt="Fotografia di ZeroCity" class="hidden absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none" />
+
+    <div class="relative max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-11 pb-10 sm:pb-14 min-h-[340px] sm:min-h-[430px] flex flex-col justify-between">
+      <!-- Riga superiore Hero: Box segnaposto Fotografia ZeroCity in alto a destra -->
+      <div class="flex justify-end">
+        <button
+          type="button"
+          data-upload-target="hero"
+          title="Clicca per caricare la fotografia di ZeroCity (richiede accesso Admin Supremo o modalità Modifica Sito)"
+          class="group inline-flex items-center gap-2.5 px-4 py-2.5 border border-dashed border-white/45 hover:border-white/80 bg-[#0D1117]/65 backdrop-blur-[2px] text-white/85 hover:text-white font-mono text-[11px] sm:text-xs transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-white/75 group-hover:text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+            <circle cx="9" cy="9" r="2"></circle>
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+          </svg>
+          <span id="heroUploadLabel">«Fotografia di ZeroCity — da caricare»</span>
+        </button>
+      </div>
+
+      <!-- Riga inferiore Hero: Logo segnaposto + Testata ZERO FLASH -->
+      <div class="mt-16 sm:mt-24 flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
+        <!-- Box quadrato logo segnaposto -->
+        <button
+          type="button"
+          data-upload-target="logo"
+          title="Clicca per caricare il logo Zero Flash"
+          class="relative w-28 h-28 sm:w-[132px] sm:h-[132px] shrink-0 border border-dashed border-white/45 hover:border-white/80 bg-[#0D1117]/55 flex items-center justify-center p-3 text-center transition-colors cursor-pointer overflow-hidden"
+        >
+          <img id="logoUploadedImg" src="" alt="Logo Zero Flash" class="hidden w-full h-full object-contain" />
+          <span id="logoPlaceholderText" class="font-mono text-[10px] sm:text-[11px] leading-relaxed text-white/80">
+            «Logo Zero Flash — da caricare»
+          </span>
+        </button>
+
+        <!-- Titolo monumentale e sottotitolo -->
+        <div class="flex flex-col justify-end">
+          <h1 data-editable-key="mastheadTitle" class="masthead-title text-white text-[3.1rem] sm:text-[5.25rem] lg:text-[6.4rem] uppercase">
+            ZERO FLASH
+          </h1>
+          <p data-editable-key="mastheadSubtitle" class="mt-2.5 sm:mt-3 font-mono text-[10px] sm:text-xs tracking-[0.26em] sm:tracking-[0.31em] text-white/80 uppercase">
+            TESTATA GIORNALISTICA DELLA COMMUNITY ZEROCITY
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. STICKY NAVIGATION BAR                                              -->
+  <!-- ===================================================================== -->
+  <nav class="sticky top-0 z-40 bg-white dark:bg-[#12161F] border-b border-editorial-borderLight dark:border-editorial-borderDark transition-colors">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+      <!-- Brand testuale a sinistra -->
+      <button type="button" id="brandResetBtn" class="font-sans font-black text-base sm:text-lg tracking-tight text-[#111111] dark:text-white uppercase shrink-0 cursor-pointer">
+        <span data-editable-key="navBrand">ZERO FLASH</span>
+      </button>
+
+      <!-- Voci di menu desktop a destra -->
+      <div class="hidden md:flex items-center gap-6 lg:gap-7 h-full text-[13.5px]">
+        <button
+          type="button"
+          data-view-link="home"
+          class="nav-link relative h-full inline-flex items-center font-medium text-editorial-red border-b-2 border-editorial-red transition-colors cursor-pointer"
+        >
+          Homepage
+        </button>
+        <button
+          type="button"
+          data-view-link="latest"
+          class="nav-link relative h-full inline-flex items-center font-normal text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red dark:hover:text-editorial-red border-b-2 border-transparent transition-colors cursor-pointer"
+        >
+          Ultime notizie
+        </button>
+
+        <!-- Dropdown Categorie -->
+        <div class="relative h-full inline-flex items-center" id="categoriesDropdownWrapper">
+          <button
+            id="categoriesDropdownBtn"
+            type="button"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 h-full font-normal text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red dark:hover:text-editorial-red transition-colors cursor-pointer"
+          >
+            <span>Categorie</span>
+            <svg id="categoriesChevron" class="w-3.5 h-3.5 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+
+          <!-- Pannello Dropdown -->
+          <div
+            id="categoriesDropdownMenu"
+            class="hidden absolute right-0 top-[calc(100%+1px)] w-64 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark shadow-lg py-1.5 z-50"
+          >
+            <button type="button" data-filter-category="ALL" class="w-full text-left px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-editorial-red hover:bg-editorial-cream dark:hover:bg-[#222A38] transition-colors cursor-pointer">
+              Tutte le categorie
+            </button>
+            <div class="my-1 border-t border-editorial-borderLight dark:border-editorial-borderDark"></div>
+            <button type="button" data-filter-category="CRONACA" class="w-full text-left px-4 py-2 text-[13px] text-[#1F2937] dark:text-[#E5E7EB] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red transition-colors cursor-pointer">
+              Cronaca
+            </button>
+            <button type="button" data-filter-category="POLITICA E ISTITUZIONI" class="w-full text-left px-4 py-2 text-[13px] text-[#1F2937] dark:text-[#E5E7EB] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red transition-colors cursor-pointer">
+              Politica e istituzioni
+            </button>
+            <button type="button" data-filter-category="ECONOMIA E COMMERCIO" class="w-full text-left px-4 py-2 text-[13px] text-[#1F2937] dark:text-[#E5E7EB] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red transition-colors cursor-pointer">
+              Economia e commercio
+            </button>
+            <button type="button" data-filter-category="EVENTI E MANIFESTAZIONI" class="w-full text-left px-4 py-2 text-[13px] text-[#1F2937] dark:text-[#E5E7EB] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red transition-colors cursor-pointer">
+              Eventi e manifestazioni
+            </button>
+            <button type="button" data-filter-category="COMUNICATI UFFICIALI" class="w-full text-left px-4 py-2 text-[13px] text-[#1F2937] dark:text-[#E5E7EB] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red transition-colors cursor-pointer">
+              Comunicati ufficiali
+            </button>
+            <button type="button" data-filter-category="INCHIESTE E APPROFONDIMENTI" class="w-full text-left px-4 py-2 text-[13px] text-[#1F2937] dark:text-[#E5E7EB] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red transition-colors cursor-pointer">
+              Inchieste e approfondimenti
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-view-link="archive"
+          class="nav-link relative h-full inline-flex items-center font-normal text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red dark:hover:text-editorial-red border-b-2 border-transparent transition-colors cursor-pointer"
+        >
+          Archivio
+        </button>
+
+        <button
+          type="button"
+          data-view-link="apply"
+          class="nav-link relative h-full inline-flex items-center font-normal text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red dark:hover:text-editorial-red border-b-2 border-transparent transition-colors cursor-pointer"
+        >
+          Candidature Staff
+        </button>
+
+        <button
+          type="button"
+          id="navRedazioneBtn"
+          class="nav-link relative h-full inline-flex items-center font-normal text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red dark:hover:text-editorial-red border-b-2 border-transparent transition-colors cursor-pointer"
+        >
+          Redazione
+        </button>
+
+        <a
+          href="#footer"
+          class="nav-link relative h-full inline-flex items-center font-normal text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red dark:hover:text-editorial-red border-b-2 border-transparent transition-colors"
+        >
+          Chi siamo
+        </a>
+      </div>
+
+      <!-- Pulsante menu mobile -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="Apri menu di navigazione"
+        class="md:hidden p-2 rounded border border-editorial-borderLight dark:border-editorial-borderDark text-[#1F2937] dark:text-[#E5E7EB]"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menu Mobile a scomparsa -->
+    <div id="mobileMenuPanel" class="hidden md:hidden bg-white dark:bg-[#12161F] border-t border-editorial-borderLight dark:border-editorial-borderDark px-4 py-3 space-y-2">
+      <button type="button" data-view-link="home" class="block w-full text-left py-1.5 text-sm font-medium text-editorial-red">Homepage</button>
+      <button type="button" data-view-link="latest" class="block w-full text-left py-1.5 text-sm text-[#1F2937] dark:text-[#D1D5DB]">Ultime notizie</button>
+      <div class="pt-1 pb-1 border-y border-editorial-borderLight dark:border-editorial-borderDark">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1.5">Categorie</p>
+        <div class="grid grid-cols-1 gap-1 pl-2">
+          <button type="button" data-filter-category="CRONACA" class="text-left py-1 text-xs text-[#374151] dark:text-[#D1D5DB]">Cronaca</button>
+          <button type="button" data-filter-category="POLITICA E ISTITUZIONI" class="text-left py-1 text-xs text-[#374151] dark:text-[#D1D5DB]">Politica e istituzioni</button>
+          <button type="button" data-filter-category="ECONOMIA E COMMERCIO" class="text-left py-1 text-xs text-[#374151] dark:text-[#D1D5DB]">Economia e commercio</button>
+          <button type="button" data-filter-category="EVENTI E MANIFESTAZIONI" class="text-left py-1 text-xs text-[#374151] dark:text-[#D1D5DB]">Eventi e manifestazioni</button>
+          <button type="button" data-filter-category="COMUNICATI UFFICIALI" class="text-left py-1 text-xs text-[#374151] dark:text-[#D1D5DB]">Comunicati ufficiali</button>
+          <button type="button" data-filter-category="INCHIESTE E APPROFONDIMENTI" class="text-left py-1 text-xs text-[#374151] dark:text-[#D1D5DB]">Inchieste e approfondimenti</button>
+        </div>
+      </div>
+      <button type="button" data-view-link="archive" class="block w-full text-left py-1.5 text-sm text-[#1F2937] dark:text-[#D1D5DB]">Archivio</button>
+      <button type="button" data-view-link="apply" class="block w-full text-left py-1.5 text-sm font-medium text-editorial-red">Candidature Staff</button>
+      <button type="button" id="mobileRedazioneBtn" class="block w-full text-left py-1.5 text-sm text-[#1F2937] dark:text-[#D1D5DB]">Redazione (Login / Area Personale)</button>
+      <a href="#footer" class="block py-1.5 text-sm text-[#1F2937] dark:text-[#D1D5DB]">Chi siamo</a>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- 4. FASCIA ULTIM'ORA (BREAKING NEWS BAR)                               -->
+  <!-- ===================================================================== -->
+  <div id="breakingNewsBar" class="bg-[#FBFBF9] dark:bg-[#151A24] border-b border-editorial-borderLight dark:border-editorial-borderDark transition-colors">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <!-- Badge + Testo ultim'ora -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-editorial-red text-white font-mono font-bold text-[10px] sm:text-[11px] tracking-[0.12em] uppercase shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-white/90 animate-pulse"></span>
+          ULTIM'ORA
+        </span>
+        <span data-editable-key="breakingText" class="text-[13px] sm:text-[13.5px] font-medium text-[#18181B] dark:text-[#F3F4F6]">
+          Testo segnaposto dell'ultim'ora
+        </span>
+      </div>
+
+      <!-- Nota tecnica a destra -->
+      <div data-editable-key="breakingNote" class="font-mono text-[10.5px] sm:text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+        Esempio — la fascia sarà visibile solo quando la redazione la attiva
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5A. VISTA PRINCIPALE — GRIGLIA NOTIZIE (HOMEPAGE / ARCHIVIO / CATEG.) -->
+  <!-- ===================================================================== -->
+  <main id="homeView" class="max-w-[1320px] mx-auto px-4 sm:px-8 pt-10 sm:pt-12 pb-16 sm:pb-20">
+    <!-- Intestazione sezione -->
+    <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 pb-3.5 border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB]">
+      <div class="flex items-center flex-wrap gap-3">
+        <h2 id="sectionHeading" data-editable-key="sectionTitle" class="font-serif font-bold text-[1.75rem] sm:text-[2.1rem] tracking-tight text-[#141414] dark:text-white leading-none">
+          Notizie
+        </h2>
+        <!-- Pill filtro attivo -->
+        <button
+          id="activeFilterBadge"
+          type="button"
+          class="hidden items-center gap-1.5 px-2.5 py-1 rounded bg-editorial-red/10 text-editorial-red font-mono text-[11px] uppercase cursor-pointer hover:bg-editorial-red/20 transition-colors"
+        >
+          <span id="activeFilterText"></span>
+          <span>×</span>
+        </button>
+      </div>
+
+      <p data-editable-key="sectionSubtitle" class="font-mono text-[11px] sm:text-xs text-[#52525B] dark:text-[#9CA3AF]">
+        Schede segnaposto — nessun contenuto reale
+      </p>
+    </div>
+
+    <!-- Griglia responsive a 3 colonne -->
+    <div id="newsGrid" class="mt-7 sm:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+      <!-- Schede generate via JS -->
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 5B. VISTA ARTICOLO COMPLETO STILIZZATO PER CATEGORIA                  -->
+  <!-- ===================================================================== -->
+  <section id="articleView" class="hidden max-w-[960px] mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-20">
+    <!-- Barra superiore articolo con Torna alla Homepage e Modifica Rapida Admin -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button
+        id="backToHomeFromArticleBtn"
+        type="button"
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#1F2937] dark:text-[#E5E7EB] hover:text-editorial-red transition-colors cursor-pointer"
+      >
+        <span>←</span>
+        <span>Torna alla Homepage</span>
+      </button>
+
+      <button
+        id="quickEditArticleBtn"
+        type="button"
+        class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-xs uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+      >
+        <span>✎ Modifica questo articolo</span>
+      </button>
+    </div>
+
+    <!-- Header editoriale articolo -->
+    <article class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden">
+      <div class="p-6 sm:p-10 pb-6 sm:pb-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="artViewCategory" class="px-2.5 py-1 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[11px] tracking-[0.14em] uppercase">
+            CATEGORIA
+          </span>
+          <span id="artViewDate" class="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+            Data pubblicazione
+          </span>
+        </div>
+
+        <h1 id="artViewTitle" class="font-serif font-bold text-3xl sm:text-5xl leading-[1.12] tracking-tight text-[#141414] dark:text-white">
+          Titolo articolo
+        </h1>
+
+        <p id="artViewExcerpt" class="mt-5 text-base sm:text-lg leading-relaxed text-[#374151] dark:text-[#D1D5DB] border-l-4 border-editorial-red pl-4 italic font-serif">
+          Sommario in evidenza
+        </p>
+
+        <div class="mt-6 pt-4 border-t border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#52525B] dark:text-[#9CA3AF]">
+          <div>
+            A cura della Redazione — <strong id="artViewAuthor" class="text-[#141414] dark:text-white uppercase">REDAZIONE</strong>
+          </div>
+          <div>ZERO FLASH • ZEROCITY</div>
+        </div>
+      </div>
+
+      <!-- Immagine copertina associata alla categoria o personalizzata -->
+      <div id="artViewImageContainer" class="card-grid-pattern relative w-full h-64 sm:h-[400px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex flex-col items-center justify-center overflow-hidden">
+        <!-- Popolato dinamicamente -->
+      </div>
+
+      <!-- Corpo completo della news -->
+      <div id="artViewBody" class="p-6 sm:p-10 space-y-5 text-[15.5px] sm:text-[17px] leading-[1.8] text-[#1F2937] dark:text-[#E5E7EB]">
+        <!-- Paragrafi articolo -->
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5C. VISTA PUBBLICA: CANDIDATURE STAFF                                 -->
+  <!-- ===================================================================== -->
+  <section id="applyView" class="hidden max-w-[920px] mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-20">
+    <div class="flex items-center justify-between pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button
+        id="backToHomeFromApplyBtn"
+        type="button"
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#1F2937] dark:text-[#E5E7EB] hover:text-editorial-red transition-colors cursor-pointer"
+      >
+        <span>←</span>
+        <span>Torna alla Homepage</span>
+      </button>
+      <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-red">RECLUTAMENTO REDAZIONE</span>
+    </div>
+
+    <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10">
+      <div class="border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB] pb-5 mb-7">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-editorial-red block mb-1.5">ENTRA NEL TEAM DI ZERO FLASH</span>
+        <h2 data-editable-key="applyPageTitle" class="font-serif font-bold text-3xl sm:text-4xl text-[#141414] dark:text-white">
+          Candidature Staff & Giornalisti
+        </h2>
+        <p data-editable-key="applyPageDesc" class="mt-2.5 text-sm sm:text-[15px] text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed">
+          Vuoi contribuire all'informazione della community ZeroCity? Compila il modulo sottostante con attenzione. Le domande vengono esaminate direttamente dalla Direzione di Zero Flash.
+        </p>
+      </div>
+
+      <!-- Messaggio di conferma invio candidatura -->
+      <div id="applySuccessBox" class="hidden mb-6 p-4 border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm">
+        <strong class="font-mono uppercase text-xs block mb-1">Candidatura inviata con successo</strong>
+        La tua richiesta è stata registrata e trasmessa alla Direzione. Se selezionato, riceverai le credenziali riservate per accedere all'Area Personale.
+      </div>
+
+      <form id="staffApplicationForm" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+              Nome / Nickname in ZeroCity *
+            </label>
+            <input
+              type="text"
+              id="appCandidateName"
+              required
+              placeholder="Es. Marco Rossi / @marco_zc"
+              class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"
+            />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+              Contatto (Discord / Email) *
+            </label>
+            <input
+              type="text"
+              id="appCandidateContact"
+              required
+              placeholder="Es. utente#0000 oppure nome@email.it"
+              class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"
+            />
+          </div>
+        </div>
+
+        <!-- Domande dinamiche personalizzabili dall'Admin Supremo -->
+        <div id="dynamicApplicationQuestionsContainer" class="space-y-5 pt-2">
+          <!-- Renderizzate dinamicamente via JS -->
+        </div>
+
+        <div class="pt-3 flex items-center justify-between flex-wrap gap-4 border-t border-editorial-borderLight dark:border-editorial-borderDark">
+          <span class="font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+            Tutti i campi contrassegnati con * sono obbligatori.
+          </span>
+          <button
+            type="submit"
+            class="px-6 py-3 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red dark:hover:bg-editorial-red dark:hover:text-white font-mono text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer"
+          >
+            Invia Candidatura alla Redazione
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5D. VISTA RISERVATA: AREA PERSONALE & PANNELLO GESTIONALE             -->
+  <!-- ===================================================================== -->
+  <section id="dashboardView" class="hidden max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-20">
+    <!-- Top bar Area Personale -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-7 border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB]">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span id="dashRoleBadge" class="px-2.5 py-0.5 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase tracking-widest">
+            RUOLO
+          </span>
+          <span class="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">AREA RISERVATA REDAZIONE</span>
+        </div>
+        <h2 class="font-serif font-bold text-2xl sm:text-4xl text-[#141414] dark:text-white mt-1">
+          Spazio Personale — <span id="dashUserDisplayName">Utente</span>
+        </h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          id="backToSiteFromDashBtn"
+          type="button"
+          class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard font-mono text-xs uppercase tracking-wider hover:border-[#141414] dark:hover:border-white transition-colors cursor-pointer"
+        >
+          ← Torna al Giornale
+        </button>
+        <button
+          id="dashLogoutBtn"
+          type="button"
+          class="px-4 py-2 bg-editorial-red text-white font-mono text-xs uppercase tracking-wider hover:bg-red-700 transition-colors cursor-pointer"
+        >
+          Disconnetti
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigazione a schede dell'Area Personale (filtrata in base al ruolo) -->
+    <div id="dashTabsBar" class="flex flex-wrap gap-2 pb-6 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button type="button" data-dash-tab="createNews" class="dash-tab-btn px-4 py-2 font-mono text-xs uppercase tracking-wider bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer">
+        ✍ Crea News & Mie Bozze
+      </button>
+      <button type="button" data-dash-tab="reviewNews" class="dash-tab-btn hidden px-4 py-2 font-mono text-xs uppercase tracking-wider border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard cursor-pointer">
+        ✓ Approva / Modifica News <span id="tabReviewCount" class="ml-1 px-1.5 py-0.2 bg-editorial-red text-white text-[10px]">0</span>
+      </button>
+      <button type="button" data-dash-tab="applications" class="dash-tab-btn hidden px-4 py-2 font-mono text-xs uppercase tracking-wider border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard cursor-pointer">
+        📋 Candidature Staff <span id="tabAppsCount" class="ml-1 px-1.5 py-0.2 bg-neutral-700 text-white text-[10px]">0</span>
+      </button>
+      <button type="button" data-dash-tab="teamManage" class="dash-tab-btn hidden px-4 py-2 font-mono text-xs uppercase tracking-wider border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard cursor-pointer">
+        🛡 Gestione Team & Permessi
+      </button>
+    </div>
+
+    <!-- TAB 1: CREA NEWS + STORICO PERSONALE (Giornalista, Admin, Admin Supremo) -->
+    <div id="tabPanel-createNews" class="dash-panel grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Form Crea News (7 colonne) -->
+      <div class="lg:col-span-7 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+        <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-6">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">REDAZIONE ARTICOLI</span>
+          <h3 class="font-serif font-bold text-2xl text-[#141414] dark:text-white mt-0.5">Crea news</h3>
+          <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+            Compila tutti i campi. Una volta inviata, la news verrà trasmessa agli Admin per la revisione e l'approvazione finale.
+          </p>
+        </div>
+
+        <div id="createNewsFeedback" class="hidden mb-5 p-3.5 border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-xs font-mono"></div>
+
+        <form id="createNewsForm" class="space-y-4">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Titolo *</label>
+            <input type="text" id="newArtTitle" required placeholder="Inserisci il titolo dell'articolo..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Categoria *</label>
+              <select id="newArtCategory" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red">
+                <option value="CRONACA">Cronaca</option>
+                <option value="POLITICA E ISTITUZIONI">Politica e istituzioni</option>
+                <option value="ECONOMIA E COMMERCIO">Economia e commercio</option>
+                <option value="EVENTI E MANIFESTAZIONI">Eventi e manifestazioni</option>
+                <option value="COMUNICATI UFFICIALI">Comunicati ufficiali</option>
+                <option value="INCHIESTE E APPROFONDIMENTI">Inchieste e approfondimenti</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Data *</label>
+              <input type="text" id="newArtDate" required value="6 Dicembre 2026" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Anteprima (Sommario breve per la card in Homepage) *</label>
+            <textarea id="newArtExcerpt" rows="2" required placeholder="Breve descrizione che comparirà nella scheda della homepage..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">News (Testo completo dell'articolo) *</label>
+            <textarea id="newArtBody" rows="7" required placeholder="Scrivi qui l'intero contenuto dell'articolo..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer">
+              Invia News agli Admin
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Storico articoli dell'utente loggato (5 colonne) -->
+      <div class="lg:col-span-5 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+        <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-5">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#6B7280]">ARCHIVIO PERSONALE</span>
+          <h3 class="font-serif font-bold text-xl text-[#141414] dark:text-white mt-0.5">Le tue news inviate</h3>
+        </div>
+        <div id="myArticlesList" class="space-y-3.5 max-h-[540px] overflow-y-auto pr-1">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: APPROVA / MODIFICA NEWS (Admin e Admin Supremo) -->
+    <div id="tabPanel-reviewNews" class="dash-panel hidden space-y-6">
+      <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-6">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">CONTROLLO EDITORIALE</span>
+            <h3 class="font-serif font-bold text-2xl text-[#141414] dark:text-white mt-0.5">Coda Approvazione & Gestione Articoli</h3>
+            <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+              Approva o rifiuta gli articoli inviati dai giornalisti oppure modifica qualsiasi articolo già pubblicato.
+            </p>
+          </div>
+        </div>
+        <div id="adminArticlesList" class="space-y-4">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CANDIDATURE STAFF + EDITOR DOMANDE (Admin vede, Admin Supremo accetta/rifiuta e modifica domande) -->
+    <div id="tabPanel-applications" class="dash-panel hidden space-y-8">
+      <!-- Sezione esclusiva Admin Supremo: Editor Domande Candidatura -->
+      <div id="supremeQuestionsEditorBox" class="hidden bg-white dark:bg-editorial-darkCard border-2 border-editorial-red/50 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-5">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red font-bold">ESCLUSIVA ADMIN SUPREMO</span>
+            <h3 class="font-serif font-bold text-2xl text-[#141414] dark:text-white mt-0.5">Modifica Domande Candidatura</h3>
+            <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+              Aggiungi, modifica o rimuovi le domande che appaiono nella pagina pubblica "Candidature Staff".
+            </p>
+          </div>
+          <button id="addQuestionBtn" type="button" class="px-3.5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-xs uppercase tracking-wider cursor-pointer">
+            + Aggiungi Domanda
+          </button>
+        </div>
+
+        <div id="questionsEditorList" class="space-y-3">
+          <!-- Popolato via JS -->
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
+          <span id="questionsSavedNotice" class="font-mono text-xs text-emerald-600 dark:text-emerald-400"></span>
+          <button id="saveQuestionsBtn" type="button" class="px-5 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+            Salva Domande Modulo
+          </button>
+        </div>
+      </div>
+
+      <!-- Elenco Candidature Ricevute -->
+      <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+        <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-6">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">SELEZIONE PERSONALE</span>
+          <h3 class="font-serif font-bold text-2xl text-[#141414] dark:text-white mt-0.5">Candidature Staff Ricevute</h3>
+          <p id="applicationsSubtitleNote" class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+            Elenco delle richieste inviate dagli utenti della community ZeroCity.
+          </p>
+        </div>
+        <div id="applicationsListContainer" class="space-y-4">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PANNELLO GESTIONALE TEAM & PERMESSI (Esclusiva Admin Supremo) -->
+    <div id="tabPanel-teamManage" class="dash-panel hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Crea nuovo collaboratore (5 colonne) -->
+        <div class="lg:col-span-5 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red font-bold">ADMIN SUPREMO</span>
+          <h3 class="font-serif font-bold text-2xl text-[#141414] dark:text-white mt-0.5 mb-1">Aggiungi Collaboratore</h3>
+          <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-5">
+            Crea un account riservato decidendo username, password e livello di permessi.
+          </p>
+
+          <form id="createMemberForm" class="space-y-4">
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Nome Visualizzato / Firma *</label>
+              <input type="text" id="newMemberDisplayName" required placeholder="Es. Luca Bianchi" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Username di Accesso *</label>
+              <input type="text" id="newMemberUsername" required placeholder="Es. luca.press" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Password *</label>
+              <input type="text" id="newMemberPassword" required placeholder="Imposta password..." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Ruolo e Permessi *</label>
+              <select id="newMemberRole" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+                <option value="journalist">Giornalista (Crea news e invia per approvazione)</option>
+                <option value="admin">Admin (Approva/Modifica news e visualizza candidature)</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-xs font-bold uppercase tracking-widest hover:bg-editorial-red dark:hover:bg-editorial-red dark:hover:text-white transition-colors cursor-pointer">
+              Crea Account Membro
+            </button>
+          </form>
+
+          <!-- Ripristino dati di fabbrica -->
+          <div class="mt-8 pt-5 border-t border-editorial-borderLight dark:border-editorial-borderDark">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-2">MANUTENZIONE SISTEMA</p>
+            <button id="resetAllDataBtn" type="button" class="w-full py-2 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer">
+              Ripristina dati iniziali
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista membri attivi (7 colonne) -->
+        <div class="lg:col-span-7 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+          <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-5">
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">ORGANICO REDAZIONE</span>
+            <h3 class="font-serif font-bold text-2xl text-[#141414] dark:text-white mt-0.5">Gestione Permessi & Credenziali</h3>
+            <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
+              Modifica ruoli, cambia username/password ai collaboratori o rimuovi gli accessi.
+            </p>
+          </div>
+          <div id="teamMembersList" class="space-y-3.5">
+            <!-- Popolato via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. FOOTER                                                             -->
+  <!-- ===================================================================== -->
+  <footer id="footer" class="border-t-[1.5px] border-[#141414] dark:border-[#E5E7EB] bg-editorial-cream dark:bg-[#0B0E14] transition-colors">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
+        <!-- Colonna sinistra ampia (6 colonne su 12) -->
+        <div class="md:col-span-6 flex flex-col items-start">
+          <div data-editable-key="footerBrand" class="font-sans font-black text-xl sm:text-2xl tracking-tight text-[#111111] dark:text-white uppercase">
+            ZERO FLASH
+          </div>
+          <p data-editable-key="footerDesc" class="mt-2.5 text-[13.5px] text-[#4B5563] dark:text-[#9CA3AF]">
+            Testata giornalistica della community ZeroCity.
+          </p>
+
+          <!-- Box con bordo tratteggiato sottile -->
+          <div data-editable-key="footerDraftNote" class="mt-6 px-3.5 py-2.5 border border-dashed border-[#D1CFC9] dark:border-[#303846] bg-white/50 dark:bg-[#141922]/60 font-mono text-[11px] text-[#52525B] dark:text-[#9CA3AF]">
+            Fase 1 — bozza grafica. Tutti i contenuti sono segnaposto.
+          </div>
+        </div>
+
+        <!-- Colonna centrale: CATEGORIE (3 colonne su 12) -->
+        <div class="md:col-span-3">
+          <h3 class="font-mono font-semibold text-[11px] tracking-[0.18em] text-[#52525B] dark:text-[#9CA3AF] uppercase">
+            CATEGORIE
+          </h3>
+          <ul class="mt-4 space-y-2.5 text-[13.5px] text-[#1F2937] dark:text-[#D1D5DB]">
+            <li><button type="button" data-filter-category="CRONACA" class="hover:text-editorial-red transition-colors cursor-pointer text-left">Cronaca</button></li>
+            <li><button type="button" data-filter-category="POLITICA E ISTITUZIONI" class="hover:text-editorial-red transition-colors cursor-pointer text-left">Politica e istituzioni</button></li>
+            <li><button type="button" data-filter-category="ECONOMIA E COMMERCIO" class="hover:text-editorial-red transition-colors cursor-pointer text-left">Economia e commercio</button></li>
+            <li><button type="button" data-filter-category="EVENTI E MANIFESTAZIONI" class="hover:text-editorial-red transition-colors cursor-pointer text-left">Eventi e manifestazioni</button></li>
+            <li><button type="button" data-filter-category="COMUNICATI UFFICIALI" class="hover:text-editorial-red transition-colors cursor-pointer text-left">Comunicati ufficiali</button></li>
+            <li><button type="button" data-filter-category="INCHIESTE E APPROFONDIMENTI" class="hover:text-editorial-red transition-colors cursor-pointer text-left">Inchieste e approfondimenti</button></li>
+          </ul>
+        </div>
+
+        <!-- Colonna destra: IL GIORNALE (3 colonne su 12) -->
+        <div class="md:col-span-3">
+          <h3 class="font-mono font-semibold text-[11px] tracking-[0.18em] text-[#52525B] dark:text-[#9CA3AF] uppercase">
+            IL GIORNALE
+          </h3>
+          <ul class="mt-4 space-y-2.5 text-[13.5px] text-[#1F2937] dark:text-[#D1D5DB]">
+            <li><button type="button" data-view-link="home" class="hover:text-editorial-red transition-colors cursor-pointer">Homepage</button></li>
+            <li><button type="button" data-view-link="latest" class="hover:text-editorial-red transition-colors cursor-pointer">Ultime notizie</button></li>
+            <li><button type="button" data-view-link="archive" class="hover:text-editorial-red transition-colors cursor-pointer">Archivio</button></li>
+            <li><button type="button" data-view-link="apply" class="hover:text-editorial-red transition-colors cursor-pointer">Candidature Staff</button></li>
+            <li><button type="button" id="footerRedazioneBtn" class="hover:text-editorial-red transition-colors cursor-pointer">Redazione (Accesso Riservato)</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 1: ACCESSO RISERVATO REDAZIONE (SOLO MEMBRI)                   -->
+  <!-- ===================================================================== -->
+  <div id="loginModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white dark:bg-[#161B24] border border-editorial-borderLight dark:border-editorial-borderDark shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-[#0D1117] text-white flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-editorial-red block">AREA RISERVATA</span>
+          <h3 class="font-serif font-bold text-xl mt-0.5">Accesso Redazione Zero Flash</h3>
+        </div>
+        <button id="closeLoginModalBtn" type="button" class="w-8 h-8 rounded-full border border-white/25 flex items-center justify-center text-white/80 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed">
+          L'accesso è consentito esclusivamente ai membri autorizzati di <strong>ZERO FLASH</strong> con credenziali rilasciate dall'Admin Supremo.
+        </p>
+
+        <!-- Box Credenziali di Test -->
+        <div class="p-3.5 bg-editorial-cream dark:bg-[#0D1117] border border-dashed border-[#C7C3BA] dark:border-[#303846] font-mono text-[11px] space-y-1.5">
+          <div class="font-bold uppercase text-[#141414] dark:text-white tracking-wider">Credenziali preimpostate per test:</div>
+          <div>• <span class="text-editorial-red font-bold">Admin Supremo:</span> <code class="bg-black/5 dark:bg-white/10 px-1">direttore</code> / <code class="bg-black/5 dark:bg-white/10 px-1">zeroflash2026</code></div>
+          <div>• <span class="font-semibold">Admin:</span> <code class="bg-black/5 dark:bg-white/10 px-1">caporedattore</code> / <code class="bg-black/5 dark:bg-white/10 px-1">admin123</code></div>
+          <div>• <span class="font-semibold">Giornalista:</span> <code class="bg-black/5 dark:bg-white/10 px-1">giornalista</code> / <code class="bg-black/5 dark:bg-white/10 px-1">press123</code></div>
+        </div>
+
+        <div id="loginErrorMsg" class="hidden p-2.5 bg-editorial-red/10 border-l-4 border-editorial-red text-editorial-red font-mono text-xs">
+          Credenziali non valide o account non autorizzato.
+        </div>
+
+        <form id="staffLoginForm" class="space-y-3.5">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Username</label>
+            <input type="text" id="loginUsernameInput" required autocomplete="username" placeholder="Inserisci username..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono focus:outline-none focus:border-editorial-red" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Password</label>
+            <input type="password" id="loginPasswordInput" required autocomplete="current-password" placeholder="Inserisci password..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono focus:outline-none focus:border-editorial-red" />
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red dark:hover:bg-editorial-red dark:hover:text-white font-mono text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer">
+            Entra nell'Area Personale
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 2: MODIFICA ARTICOLO (ADMIN / ADMIN SUPREMO)                   -->
+  <!-- ===================================================================== -->
+  <div id="editArticleModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl bg-white dark:bg-[#161B24] border border-editorial-borderLight dark:border-editorial-borderDark shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-editorial-cream dark:bg-[#0D1117] border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red block">REVISIONE EDITORIALE</span>
+          <h3 class="font-serif font-bold text-xl text-[#141414] dark:text-white">Modifica Articolo</h3>
+        </div>
+        <button id="closeEditArticleModalBtn" type="button" class="w-8 h-8 rounded-full border border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="editArticleForm" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="editArtId" />
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Titolo</label>
+          <input type="text" id="editArtTitle" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Categoria</label>
+            <select id="editArtCategory" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+              <option value="CRONACA">Cronaca</option>
+              <option value="POLITICA E ISTITUZIONI">Politica e istituzioni</option>
+              <option value="ECONOMIA E COMMERCIO">Economia e commercio</option>
+              <option value="EVENTI E MANIFESTAZIONI">Eventi e manifestazioni</option>
+              <option value="COMUNICATI UFFICIALI">Comunicati ufficiali</option>
+              <option value="INCHIESTE E APPROFONDIMENTI">Inchieste e approfondimenti</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Data</label>
+            <input type="text" id="editArtDate" required class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Stato</label>
+            <select id="editArtStatus" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+              <option value="approved">Pubblicato</option>
+              <option value="pending">In attesa di approvazione</option>
+              <option value="rejected">Rifiutato / Da rivedere</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Anteprima</label>
+          <textarea id="editArtExcerpt" rows="2" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider mb-1">Testo completo della News</label>
+          <textarea id="editArtBody" rows="6" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="cancelEditArticleBtn" class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs uppercase cursor-pointer">Annulla</button>
+          <button type="submit" class="px-5 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">Salva Modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 3: IMMAGINI PREDEFINITE PER CIASCUNA CATEGORIA (ADMIN SUPREMO) -->
+  <!-- ===================================================================== -->
+  <div id="categoryImagesModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-[2px]">
+    <div class="w-full max-w-3xl bg-white dark:bg-[#161B24] border border-editorial-borderLight dark:border-editorial-borderDark shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-editorial-cream dark:bg-[#0D1117] border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">ADMIN SUPREMO • MEDIA</span>
+          <h3 class="font-serif font-bold text-xl text-[#141414] dark:text-white">Immagini Predefinite per Categoria</h3>
+        </div>
+        <button id="closeCategoryImagesModalBtn" type="button" class="w-8 h-8 rounded-full border border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto">
+        <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-4">
+          Carica un'immagine dedicata per ciascuna delle 6 categorie. Verrà mostrata automaticamente nelle anteprime in homepage e nella pagina completa di ogni articolo appartenente a quella categoria.
+        </p>
+        <div id="categoryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 4: CONFERMA PERSONALIZZATA (NO ALERT / NO CONFIRM NATIVI)      -->
+  <!-- ===================================================================== -->
+  <div id="customConfirmModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white dark:bg-[#161B24] border border-editorial-borderLight dark:border-editorial-borderDark shadow-2xl p-6">
+      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red block mb-1">CONFERMA RICHIESTA</span>
+      <h4 id="confirmModalTitle" class="font-serif font-bold text-xl text-[#141414] dark:text-white">Confermi l'operazione?</h4>
+      <p id="confirmModalMessage" class="mt-2 text-sm text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed"></p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs uppercase cursor-pointer">Annulla</button>
+        <button id="confirmAcceptBtn" type="button" class="px-4 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 5: NOTE SULLA PROPOSTA GRAFICA                                 -->
+  <!-- ===================================================================== -->
+  <div
+    id="notesModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="notesModalTitle"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
+  >
+    <div class="w-full max-w-xl bg-white dark:bg-[#161B24] border border-editorial-borderLight dark:border-editorial-borderDark shadow-2xl overflow-hidden">
+      <!-- Header Modale -->
+      <div class="px-6 py-4 bg-editorial-cream dark:bg-[#0D1117] border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red block">
+            DOCUMENTAZIONE DI DESIGN — SISTEMA EDITORIALE
+          </span>
+          <h3 id="notesModalTitle" class="font-serif font-bold text-xl text-[#141414] dark:text-white mt-0.5">
+            Note sulla proposta grafica & funzionale
+          </h3>
+        </div>
+        <button
+          id="closeNotesBtn"
+          type="button"
+          aria-label="Chiudi modale"
+          class="w-8 h-8 rounded-full border border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-white transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Corpo Modale -->
+      <div class="px-6 py-5 space-y-4 text-[13.5px] leading-relaxed text-[#374151] dark:text-[#D1D5DB]">
+        <p>
+          Questa piattaforma integra l'identità visiva di <strong class="text-[#111111] dark:text-white">ZERO FLASH</strong> con un ecosistema redazionale completo a tre livelli di permesso:
+        </p>
+        <ul class="space-y-2.5 border-l-2 border-editorial-red pl-4">
+          <li>
+            <strong class="text-[#111111] dark:text-white">Giornalista:</strong> dispone della propria Area Personale con modulo <em>Crea news</em> e monitoraggio dello stato di approvazione.
+          </li>
+          <li>
+            <strong class="text-[#111111] dark:text-white">Admin:</strong> revisiona le bozze in coda, approva o modifica gli articoli e consulta le candidature ricevute.
+          </li>
+          <li>
+            <strong class="text-[#111111] dark:text-white">Admin Supremo:</strong> gestisce l'organico (aggiunta/rimozione collaboratori e permessi), accetta o rifiuta le candidature, personalizza le domande del modulo pubblico e attiva la modalità <em>Modifica sito</em> dal vivo.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Footer Modale -->
+      <div class="px-6 py-3.5 bg-editorial-cream dark:bg-[#0D1117] border-t border-editorial-borderLight dark:border-editorial-borderDark flex justify-end">
+        <button
+          id="confirmNotesBtn"
+          type="button"
+          class="px-4 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-xs uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          Chiudi anteprima
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifica discreto -->
+  <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 bg-[#141414] dark:bg-white text-white dark:text-[#141414] border-l-4 border-editorial-red shadow-xl font-mono text-xs">
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: STATO PERSISTENTE, AUTENTICAZIONE E LOGICHE EDITORIALI    -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'zeroflash_editorial_state_v2';
+
+    const CATEGORIES = [
+      'CRONACA',
+      'POLITICA E ISTITUZIONI',
+      'ECONOMIA E COMMERCIO',
+      'EVENTI E MANIFESTAZIONI',
+      'COMUNICATI UFFICIALI',
+      'INCHIESTE E APPROFONDIMENTI'
+    ];
+
+    // Stato iniziale predefinito
+    const DEFAULT_STATE = {
+      users: [
+        { id: 'u1', username: 'direttore', password: 'zeroflash2026', role: 'supreme', displayName: 'Direttore ZeroCity' },
+        { id: 'u2', username: 'caporedattore', password: 'admin123', role: 'admin', displayName: 'Caporedattore' },
+        { id: 'u3', username: 'giornalista', password: 'press123', role: 'journalist', displayName: 'Inviato ZeroFlash' }
+      ],
+      articles: [
+        {
+          id: 1,
+          category: 'CRONACA',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Questo è il testo completo dell’articolo di prova nella sezione Cronaca.\n\nQuando un giornalista invia una nuova notizia dall’Area Personale e un Admin la approva, l’articolo viene pubblicato automaticamente in homepage e diventa leggibile in questa vista dedicata con la grafica della categoria associata.',
+          author: 'Redazione Zero Flash',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 2,
+          category: 'POLITICA E ISTITUZIONI',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Approfondimento istituzionale della community ZeroCity.\n\nGli Admin e l’Admin Supremo possono modificare ogni dettaglio di questo articolo direttamente dal pannello gestionale o tramite il pulsante rapido in alto.',
+          author: 'Caporedattore',
+          status: 'approved',
+          highlightedTop: true
+        },
+        {
+          id: 3,
+          category: 'ECONOMIA E COMMERCIO',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Aggiornamenti dal comparto economico e commerciale di ZeroCity.\n\nOgni categoria dispone di un’immagine copertina dedicata che l’Admin Supremo può caricare e aggiornare in qualsiasi momento attivando la modalità "Modifica sito".',
+          author: 'Inviato ZeroFlash',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 4,
+          category: 'EVENTI E MANIFESTAZIONI',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Calendario e cronaca degli eventi della community ZeroCity. Testo segnaposto strutturato per testare la leggibilità tipografica della pagina articolo.',
+          author: 'Redazione Zero Flash',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 5,
+          category: 'COMUNICATI UFFICIALI',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Comunicazione ufficiale diramata tramite la testata giornalistica ZERO FLASH. Tutti gli atti e le note ufficiali vengono archiviati in questa sezione.',
+          author: 'Direttore ZeroCity',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 6,
+          category: 'INCHIESTE E APPROFONDIMENTI',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Dossier speciale a cura della redazione investigativa di Zero Flash. Spazio pensato per reportage lunghi e analisi approfondite.',
+          author: 'Inviato ZeroFlash',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 7,
+          category: 'CRONACA',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Secondo dispaccio di cronaca cittadina nella griglia editoriale di Zero Flash.',
+          author: 'Redazione Zero Flash',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 8,
+          category: 'POLITICA E ISTITUZIONI',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Nota parlamentare e aggiornamenti sulle istituzioni della community ZeroCity.',
+          author: 'Caporedattore',
+          status: 'approved',
+          highlightedTop: false
+        },
+        {
+          id: 9,
+          category: 'ECONOMIA E COMMERCIO',
+          date: 'Data segnaposto',
+          title: 'Titolo segnaposto',
+          excerpt: 'Anteprima fittizia: questo testo è un segnaposto e non corrisponde a una notizia reale.',
+          body: 'Bollettino delle attività commerciali e delle iniziative imprenditoriali di ZeroCity.',
+          author: 'Redazione Zero Flash',
+          status: 'approved',
+          highlightedTop: false
+        }
+      ],
+      applicationQuestions: [
+        { id: 'q1', label: 'Per quale ruolo ti candidi? (Es. Giornalista, Cronista, Inviato)', placeholder: 'Indica il ruolo desiderato...' },
+        { id: 'q2', label: 'Hai già esperienze di scrittura giornalistica o redazionale nella community?', placeholder: 'Racconta brevemente le tue esperienze...' },
+        { id: 'q3', label: 'Quali categorie preferiresti seguire principalmente? (Cronaca, Politica, Economia, Eventi...)', placeholder: 'Indica le tue aree di interesse...' },
+        { id: 'q4', label: 'Perché vorresti entrare nella redazione di ZERO FLASH?', placeholder: 'Scrivi la tua motivazione...' }
+      ],
+      applications: [],
+      siteContent: {
+        topDate: 'Domenica 6 Dicembre 2026',
+        mastheadTitle: 'ZERO FLASH',
+        mastheadSubtitle: 'TESTATA GIORNALISTICA DELLA COMMUNITY ZEROCITY',
+        navBrand: 'ZERO FLASH',
+        breakingText: "Testo segnaposto dell'ultim'ora",
+        breakingNote: 'Esempio — la fascia sarà visibile solo quando la redazione la attiva',
+        breakingVisible: true,
+        sectionTitle: 'Notizie',
+        sectionSubtitle: 'Schede segnaposto — nessun contenuto reale',
+        applyPageTitle: 'Candidature Staff & Giornalisti',
+        applyPageDesc: "Vuoi contribuire all'informazione della community ZeroCity? Compila il modulo sottostante con attenzione. Le domande vengono esaminate direttamente dalla Direzione di Zero Flash.",
+        footerBrand: 'ZERO FLASH',
+        footerDesc: 'Testata giornalistica della community ZeroCity.',
+        footerDraftNote: 'Fase 1 — bozza grafica. Tutti i contenuti sono segnaposto.'
+      },
+      media: {
+        heroImg: '',
+        logoImg: '',
+        categoryImages: {}
+      }
+    };
+
+    // Caricamento stato da localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            siteContent: { ...DEFAULT_STATE.siteContent, ...(parsed.siteContent || {}) },
+            media: {
+              ...DEFAULT_STATE.media,
+              ...(parsed.media || {}),
+              categoryImages: { ...(parsed.media?.categoryImages || {}) }
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Errore lettura localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let appState = loadState();
+    let currentUser = null; // { id, username, role, displayName }
+    let currentFilter = 'ALL';
+    let currentView = 'home'; // 'home' | 'article' | 'apply' | 'dashboard'
+    let activeArticleId = null;
+    let isSiteEditMode = false;
+    let currentUploadTarget = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Attenzione: spazio di archiviazione locale pieno per immagini molto grandi.');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // Finestra di conferma personalizzata (sostituisce window.confirm)
+    function askConfirmation(title, message, onConfirm) {
+      const modal = document.getElementById('customConfirmModal');
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      modal.classList.remove('hidden');
+
+      const acceptBtn = document.getElementById('confirmAcceptBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        acceptBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      acceptBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // APPLICAZIONE CONTENUTI & MEDIA PERSONALIZZATI AL DOM
+    // =========================================================================
+    function applySiteContentAndMedia() {
+      document.querySelectorAll('[data-editable-key]').forEach(el => {
+        const key = el.getAttribute('data-editable-key');
+        if (appState.siteContent[key] !== undefined) {
+          el.textContent = appState.siteContent[key];
+        }
+      });
+
+      // Visibilità fascia Ultim'ora
+      const breakingBar = document.getElementById('breakingNewsBar');
+      const toggleBtn = document.getElementById('toggleBreakingBannerBtn');
+      if (appState.siteContent.breakingVisible) {
+        breakingBar.classList.remove('hidden');
+        toggleBtn.textContent = "Fascia Ultim'ora: ON";
+      } else {
+        breakingBar.classList.add('hidden');
+        toggleBtn.textContent = "Fascia Ultim'ora: OFF";
+      }
+
+      // Hero photo
+      const heroImg = document.getElementById('heroUploadedImg');
+      if (appState.media.heroImg) {
+        heroImg.src = appState.media.heroImg;
+        heroImg.classList.remove('hidden');
+        document.getElementById('heroUploadLabel').textContent = '«Fotografia di ZeroCity — caricata»';
+      } else {
+        heroImg.classList.add('hidden');
+        document.getElementById('heroUploadLabel').textContent = '«Fotografia di ZeroCity — da caricare»';
+      }
+
+      // Logo Zero Flash
+      const logoImg = document.getElementById('logoUploadedImg');
+      const logoText = document.getElementById('logoPlaceholderText');
+      if (appState.media.logoImg) {
+        logoImg.src = appState.media.logoImg;
+        logoImg.classList.remove('hidden');
+        logoText.classList.add('hidden');
+      } else {
+        logoImg.classList.add('hidden');
+        logoText.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // GESTIONE VISTE (HOMEPAGE / ARTICOLO / CANDIDATURE / AREA PERSONALE)
+    // =========================================================================
+    function switchView(viewName) {
+      currentView = viewName;
+      document.getElementById('homeView').classList.toggle('hidden', viewName !== 'home');
+      document.getElementById('articleView').classList.toggle('hidden', viewName !== 'article');
+      document.getElementById('applyView').classList.toggle('hidden', viewName !== 'apply');
+      document.getElementById('dashboardView').classList.toggle('hidden', viewName !== 'dashboard');
+
+      // Aggiorna stato attivo navbar
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.remove('text-editorial-red', 'border-editorial-red', 'font-medium');
+        btn.classList.add('text-[#1F2937]', 'dark:text-[#D1D5DB]', 'border-transparent', 'font-normal');
+      });
+
+      if (viewName === 'home') {
+        const homeBtn = document.querySelector('[data-view-link="home"]');
+        if (homeBtn) {
+          homeBtn.classList.add('text-editorial-red', 'border-editorial-red', 'font-medium');
+          homeBtn.classList.remove('text-[#1F2937]', 'dark:text-[#D1D5DB]', 'border-transparent', 'font-normal');
+        }
+        renderNewsCards();
+      } else if (viewName === 'apply') {
+        const applyBtn = document.querySelector('[data-view-link="apply"]');
+        if (applyBtn) {
+          applyBtn.classList.add('text-editorial-red', 'border-editorial-red', 'font-medium');
+          applyBtn.classList.remove('text-[#1F2937]', 'dark:text-[#D1D5DB]', 'border-transparent', 'font-normal');
+        }
+        renderApplicationFormQuestions();
+      } else if (viewName === 'dashboard') {
+        renderDashboard();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // RENDERING GRIGLIA NOTIZIE PUBBLICHE (SOLO APPROVATE)
+    // =========================================================================
+    function renderNewsCards() {
+      const newsGrid = document.getElementById('newsGrid');
+      const activeFilterBadge = document.getElementById('activeFilterBadge');
+      const activeFilterText = document.getElementById('activeFilterText');
+
+      const approvedArticles = appState.articles.filter(a => a.status === 'approved');
+      const filtered = currentFilter === 'ALL'
+        ? approvedArticles
+        : approvedArticles.filter(item => item.category === currentFilter);
+
+      if (currentFilter === 'ALL') {
+        activeFilterBadge.classList.add('hidden');
+        activeFilterBadge.classList.remove('inline-flex');
+      } else {
+        activeFilterText.textContent = currentFilter;
+        activeFilterBadge.classList.remove('hidden');
+        activeFilterBadge.classList.add('inline-flex');
+      }
+
+      if (filtered.length === 0) {
+        newsGrid.innerHTML = `
+          <div class="col-span-full py-12 text-center border border-dashed border-editorial-borderLight dark:border-editorial-borderDark">
+            <p class="font-mono text-xs text-[#6B7280]">Nessuna notizia pubblicata in questa categoria al momento.</p>
+          </div>
+        `;
+        return;
+      }
+
+      newsGrid.innerHTML = filtered.map(card => {
+        const catImg = appState.media.categoryImages[card.category];
+        const topBorderClass = card.highlightedTop
+          ? 'border-t-[#141414] dark:border-t-white'
+          : 'border-t-editorial-borderLight dark:border-t-editorial-borderDark';
+
+        return `
+          <article
+            data-open-article="${card.id}"
+            class="news-card flex flex-col bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark ${topBorderClass} overflow-hidden cursor-pointer group"
+          >
+            <!-- Area superiore immagine -->
+            <div class="card-grid-pattern relative h-52 sm:h-56 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark flex flex-col items-center justify-center gap-2.5 overflow-hidden">
+              ${catImg ? `
+                <img src="${catImg}" alt="${card.category}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+              ` : `
+                <svg class="w-5 h-5 text-[#52525B] dark:text-[#9CA3AF] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                  <circle cx="9" cy="9" r="2"></circle>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                </svg>
+                <span class="font-mono text-[11px] text-[#52525B] dark:text-[#9CA3AF]">
+                  Immagine — da caricare
+                </span>
+              `}
+            </div>
+
+            <!-- Corpo scheda -->
+            <div class="p-5 sm:p-6 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono font-semibold text-[10px] sm:text-[10.5px] tracking-[0.12em] text-editorial-red uppercase">
+                  ${card.category}
+                </span>
+                <span class="font-mono text-[10.5px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
+                  ${card.date}
+                </span>
+              </div>
+
+              <h3 class="mt-3 font-serif font-bold text-[1.32rem] sm:text-[1.42rem] leading-snug text-[#141414] dark:text-white group-hover:text-editorial-red transition-colors">
+                ${card.title}
+              </h3>
+
+              <p class="mt-2.5 text-[13px] sm:text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+                ${card.excerpt}
+              </p>
+
+              <div class="mt-auto pt-4 flex items-center justify-between font-mono text-[10.5px] text-[#6B7280] dark:text-[#9CA3AF]">
+                <span>Leggi l'articolo →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // APERTURA VISTA ARTICOLO COMPLETO
+    // =========================================================================
+    function openArticlePage(articleId) {
+      const article = appState.articles.find(a => a.id === Number(articleId));
+      if (!article) return;
+
+      activeArticleId = article.id;
+      document.getElementById('artViewCategory').textContent = article.category;
+      document.getElementById('artViewDate').textContent = article.date;
+      document.getElementById('artViewTitle').textContent = article.title;
+      document.getElementById('artViewExcerpt').textContent = article.excerpt;
+      document.getElementById('artViewAuthor').textContent = article.author || 'Redazione Zero Flash';
+
+      // Immagine copertina legata alla categoria
+      const imgContainer = document.getElementById('artViewImageContainer');
+      const catImg = appState.media.categoryImages[article.category];
+      if (catImg) {
+        imgContainer.innerHTML = `<img src="${catImg}" alt="${article.category}" class="w-full h-full object-cover" />`;
+      } else {
+        imgContainer.innerHTML = `
+          <svg class="w-7 h-7 text-[#52525B] dark:text-[#9CA3AF] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+            <circle cx="9" cy="9" r="2"></circle>
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+          </svg>
+          <span class="font-mono text-xs text-[#52525B] dark:text-[#9CA3AF]">Copertina categoria: ${article.category} (da caricare da Admin Supremo)</span>
+        `;
+      }
+
+      // Paragrafi del testo
+      const paragraphs = article.body.split('\n').filter(p => p.trim() !== '');
+      document.getElementById('artViewBody').innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+      // Pulsante rapido modifica per Admin e Admin Supremo
+      const quickEditBtn = document.getElementById('quickEditArticleBtn');
+      if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'supreme')) {
+        quickEditBtn.classList.remove('hidden');
+        quickEditBtn.onclick = () => openEditArticleModal(article.id);
+      } else {
+        quickEditBtn.classList.add('hidden');
+      }
+
+      switchView('article');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // AUTENTICAZIONE E AGGIORNAMENTO INTERFACCIA PER RUOLO
+    // =========================================================================
+    function updateAuthUI() {
+      const loggedBadge = document.getElementById('loggedUserBadge');
+      const loggedText = document.getElementById('loggedUserText');
+      const openDashBtn = document.getElementById('openDashboardBtn');
+      const staffAuthBtnLabel = document.getElementById('staffAuthBtnLabel');
+      const supremeEditBtn = document.getElementById('supremeEditSiteBtn');
+      const pendingPill = document.getElementById('pendingCountPill');
+
+      if (!currentUser) {
+        loggedBadge.classList.add('hidden');
+        loggedBadge.classList.remove('inline-flex');
+        openDashBtn.classList.add('hidden');
+        openDashBtn.classList.remove('inline-flex');
+        supremeEditBtn.classList.add('hidden');
+        supremeEditBtn.classList.remove('inline-flex');
+        staffAuthBtnLabel.textContent = 'Accesso Redazione';
+
+        if (isSiteEditMode) disableSiteEditMode();
+        return;
+      }
+
+      const roleNames = {
+        supreme: 'Admin Supremo',
+        admin: 'Admin',
+        journalist: 'Giornalista'
+      };
+
+      loggedText.textContent = `${currentUser.displayName} (${roleNames[currentUser.role]})`;
+      loggedBadge.classList.remove('hidden');
+      loggedBadge.classList.add('inline-flex');
+
+      openDashBtn.classList.remove('hidden');
+      openDashBtn.classList.add('inline-flex');
+      staffAuthBtnLabel.textContent = 'Esci';
+
+      // Conteggio bozze in attesa per Admin / Admin Supremo
+      const pendingCount = appState.articles.filter(a => a.status === 'pending').length;
+      if ((currentUser.role === 'admin' || currentUser.role === 'supreme') && pendingCount > 0) {
+        pendingPill.textContent = pendingCount;
+        pendingPill.classList.remove('hidden');
+      } else {
+        pendingPill.classList.add('hidden');
+      }
+
+      // Pulsante Modifica Sito SOLO per Admin Supremo
+      if (currentUser.role === 'supreme') {
+        supremeEditBtn.classList.remove('hidden');
+        supremeEditBtn.classList.add('inline-flex');
+      } else {
+        supremeEditBtn.classList.add('hidden');
+        supremeEditBtn.classList.remove('inline-flex');
+      }
+    }
+
+    // Login Form Submit
+    document.getElementById('staffLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const uname = document.getElementById('loginUsernameInput').value.trim();
+      const pwd = document.getElementById('loginPasswordInput').value;
+      const errBox = document.getElementById('loginErrorMsg');
+
+      const foundUser = appState.users.find(u => u.username === uname && u.password === pwd);
+      if (!foundUser) {
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      currentUser = { ...foundUser };
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('staffLoginForm').reset();
+      updateAuthUI();
+      showToast(`Benvenuto, ${currentUser.displayName}!`);
+      switchView('dashboard');
+    });
+
+    function logoutUser() {
+      currentUser = null;
+      updateAuthUI();
+      showToast('Disconnessione effettuata.');
+      if (currentView === 'dashboard') {
+        switchView('home');
+      }
+    }
+
+    // Pulsante top bar Accesso Redazione / Esci
+    document.getElementById('staffAuthBtn').addEventListener('click', () => {
+      if (currentUser) {
+        logoutUser();
+      } else {
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    });
+
+    // Link Redazione nella navbar e footer
+    function handleRedazioneAccessClick() {
+      if (currentUser) {
+        switchView('dashboard');
+      } else {
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    }
+    document.getElementById('navRedazioneBtn').addEventListener('click', handleRedazioneAccessClick);
+    document.getElementById('mobileRedazioneBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenuPanel').classList.add('hidden');
+      handleRedazioneAccessClick();
+    });
+    document.getElementById('footerRedazioneBtn').addEventListener('click', handleRedazioneAccessClick);
+    document.getElementById('openDashboardBtn').addEventListener('click', () => switchView('dashboard'));
+    document.getElementById('dashLogoutBtn').addEventListener('click', logoutUser);
+
+    // =========================================================================
+    // MODALITÀ "MODIFICA SITO" LIVE CON CONFERMA (SOLO ADMIN SUPREMO)
+    // =========================================================================
+    document.getElementById('supremeEditSiteBtn').addEventListener('click', () => {
+      if (!currentUser || currentUser.role !== 'supreme') return;
+
+      if (isSiteEditMode) {
+        disableSiteEditMode();
+        return;
+      }
+
+      askConfirmation(
+        'Attivare la modalità Modifica Sito?',
+        'Potrai modificare direttamente i testi della testata, la fascia Ultim\'ora, il logo, la fotografia di ZeroCity e le immagini di ciascuna categoria.',
+        () => {
+          enableSiteEditMode();
+        }
+      );
+    });
+
+    function enableSiteEditMode() {
+      isSiteEditMode = true;
+      document.body.classList.add('site-edit-active');
+      document.getElementById('liveEditBanner').classList.remove('hidden');
+
+      document.querySelectorAll('[data-editable-key]').forEach(el => {
+        el.setAttribute('contenteditable', 'true');
+      });
+
+      if (currentView === 'dashboard') {
+        switchView('home');
+      }
+      showToast('Modalità Modifica Sito attiva. Clicca sui testi evidenziati per editarli.');
+    }
+
+    function disableSiteEditMode() {
+      // Salva tutti i testi modificati inline
+      document.querySelectorAll('[data-editable-key]').forEach(el => {
+        const key = el.getAttribute('data-editable-key');
+        appState.siteContent[key] = el.textContent.trim();
+        el.removeAttribute('contenteditable');
+      });
+
+      isSiteEditMode = false;
+      document.body.classList.remove('site-edit-active');
+      document.getElementById('liveEditBanner').classList.add('hidden');
+      saveState();
+      applySiteContentAndMedia();
+      showToast('Modifiche al sito salvate correttamente.');
+    }
+
+    document.getElementById('saveAndExitEditBtn').addEventListener('click', disableSiteEditMode);
+
+    document.getElementById('toggleBreakingBannerBtn').addEventListener('click', () => {
+      appState.siteContent.breakingVisible = !appState.siteContent.breakingVisible;
+      saveState();
+      applySiteContentAndMedia();
+    });
+
+    // Gestione Immagini Categorie (Modale dedicata)
+    document.getElementById('openCategoryImagesModalBtn').addEventListener('click', () => {
+      renderCategoryImagesManager();
+      document.getElementById('categoryImagesModal').classList.remove('hidden');
+    });
+    document.getElementById('closeCategoryImagesModalBtn').addEventListener('click', () => {
+      document.getElementById('categoryImagesModal').classList.add('hidden');
+    });
+
+    function renderCategoryImagesManager() {
+      const grid = document.getElementById('categoryImagesGrid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const img = appState.media.categoryImages[cat];
+        return `
+          <div class="border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream dark:bg-[#12161F] p-3 flex flex-col justify-between">
+            <div class="font-mono font-bold text-[10px] text-editorial-red uppercase mb-2">${cat}</div>
+            <div class="card-grid-pattern h-28 w-full border border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden mb-2.5">
+              ${img ? `<img src="${img}" alt="${cat}" class="w-full h-full object-cover" />` : `<span class="font-mono text-[10px] text-[#6B7280]">Nessuna immagine</span>`}
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-upload-target="catimg-${cat}" class="flex-1 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] uppercase cursor-pointer">
+                Carica Foto
+              </button>
+              ${img ? `<button type="button" data-remove-catimg="${cat}" class="px-2 py-1.5 border border-editorial-red text-editorial-red font-mono text-[10px] uppercase cursor-pointer">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Upload immagini (Hero, Logo, Immagini Categorie) — consentito solo all'Admin Supremo
+    const hiddenImageUploader = document.getElementById('hiddenImageUploader');
+
+    document.addEventListener('click', (e) => {
+      const uploadBtn = e.target.closest('[data-upload-target]');
+      if (uploadBtn) {
+        if (!currentUser || currentUser.role !== 'supreme') {
+          showToast('Solo l\'Admin Supremo può caricare o sostituire le immagini del sito.');
+          return;
+        }
+        currentUploadTarget = uploadBtn.getAttribute('data-upload-target');
+        hiddenImageUploader.value = '';
+        hiddenImageUploader.click();
+        return;
+      }
+
+      const removeCatBtn = e.target.closest('[data-remove-catimg]');
+      if (removeCatBtn) {
+        const cat = removeCatBtn.getAttribute('data-remove-catimg');
+        delete appState.media.categoryImages[cat];
+        saveState();
+        renderCategoryImagesManager();
+        renderNewsCards();
+        showToast(`Immagine rimossa per ${cat}.`);
+        return;
+      }
+
+      const articleCard = e.target.closest('[data-open-article]');
+      if (articleCard) {
+        openArticlePage(articleCard.getAttribute('data-open-article'));
+      }
+    });
+
+    hiddenImageUploader.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentUploadTarget) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        if (currentUploadTarget === 'hero') {
+          appState.media.heroImg = dataUrl;
+        } else if (currentUploadTarget === 'logo') {
+          appState.media.logoImg = dataUrl;
+        } else if (currentUploadTarget.startsWith('catimg-')) {
+          const cat = currentUploadTarget.replace('catimg-', '');
+          appState.media.categoryImages[cat] = dataUrl;
+          renderCategoryImagesManager();
+        }
+        saveState();
+        applySiteContentAndMedia();
+        renderNewsCards();
+        showToast('Immagine aggiornata e salvata.');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // =========================================================================
+    // AREA PERSONALE & PANNELLI GESTIONALI
+    // =========================================================================
+    function renderDashboard() {
+      if (!currentUser) {
+        switchView('home');
+        return;
+      }
+
+      const roleLabels = {
+        supreme: 'ADMIN SUPREMO',
+        admin: 'ADMIN',
+        journalist: 'GIORNALISTA'
+      };
+      document.getElementById('dashRoleBadge').textContent = roleLabels[currentUser.role];
+      document.getElementById('dashUserDisplayName').textContent = currentUser.displayName;
+
+      const isAdminOrSupreme = currentUser.role === 'admin' || currentUser.role === 'supreme';
+      const isSupreme = currentUser.role === 'supreme';
+
+      // Mostra/nascondi tab in base al ruolo
+      document.querySelector('[data-dash-tab="reviewNews"]').classList.toggle('hidden', !isAdminOrSupreme);
+      document.querySelector('[data-dash-tab="applications"]').classList.toggle('hidden', !isAdminOrSupreme);
+      document.querySelector('[data-dash-tab="teamManage"]').classList.toggle('hidden', !isSupreme);
+
+      // Badge contatori
+      const pendingArticles = appState.articles.filter(a => a.status === 'pending');
+      document.getElementById('tabReviewCount').textContent = pendingArticles.length;
+      const pendingApps = appState.applications.filter(a => a.status === 'pending');
+      document.getElementById('tabAppsCount').textContent = pendingApps.length;
+
+      // Attiva sempre il tab Crea News di default all'ingresso
+      activateDashTab('createNews');
+
+      renderMyArticlesList();
+      if (isAdminOrSupreme) {
+        renderAdminArticlesList();
+        renderApplicationsList();
+      }
+      if (isSupreme) {
+        document.getElementById('supremeQuestionsEditorBox').classList.remove('hidden');
+        renderQuestionsEditor();
+        renderTeamMembersList();
+      } else {
+        document.getElementById('supremeQuestionsEditorBox').classList.add('hidden');
+      }
+    }
+
+    function activateDashTab(tabName) {
+      document.querySelectorAll('.dash-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tabPanel-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-dash-tab') === tabName;
+        if (active) {
+          btn.classList.add('bg-[#141414]', 'text-white', 'dark:bg-white', 'dark:text-[#141414]');
+          btn.classList.remove('bg-white', 'dark:bg-editorial-darkCard');
+        } else {
+          btn.classList.remove('bg-[#141414]', 'text-white', 'dark:bg-white', 'dark:text-[#141414]');
+          btn.classList.add('bg-white', 'dark:bg-editorial-darkCard');
+        }
+      });
+    }
+
+    document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activateDashTab(btn.getAttribute('data-dash-tab'));
+      });
+    });
+
+    // Invio nuova news (Giornalista / Admin / Admin Supremo)
+    document.getElementById('createNewsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const newArticle = {
+        id: Date.now(),
+        title: document.getElementById('newArtTitle').value.trim(),
+        category: document.getElementById('newArtCategory').value,
+        date: document.getElementById('newArtDate').value.trim(),
+        excerpt: document.getElementById('newArtExcerpt').value.trim(),
+        body: document.getElementById('newArtBody').value.trim(),
+        author: currentUser.displayName,
+        authorId: currentUser.id,
+        status: 'pending', // Inviato agli admin per approvazione
+        highlightedTop: false
+      };
+
+      appState.articles.unshift(newArticle);
+      saveState();
+      updateAuthUI();
+      document.getElementById('createNewsForm').reset();
+      document.getElementById('newArtDate').value = '6 Dicembre 2026';
+
+      const fb = document.getElementById('createNewsFeedback');
+      fb.textContent = '✓ News inviata correttamente! È ora in coda di approvazione presso gli Admin.';
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 5000);
+
+      renderMyArticlesList();
+      if (currentUser.role !== 'journalist') {
+        renderAdminArticlesList();
+      }
+    });
+
+    function renderMyArticlesList() {
+      const container = document.getElementById('myArticlesList');
+      const mine = appState.articles.filter(a => a.authorId === currentUser.id || a.author === currentUser.displayName);
+
+      if (mine.length === 0) {
+        container.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Non hai ancora inviato nessuna news.</p>`;
+        return;
+      }
+
+      const statusBadge = {
+        pending: '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-mono text-[10px] uppercase">In attesa di approvazione</span>',
+        approved: '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-mono text-[10px] uppercase">Pubblicato</span>',
+        rejected: '<span class="px-2 py-0.5 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-mono text-[10px] uppercase">Rifiutato / Da rivedere</span>'
+      };
+
+      container.innerHTML = mine.map(art => `
+        <div class="p-3.5 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#12161F]">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-mono text-[10px] text-editorial-red uppercase font-semibold">${art.category}</span>
+            ${statusBadge[art.status] || ''}
+          </div>
+          <h4 class="font-serif font-bold text-base text-[#141414] dark:text-white">${escapeHtml(art.title)}</h4>
+          <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1 line-clamp-2">${escapeHtml(art.excerpt)}</p>
+        </div>
+      `).join('');
+    }
+
+    // Lista articoli per Admin / Admin Supremo (Approva, Modifica, Elimina)
+    function renderAdminArticlesList() {
+      const container = document.getElementById('adminArticlesList');
+      document.getElementById('tabReviewCount').textContent = appState.articles.filter(a => a.status === 'pending').length;
+
+      container.innerHTML = appState.articles.map(art => {
+        const isPending = art.status === 'pending';
+        const statusTag = art.status === 'pending'
+          ? '<span class="px-2 py-0.5 bg-amber-500 text-white font-mono text-[10px] font-bold uppercase">IN ATTESA DI APPROVAZIONE</span>'
+          : art.status === 'approved'
+          ? '<span class="px-2 py-0.5 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase">PUBBLICATO</span>'
+          : '<span class="px-2 py-0.5 bg-red-600 text-white font-mono text-[10px] font-bold uppercase">RIFIUTATO</span>';
+
+        return `
+          <div class="p-4 sm:p-5 border ${isPending ? 'border-amber-500/70 bg-amber-50/30 dark:bg-amber-950/10' : 'border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/40 dark:bg-[#12161F]'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                ${statusTag}
+                <span class="font-mono text-[10px] text-editorial-red font-bold uppercase">${art.category}</span>
+                <span class="font-mono text-[10px] text-[#6B7280]">• ${art.date} • Autore: ${escapeHtml(art.author)}</span>
+              </div>
+              <h4 class="font-serif font-bold text-lg text-[#141414] dark:text-white">${escapeHtml(art.title)}</h4>
+              <p class="text-xs text-[#4B5563] dark:text-[#9CA3AF]">${escapeHtml(art.excerpt)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${isPending ? `
+                <button type="button" data-approve-art="${art.id}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[11px] uppercase font-bold cursor-pointer">
+                  ✓ Approva e Pubblica
+                </button>
+                <button type="button" data-reject-art="${art.id}" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-mono text-[11px] uppercase cursor-pointer">
+                  ✕ Rifiuta
+                </button>
+              ` : ''}
+              <button type="button" data-edit-art="${art.id}" class="px-3 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[11px] uppercase cursor-pointer">
+                ✎ Modifica
+              </button>
+              <button type="button" data-delete-art="${art.id}" class="px-2.5 py-1.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red text-editorial-red font-mono text-[11px] uppercase cursor-pointer">
+                Elimina
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Eventi delegati sulle azioni articoli Admin
+    document.getElementById('adminArticlesList').addEventListener('click', (e) => {
+      const approveBtn = e.target.closest('[data-approve-art]');
+      if (approveBtn) {
+        const id = Number(approveBtn.getAttribute('data-approve-art'));
+        const art = appState.articles.find(a => a.id === id);
+        if (art) {
+          art.status = 'approved';
+          saveState();
+          updateAuthUI();
+          renderAdminArticlesList();
+          renderNewsCards();
+          showToast('Articolo approvato e pubblicato in Homepage!');
+        }
+        return;
+      }
+
+      const rejectBtn = e.target.closest('[data-reject-art]');
+      if (rejectBtn) {
+        const id = Number(rejectBtn.getAttribute('data-reject-art'));
+        const art = appState.articles.find(a => a.id === id);
+        if (art) {
+          art.status = 'rejected';
+          saveState();
+          updateAuthUI();
+          renderAdminArticlesList();
+          showToast('Articolo contrassegnato come rifiutato.');
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-art]');
+      if (editBtn) {
+        openEditArticleModal(Number(editBtn.getAttribute('data-edit-art')));
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-art]');
+      if (delBtn) {
+        const id = Number(delBtn.getAttribute('data-delete-art'));
+        askConfirmation('Eliminare questo articolo?', 'L\'articolo verrà rimosso definitivamente dal portale.', () => {
+          appState.articles = appState.articles.filter(a => a.id !== id);
+          saveState();
+          updateAuthUI();
+          renderAdminArticlesList();
+          renderNewsCards();
+          showToast('Articolo eliminato.');
+        });
+      }
+    });
+
+    // Modale Modifica Articolo
+    function openEditArticleModal(id) {
+      const art = appState.articles.find(a => a.id === id);
+      if (!art) return;
+      document.getElementById('editArtId').value = art.id;
+      document.getElementById('editArtTitle').value = art.title;
+      document.getElementById('editArtCategory').value = art.category;
+      document.getElementById('editArtDate').value = art.date;
+      document.getElementById('editArtStatus').value = art.status;
+      document.getElementById('editArtExcerpt').value = art.excerpt;
+      document.getElementById('editArtBody').value = art.body;
+      document.getElementById('editArticleModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeEditArticleModalBtn').addEventListener('click', () => {
+      document.getElementById('editArticleModal').classList.add('hidden');
+    });
+    document.getElementById('cancelEditArticleBtn').addEventListener('click', () => {
+      document.getElementById('editArticleModal').classList.add('hidden');
+    });
+
+    document.getElementById('editArticleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = Number(document.getElementById('editArtId').value);
+      const art = appState.articles.find(a => a.id === id);
+      if (!art) return;
+
+      art.title = document.getElementById('editArtTitle').value.trim();
+      art.category = document.getElementById('editArtCategory').value;
+      art.date = document.getElementById('editArtDate').value.trim();
+      art.status = document.getElementById('editArtStatus').value;
+      art.excerpt = document.getElementById('editArtExcerpt').value.trim();
+      art.body = document.getElementById('editArtBody').value.trim();
+
+      saveState();
+      updateAuthUI();
+      document.getElementById('editArticleModal').classList.add('hidden');
+      renderNewsCards();
+      if (currentView === 'dashboard') renderAdminArticlesList();
+      if (currentView === 'article' && activeArticleId === id) openArticlePage(id);
+      showToast('Articolo aggiornato con successo.');
+    });
+
+    // =========================================================================
+    // CANDIDATURE STAFF (PUBBLICO + GESTIONE ADMIN SUPREMO)
+    // =========================================================================
+    function renderApplicationFormQuestions() {
+      const container = document.getElementById('dynamicApplicationQuestionsContainer');
+      container.innerHTML = appState.applicationQuestions.map((q, idx) => `
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-[#374151] dark:text-[#D1D5DB] mb-1.5">
+            ${idx + 1}. ${escapeHtml(q.label)} *
+          </label>
+          <textarea
+            data-question-id="${q.id}"
+            data-question-label="${escapeHtml(q.label)}"
+            rows="3"
+            required
+            placeholder="${escapeHtml(q.placeholder || 'Scrivi qui la tua risposta...')}"
+            class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"
+          ></textarea>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('staffApplicationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('appCandidateName').value.trim();
+      const contact = document.getElementById('appCandidateContact').value.trim();
+      const answers = [];
+
+      document.querySelectorAll('#dynamicApplicationQuestionsContainer textarea').forEach(ta => {
+        answers.push({
+          question: ta.getAttribute('data-question-label'),
+          answer: ta.value.trim()
+        });
+      });
+
+      appState.applications.unshift({
+        id: Date.now(),
+        name,
+        contact,
+        submittedAt: new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }),
+        status: 'pending',
+        answers
+      });
+
+      saveState();
+      document.getElementById('staffApplicationForm').reset();
+      const successBox = document.getElementById('applySuccessBox');
+      successBox.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Candidatura inviata alla redazione!');
+    });
+
+    // Editor Domande Candidatura (Esclusivo Admin Supremo)
+    function renderQuestionsEditor() {
+      const list = document.getElementById('questionsEditorList');
+      list.innerHTML = appState.applicationQuestions.map((q, index) => `
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-3 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream dark:bg-[#12161F]">
+          <span class="font-mono text-xs font-bold text-editorial-red px-1">#${index + 1}</span>
+          <input
+            type="text"
+            data-edit-q-label="${q.id}"
+            value="${escapeHtml(q.label)}"
+            class="flex-1 px-3 py-1.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs"
+            placeholder="Testo della domanda..."
+          />
+          <button type="button" data-remove-question="${q.id}" class="px-3 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">
+            Rimuovi
+          </button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('addQuestionBtn').addEventListener('click', () => {
+      appState.applicationQuestions.push({
+        id: 'q_' + Date.now(),
+        label: 'Nuova domanda per il candidato',
+        placeholder: 'Risposta del candidato...'
+      });
+      renderQuestionsEditor();
+    });
+
+    document.getElementById('questionsEditorList').addEventListener('click', (e) => {
+      const remBtn = e.target.closest('[data-remove-question]');
+      if (remBtn) {
+        const qId = remBtn.getAttribute('data-remove-question');
+        appState.applicationQuestions = appState.applicationQuestions.filter(q => q.id !== qId);
+        renderQuestionsEditor();
+      }
+    });
+
+    document.getElementById('saveQuestionsBtn').addEventListener('click', () => {
+      document.querySelectorAll('[data-edit-q-label]').forEach(inp => {
+        const qId = inp.getAttribute('data-edit-q-label');
+        const target = appState.applicationQuestions.find(q => q.id === qId);
+        if (target && inp.value.trim()) {
+          target.label = inp.value.trim();
+        }
+      });
+      saveState();
+      renderApplicationFormQuestions();
+      const notice = document.getElementById('questionsSavedNotice');
+      notice.textContent = '✓ Domande salvate e aggiornate sul modulo pubblico.';
+      setTimeout(() => (notice.textContent = ''), 4000);
+      showToast('Domande candidature aggiornate.');
+    });
+
+    // Elenco Candidature Ricevute (Admin sola lettura, Admin Supremo Accetta/Rifiuta)
+    function renderApplicationsList() {
+      const container = document.getElementById('applicationsListContainer');
+      const isSupreme = currentUser && currentUser.role === 'supreme';
+
+      document.getElementById('applicationsSubtitleNote').textContent = isSupreme
+        ? 'Come Admin Supremo puoi esaminare tutte le candidature e decidere se accettarle (creando subito un account) o rifiutarle.'
+        : 'Visualizzazione delle candidature ricevute (solo l\'Admin Supremo può accettare o rifiutare le richieste).';
+
+      if (appState.applications.length === 0) {
+        container.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessuna candidatura ricevuta finora.</p>`;
+        return;
+      }
+
+      container.innerHTML = appState.applications.map(app => {
+        const badge = app.status === 'accepted'
+          ? '<span class="px-2 py-0.5 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase">ACCETTATA</span>'
+          : app.status === 'rejected'
+          ? '<span class="px-2 py-0.5 bg-red-600 text-white font-mono text-[10px] font-bold uppercase">RIFIUTATA</span>'
+          : '<span class="px-2 py-0.5 bg-amber-500 text-white font-mono text-[10px] font-bold uppercase">IN VALUTAZIONE</span>';
+
+        return `
+          <div class="p-5 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#12161F] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-editorial-borderLight dark:border-editorial-borderDark pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-serif font-bold text-lg text-[#141414] dark:text-white">${escapeHtml(app.name)}</h4>
+                  ${badge}
+                </div>
+                <p class="font-mono text-[11px] text-[#6B7280]">Contatto: ${escapeHtml(app.contact)} • Inviata il ${app.submittedAt}</p>
+              </div>
+
+              ${isSupreme && app.status === 'pending' ? `
+                <div class="flex items-center gap-2">
+                  <button type="button" data-accept-app="${app.id}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
+                    ✓ Accetta Candidato
+                  </button>
+                  <button type="button" data-reject-app="${app.id}" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-mono text-[11px] uppercase cursor-pointer">
+                    ✕ Rifiuta
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              ${app.answers.map(ans => `
+                <div class="p-2.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark">
+                  <div class="font-mono text-[10px] text-editorial-red uppercase mb-1">${escapeHtml(ans.question)}</div>
+                  <div class="text-xs text-[#1F2937] dark:text-[#E5E7EB]">${escapeHtml(ans.answer)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('applicationsListContainer').addEventListener('click', (e) => {
+      if (!currentUser || currentUser.role !== 'supreme') return;
+
+      const acceptBtn = e.target.closest('[data-accept-app]');
+      if (acceptBtn) {
+        const id = Number(acceptBtn.getAttribute('data-accept-app'));
+        const app = appState.applications.find(a => a.id === id);
+        if (!app) return;
+
+        askConfirmation(
+          `Accettare la candidatura di ${app.name}?`,
+          'La candidatura verrà contrassegnata come accettata e potrai impostare subito username e password nella scheda "Gestione Team & Permessi".',
+          () => {
+            app.status = 'accepted';
+            saveState();
+            renderApplicationsList();
+            document.getElementById('tabAppsCount').textContent = appState.applications.filter(a => a.status === 'pending').length;
+
+            // Precompila il form creazione collaboratore e sposta l'Admin Supremo lì
+            const suggestedUser = app.name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'collaboratore';
+            document.getElementById('newMemberDisplayName').value = app.name;
+            document.getElementById('newMemberUsername').value = suggestedUser;
+            document.getElementById('newMemberPassword').value = 'zf_' + Math.floor(1000 + Math.random() * 9000);
+            activateDashTab('teamManage');
+            showToast('Candidatura accettata! Imposta ora username e password per il nuovo membro.');
+          }
+        );
+        return;
+      }
+
+      const rejectBtn = e.target.closest('[data-reject-app]');
+      if (rejectBtn) {
+        const id = Number(rejectBtn.getAttribute('data-reject-app'));
+        const app = appState.applications.find(a => a.id === id);
+        if (!app) return;
+        askConfirmation(`Rifiutare la candidatura di ${app.name}?`, 'Lo stato verrà impostato su Rifiutata.', () => {
+          app.status = 'rejected';
+          saveState();
+          renderApplicationsList();
+          document.getElementById('tabAppsCount').textContent = appState.applications.filter(a => a.status === 'pending').length;
+          showToast('Candidatura rifiutata.');
+        });
+      }
+    });
+
+    // =========================================================================
+    // PANNELLO GESTIONALE TEAM & PERMESSI (ESCLUSIVO ADMIN SUPREMO)
+    // =========================================================================
+    document.getElementById('createMemberForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'supreme') return;
+
+      const displayName = document.getElementById('newMemberDisplayName').value.trim();
+      const username = document.getElementById('newMemberUsername').value.trim();
+      const password = document.getElementById('newMemberPassword').value.trim();
+      const role = document.getElementById('newMemberRole').value;
+
+      if (appState.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Errore: questo username è già in uso.');
+        return;
+      }
+
+      appState.users.push({
+        id: 'u_' + Date.now(),
+        displayName,
+        username,
+        password,
+        role
+      });
+
+      saveState();
+      document.getElementById('createMemberForm').reset();
+      renderTeamMembersList();
+      showToast(`Collaboratore "${displayName}" aggiunto con successo!`);
+    });
+
+    function renderTeamMembersList() {
+      const container = document.getElementById('teamMembersList');
+      container.innerHTML = appState.users.map(u => {
+        const isSupremeAccount = u.role === 'supreme';
+        return `
+          <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#12161F] flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-serif font-bold text-base text-[#141414] dark:text-white">${escapeHtml(u.displayName)}</span>
+                <span class="ml-2 px-2 py-0.5 font-mono text-[10px] uppercase ${isSupremeAccount ? 'bg-editorial-red text-white font-bold' : 'bg-black/10 dark:bg-white/10'}">
+                  ${isSupremeAccount ? 'Admin Supremo' : u.role === 'admin' ? 'Admin' : 'Giornalista'}
+                </span>
+              </div>
+              ${!isSupremeAccount ? `
+                <button type="button" data-remove-user="${u.id}" class="px-2.5 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">
+                  Rimuovi Accesso
+                </button>
+              ` : '<span class="font-mono text-[10px] text-[#6B7280]">Account Principale Protetto</span>'}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-mono text-[9.5px] uppercase text-[#6B7280]">Username</label>
+                <input type="text" data-user-field="username" data-user-id="${u.id}" value="${escapeHtml(u.username)}" class="w-full px-2.5 py-1.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block font-mono text-[9.5px] uppercase text-[#6B7280]">Password</label>
+                <input type="text" data-user-field="password" data-user-id="${u.id}" value="${escapeHtml(u.password)}" class="w-full px-2.5 py-1.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block font-mono text-[9.5px] uppercase text-[#6B7280]">Livello Permessi</label>
+                ${isSupremeAccount ? `
+                  <input type="text" disabled value="Admin Supremo" class="w-full px-2.5 py-1.5 bg-black/5 dark:bg-white/5 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs opacity-75" />
+                ` : `
+                  <select data-user-field="role" data-user-id="${u.id}" class="w-full px-2.5 py-1.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs">
+                    <option value="journalist" ${u.role === 'journalist' ? 'selected' : ''}>Giornalista</option>
+                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  </select>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Salvataggio automatico modifiche credenziali / permessi team
+    document.getElementById('teamMembersList').addEventListener('change', (e) => {
+      const target = e.target;
+      const userId = target.getAttribute('data-user-id');
+      const field = target.getAttribute('data-user-field');
+      if (!userId || !field) return;
+
+      const user = appState.users.find(u => u.id === userId);
+      if (!user) return;
+
+      const newVal = target.value.trim();
+      if (!newVal) return;
+
+      user[field] = newVal;
+      if (currentUser && currentUser.id === userId) {
+        currentUser[field] = newVal;
+        updateAuthUI();
+      }
+      saveState();
+      renderTeamMembersList();
+      showToast(`Permessi/credenziali aggiornati per ${user.displayName}.`);
+    });
+
+    document.getElementById('teamMembersList').addEventListener('click', (e) => {
+      const remBtn = e.target.closest('[data-remove-user]');
+      if (!remBtn) return;
+      const userId = remBtn.getAttribute('data-remove-user');
+      const user = appState.users.find(u => u.id === userId);
+      if (!user || user.role === 'supreme') return;
+
+      askConfirmation(
+        `Rimuovere ${user.displayName} dalla redazione?`,
+        'L\'account verrà eliminato e non potrà più accedere all\'Area Personale.',
+        () => {
+          appState.users = appState.users.filter(u => u.id !== userId);
+          saveState();
+          renderTeamMembersList();
+          showToast('Membro rimosso dal team.');
+        }
+      );
+    });
+
+    document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+      askConfirmation(
+        'Ripristinare tutti i dati iniziali?',
+        'Verranno ripristinati gli articoli segnaposto, gli utenti predefiniti e le domande originali.',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          appState = loadState();
+          applySiteContentAndMedia();
+          renderNewsCards();
+          renderDashboard();
+          showToast('Dati iniziali ripristinati.');
+        }
+      );
+    });
+
+    // =========================================================================
+    // NAVIGAZIONE, FILTRI, TEMA CHIARO/SCURO E MODALI STANDARD
+    // =========================================================================
+    document.querySelectorAll('[data-view-link]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-view-link');
+        document.getElementById('mobileMenuPanel').classList.add('hidden');
+        if (target === 'home' || target === 'latest' || target === 'archive') {
+          currentFilter = 'ALL';
+          switchView('home');
+        } else {
+          switchView(target);
+        }
+      });
+    });
+
+    document.getElementById('brandResetBtn').addEventListener('click', () => {
+      currentFilter = 'ALL';
+      switchView('home');
+    });
+
+    document.getElementById('backToHomeFromArticleBtn').addEventListener('click', () => switchView('home'));
+    document.getElementById('backToHomeFromApplyBtn').addEventListener('click', () => switchView('home'));
+    document.getElementById('backToSiteFromDashBtn').addEventListener('click', () => switchView('home'));
+
+    // Dropdown Categorie e Filtri
+    const categoriesDropdownBtn = document.getElementById('categoriesDropdownBtn');
+    const categoriesDropdownMenu = document.getElementById('categoriesDropdownMenu');
+    const categoriesChevron = document.getElementById('categoriesChevron');
+    const categoriesDropdownWrapper = document.getElementById('categoriesDropdownWrapper');
+
+    function closeDropdown() {
+      categoriesDropdownMenu.classList.add('hidden');
+      categoriesDropdownBtn.setAttribute('aria-expanded', 'false');
+      categoriesChevron.classList.remove('rotate-180');
+    }
+
+    categoriesDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = categoriesDropdownMenu.classList.contains('hidden');
+      if (isHidden) {
+        categoriesDropdownMenu.classList.remove('hidden');
+        categoriesDropdownBtn.setAttribute('aria-expanded', 'true');
+        categoriesChevron.classList.add('rotate-180');
+      } else {
+        closeDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!categoriesDropdownWrapper.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
+    document.querySelectorAll('[data-filter-category]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter-category');
+        closeDropdown();
+        document.getElementById('mobileMenuPanel').classList.add('hidden');
+        switchView('home');
+        document.getElementById('homeView').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('activeFilterBadge').addEventListener('click', () => {
+      currentFilter = 'ALL';
+      renderNewsCards();
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenuPanel').classList.toggle('hidden');
+    });
+
+    // Toggle Tema Chiaro / Scuro
+    const htmlEl = document.documentElement;
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const isDark = htmlEl.classList.toggle('dark');
+      document.getElementById('themeLabel').textContent = isDark ? 'Scuro' : 'Chiaro';
+      document.getElementById('sunIcon').classList.toggle('hidden', isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', !isDark);
+    });
+
+    // Modali chiusura
+    document.getElementById('closeLoginModalBtn').addEventListener('click', () => {
+      document.getElementById('loginModal').classList.add('hidden');
+    });
+    document.getElementById('openNotesBtn').addEventListener('click', () => {
+      document.getElementById('notesModal').classList.remove('hidden');
+    });
+    document.getElementById('closeNotesBtn').addEventListener('click', () => {
+      document.getElementById('notesModal').classList.add('hidden');
+    });
+    document.getElementById('confirmNotesBtn').addEventListener('click', () => {
+      document.getElementById('notesModal').classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('notesModal').classList.add('hidden');
+        document.getElementById('loginModal').classList.add('hidden');
+        document.getElementById('editArticleModal').classList.add('hidden');
+        document.getElementById('categoryImagesModal').classList.add('hidden');
+        document.getElementById('customConfirmModal').classList.add('hidden');
+        closeDropdown();
+      }
+    });
+
+    // =========================================================================
+    // INIZIALIZZAZIONE
+    // =========================================================================
+    applySiteContentAndMedia();
+    renderNewsCards();
+    updateAuthUI();
+  </script>
+</body>
+</html>
