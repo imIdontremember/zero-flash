@@ -425,10 +425,20 @@
           <div class="sm:col-span-3">
             <label class="block font-mono text-[10px] uppercase mb-1">Ruolo *</label>
             <select id="orgRoleInput" class="w-full px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
-              <option value="direttore">Direttore</option>
-              <option value="vicedirettore">Vicedirettore</option>
-              <option value="responsabile">Responsabile</option>
-              <option value="giornalista" selected>Giornalista</option>
+              <optgroup label="👑 DIREZIONE">
+                <option value="direttore">Direttore</option>
+                <option value="vicedirettore">Vice Direttore</option>
+              </optgroup>
+              <optgroup label="⚖️ COORDINAMENTO">
+                <option value="caporedattore">Capo Redattore</option>
+                <option value="vicecaporedattore">Vice Capo Redattore</option>
+              </optgroup>
+              <optgroup label="🖋️ REDAZIONE">
+                <option value="caposervizio">Caposervizio</option>
+                <option value="giornalista" selected>Giornalista</option>
+                <option value="giornalistajunior">Giornalista Junior</option>
+                <option value="aspirantegiornalista">Aspirante Giornalista</option>
+              </optgroup>
             </select>
           </div>
           <div class="sm:col-span-3">
@@ -805,24 +815,37 @@
         <form id="createNewsForm" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-editorial-borderLight dark:border-editorial-borderDark">
             <span id="draftStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Salvataggio automatico bozza attivo</span>
-            <button type="button" id="clearDraftBtn" class="font-mono text-[10.5px] text-editorial-red hover:underline cursor-pointer">Svuota campi</button>
+            <div class="flex items-center gap-3">
+              <button type="button" id="parseTelegramModelBtn" class="font-mono text-[10.5px] font-bold text-[#0088cc] hover:underline cursor-pointer">📋 Compila da Modello Telegram</button>
+              <button type="button" id="clearDraftBtn" class="font-mono text-[10.5px] text-editorial-red hover:underline cursor-pointer">Svuota campi</button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div class="sm:col-span-2">
               <label class="block font-mono text-[11px] uppercase mb-1">Titolo dell'Articolo *</label>
               <input type="text" id="newsTitleInput" required placeholder="Es. Il Parlamento approva la riforma fiscale..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
             </div>
             <div>
+              <label class="block font-mono text-[11px] uppercase mb-1">Rubrica</label>
+              <select id="newsRubricaInput" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+                <option value="📰 NOTIZIE">📰 NOTIZIE</option>
+                <option value="🚨 ULTIM'ORA">🚨 ULTIM'ORA</option>
+                <option value="🔎 APPROFONDIMENTO">🔎 APPROFONDIMENTO</option>
+                <option value="🎙 DICHIARAZIONI">🎙 DICHIARAZIONI</option>
+                <option value="📊 SETTIMANA">📊 SETTIMANA</option>
+              </select>
+            </div>
+            <div>
               <label class="block font-mono text-[11px] uppercase mb-1">Categoria *</label>
               <select id="newsCategoryInput" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
-                <option value="PARLAMENTO">Parlamento</option>
-                <option value="GOVERNO">Governo</option>
-                <option value="ECONOMIA">Economia</option>
-                <option value="AZIENDE">Aziende</option>
-                <option value="ELEZIONI">Elezioni</option>
-                <option value="GIUSTIZIA">Giustizia</option>
-                <option value="CRONACA">Cronaca</option>
+                <option value="PARLAMENTO">🏛 Politica / Parlamento</option>
+                <option value="GOVERNO">🏛 Governo</option>
+                <option value="ELEZIONI">🗳 Partiti / Elezioni</option>
+                <option value="ECONOMIA">📈 Economia</option>
+                <option value="AZIENDE">🏢 Imprese / Aziende</option>
+                <option value="GIUSTIZIA">⚖️ Giustizia</option>
+                <option value="CRONACA">📰 Cronaca</option>
               </select>
             </div>
           </div>
@@ -1016,10 +1039,20 @@
             <div>
               <label class="block font-mono text-[10px] uppercase mb-1">Ruolo *</label>
               <select id="newStaffRole" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
-                <option value="giornalista">Giornalista</option>
-                <option value="responsabile">Responsabile</option>
-                <option value="vicedirettore">Vicedirettore</option>
-                <option value="direttore">Direttore</option>
+                <optgroup label="👑 DIREZIONE">
+                  <option value="direttore">Direttore</option>
+                  <option value="vicedirettore">Vice Direttore</option>
+                </optgroup>
+                <optgroup label="⚖️ COORDINAMENTO">
+                  <option value="caporedattore">Capo Redattore</option>
+                  <option value="vicecaporedattore">Vice Capo Redattore</option>
+                </optgroup>
+                <optgroup label="🖋️ REDAZIONE">
+                  <option value="caposervizio">Caposervizio</option>
+                  <option value="giornalista" selected>Giornalista</option>
+                  <option value="giornalistajunior">Giornalista Junior</option>
+                  <option value="aspirantegiornalista">Aspirante Giornalista</option>
+                </optgroup>
               </select>
             </div>
           </div>
@@ -1237,121 +1270,81 @@
 
     const ROLE_LABELS = {
       direttore: 'Direttore',
-      vicedirettore: 'Vicedirettore',
-      responsabile: 'Responsabile',
-      giornalista: 'Giornalista'
+      vicedirettore: 'Vice Direttore',
+      caporedattore: 'Capo Redattore',
+      vicecaporedattore: 'Vice Capo Redattore',
+      caposervizio: 'Caposervizio',
+      giornalista: 'Giornalista',
+      giornalistajunior: 'Giornalista Junior',
+      aspirantegiornalista: 'Aspirante Giornalista',
+      responsabile: 'Caposervizio'
     };
 
-    const ROLE_ORDER = ['direttore', 'vicedirettore', 'responsabile', 'giornalista'];
+    const ROLE_ORDER = [
+      'direttore',
+      'vicedirettore',
+      'caporedattore',
+      'vicecaporedattore',
+      'caposervizio',
+      'giornalista',
+      'giornalistajunior',
+      'aspirantegiornalista'
+    ];
+
+    const HIERARCHY_BRANCHES = [
+      {
+        title: '👑 DIREZIONE',
+        roles: ['direttore', 'vicedirettore']
+      },
+      {
+        title: '⚖️ COORDINAMENTO',
+        roles: ['caporedattore', 'vicecaporedattore']
+      },
+      {
+        title: '🖋️ REDAZIONE',
+        roles: ['caposervizio', 'giornalista', 'giornalistajunior', 'aspirantegiornalista']
+      }
+    ];
     const REACTION_EMOJIS = ['👍', '❤️', '😮', '👏'];
 
+    const RUBRICA_LIST = [
+      { key: "ULTIM'ORA", emoji: '🚨', full: "🚨 ULTIM'ORA" },
+      { key: 'NOTIZIE', emoji: '📰', full: '📰 NOTIZIE' },
+      { key: 'APPROFONDIMENTO', emoji: '🔎', full: '🔎 APPROFONDIMENTO' },
+      { key: 'DICHIARAZIONI', emoji: '🎙', full: '🎙 DICHIARAZIONI' },
+      { key: 'SETTIMANA', emoji: '📊', full: '📊 SETTIMANA' }
+    ];
+
+    const CATEGORY_MAP_FROM_TG = [
+      { tag: 'parlamento', siteCat: 'PARLAMENTO', emoji: '🏛', display: '🏛 PARLAMENTO' },
+      { tag: 'governo', siteCat: 'GOVERNO', emoji: '🏛', display: '🏛 GOVERNO' },
+      { tag: 'politica', siteCat: 'PARLAMENTO', emoji: '🏛', display: '🏛 POLITICA' },
+      { tag: 'partiti', siteCat: 'ELEZIONI', emoji: '🏳️', display: '🏳️ PARTITI' },
+      { tag: 'imprese', siteCat: 'AZIENDE', emoji: '🏢', display: '🏢 IMPRESE' },
+      { tag: 'economia', siteCat: 'ECONOMIA', emoji: '📈', display: '📈 ECONOMIA' },
+      { tag: 'elezioni', siteCat: 'ELEZIONI', emoji: '🗳', display: '🗳 ELEZIONI' },
+      { tag: 'giustizia', siteCat: 'GIUSTIZIA', emoji: '⚖️', display: '⚖️ GIUSTIZIA' },
+      { tag: 'cronaca', siteCat: 'CRONACA', emoji: '📰', display: '📰 CRONACA' },
+      { tag: 'aziende', siteCat: 'AZIENDE', emoji: '🏢', display: '🏢 AZIENDE' }
+    ];
+
     // =======================================================================
-    // 2. UTILITY FORMATTING TESTO (GRASSETTO, CORSIVO, SOTTOLINEATO, BARRATO, CITAZIONE)
+    // 2. UTILITY, TEMA, FORMATTAZIONE & PARSER TELEGRAM
     // =======================================================================
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function formatInlineRichText(raw) {
-      let s = escapeHtml(raw);
-      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      s = s.replace(/__(.+?)__/g, '<u>$1</u>');
-      s = s.replace(/~~(.+?)~~/g, '<del>$1</del>');
-      s = s.replace(/(^|[^\*])\*(?!\*)([^\*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
-      return s;
+    function getMcAvatarUrl(nick) {
+      const clean = encodeURIComponent((nick || 'Steve').trim());
+      return `https://mc-heads.net/avatar/${clean}/64`;
     }
 
-    function renderRichArticleBody(bodyText) {
-      const lines = String(bodyText || '').split('\n');
-      const blocks = [];
-      let quoteBuffer = [];
-      let paraBuffer = [];
-
-      function flushQuote() {
-        if (!quoteBuffer.length) return;
-        const inner = quoteBuffer.map(q => formatInlineRichText(q)).join('<br />');
-        blocks.push(`<blockquote class="border-l-4 border-editorial-red pl-4 py-1.5 my-2 bg-editorial-cream/60 dark:bg-[#111622] italic font-serif text-[#374151] dark:text-[#D1D5DB]">${inner}</blockquote>`);
-        quoteBuffer = [];
-      }
-
-      function flushPara() {
-        if (!paraBuffer.length) return;
-        const inner = paraBuffer.map(p => formatInlineRichText(p)).join('<br />');
-        blocks.push(`<p>${inner}</p>`);
-        paraBuffer = [];
-      }
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (/^>\s?/.test(trimmed)) {
-          flushPara();
-          quoteBuffer.push(trimmed.replace(/^>\s?/, ''));
-        } else if (trimmed === '') {
-          flushQuote();
-          flushPara();
-        } else {
-          flushQuote();
-          paraBuffer.push(line);
-        }
-      }
-      flushQuote();
-      flushPara();
-
-      return blocks.join('') || '<p></p>';
-    }
-
-    function telegramEntitiesToMarkdown(text, entities) {
-      if (!text) return '';
-      if (!Array.isArray(entities) || !entities.length) return text;
-
-      // Converti indici UTF-16 di Telegram in modo sicuro
-      const chars = Array.from(text);
-      const utf16ToCodePointIdx = (u16Idx) => {
-        let count = 0;
-        let units = 0;
-        while (count < chars.length && units < u16Idx) {
-          units += chars[count].codePointAt(0) > 0xffff ? 2 : 1;
-          count++;
-        }
-        return count;
-      };
-
-      const openers = {};
-      const closers = {};
-
-      for (const ent of entities) {
-        const start = utf16ToCodePointIdx(ent.offset);
-        const end = utf16ToCodePointIdx(ent.offset + ent.length);
-        let openTag = '';
-        let closeTag = '';
-        if (ent.type === 'bold') { openTag = '**'; closeTag = '**'; }
-        else if (ent.type === 'italic') { openTag = '*'; closeTag = '*'; }
-        else if (ent.type === 'underline') { openTag = '__'; closeTag = '__'; }
-        else if (ent.type === 'strikethrough') { openTag = '~~'; closeTag = '~~'; }
-        else if (ent.type === 'blockquote') { openTag = '> '; closeTag = ''; }
-
-        if (openTag || closeTag) {
-          openers[start] = (openers[start] || '') + openTag;
-          closers[end] = (closers[end] || '') + closeTag;
-        }
-      }
-
-      let out = '';
-      for (let i = 0; i <= chars.length; i++) {
-        if (closers[i]) out += closers[i];
-        if (openers[i]) out += openers[i];
-        if (i < chars.length) out += chars[i];
-      }
-      return out;
-    }
-
-    // =======================================================================
-    // 3. TEMA, SITO E AUTENTICAZIONE
-    // =======================================================================
     function applyTheme() {
       const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
       const isDark = saved === 'dark';
@@ -1371,301 +1364,388 @@
       });
 
       const breakingBar = document.getElementById('breakingNewsBar');
-      const breakingBtn = document.getElementById('toggleBreakingBannerBtn');
-      const visible = state.site.breakingVisible !== false;
-      if (breakingBar) breakingBar.classList.toggle('hidden', !visible);
-      if (breakingBtn) breakingBtn.textContent = `Ultim'ora: ${visible ? 'ON' : 'OFF'}`;
+      const toggleBreakBtn = document.getElementById('toggleBreakingBannerBtn');
+      const isBreakOn = state.site.breakingVisible !== false;
+      if (breakingBar) breakingBar.classList.toggle('hidden', !isBreakOn);
+      if (toggleBreakBtn) toggleBreakBtn.textContent = `Ultim'ora: ${isBreakOn ? 'ON' : 'OFF'}`;
 
       const heroImg = document.getElementById('heroUploadedImg');
       if (heroImg && state.site.heroImg) {
         heroImg.src = state.site.heroImg;
         heroImg.classList.remove('hidden');
-        heroImg.style.opacity = '0.55';
       }
 
       const logoImg = document.getElementById('logoUploadedImg');
-      const logoBadge = document.getElementById('logoFallbackBadge');
+      const logoFallback = document.getElementById('logoFallbackBadge');
       if (logoImg && state.site.logoImg) {
         logoImg.src = state.site.logoImg;
         logoImg.classList.remove('hidden');
-        if (logoBadge) logoBadge.classList.add('hidden');
+        if (logoFallback) logoFallback.classList.add('hidden');
       }
     }
 
+    function formatInlineRichText(raw) {
+      let html = escapeHtml(raw);
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/__(.+?)__/g, '<u>$1</u>');
+      html = html.replace(/~~(.+?)~~/g, '<del>$1</del>');
+      html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      return html;
+    }
+
+    function renderRichArticleBody(bodyText) {
+      const blocks = String(bodyText || '').split(/\n{2,}/);
+      return blocks.map(block => {
+        const trimmed = block.trim();
+        if (!trimmed) return '';
+        if (trimmed.startsWith('>')) {
+          const quoteContent = trimmed.split('\n').map(l => l.replace(/^>\s?/, '')).join('<br>');
+          return `<blockquote class="border-l-4 border-editorial-red pl-4 py-1.5 my-3 bg-editorial-cream/60 dark:bg-[#11151E] italic font-serif text-[#374151] dark:text-[#D1D5DB]">${formatInlineRichText(quoteContent)}</blockquote>`;
+        }
+        return `<p>${formatInlineRichText(trimmed).replace(/\n/g, '<br>')}</p>`;
+      }).join('');
+    }
+
+    function telegramEntitiesToMarkdown(text, entities) {
+      if (!entities || !entities.length) return text;
+      const chars = Array.from(text);
+      const openMap = new Map();
+      const closeMap = new Map();
+
+      const addTag = (map, idx, tag) => {
+        if (!map.has(idx)) map.set(idx, []);
+        map.get(idx).push(tag);
+      };
+
+      entities.forEach(ent => {
+        const start = ent.offset;
+        const end = ent.offset + ent.length;
+        if (ent.type === 'bold') {
+          addTag(openMap, start, '**');
+          addTag(closeMap, end, '**');
+        } else if (ent.type === 'italic') {
+          addTag(openMap, start, '*');
+          addTag(closeMap, end, '*');
+        } else if (ent.type === 'underline') {
+          addTag(openMap, start, '__');
+          addTag(closeMap, end, '__');
+        } else if (ent.type === 'strikethrough') {
+          addTag(openMap, start, '~~');
+          addTag(closeMap, end, '~~');
+        } else if (ent.type === 'blockquote') {
+          addTag(openMap, start, '> ');
+        }
+      });
+
+      let out = '';
+      for (let i = 0; i <= chars.length; i++) {
+        if (closeMap.has(i)) out += closeMap.get(i).slice().reverse().join('');
+        if (openMap.has(i)) out += openMap.get(i).join('');
+        if (i < chars.length) out += chars[i];
+      }
+      return out;
+    }
+
+    function parseZeroFlashFormattedPost(rawMarkdown, fallbackAuthor = '@ZeroFlashNews') {
+      const lines = String(rawMarkdown || '').split(/\r?\n/);
+      let rubrica = '📰 NOTIZIE';
+      let category = 'CRONACA';
+      let categoryLabel = '📰 CRONACA';
+      let title = '';
+      let author = fallbackAuthor;
+      const bodyLines = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) {
+          bodyLines.push('');
+          continue;
+        }
+
+        // Riga 1: Rubrica ZEROFLASH | RUBRICA
+        if (/ZEROFLASH\s*\|/i.test(line)) {
+          const foundRub = RUBRICA_LIST.find(r => line.toUpperCase().includes(r.key));
+          if (foundRub) rubrica = foundRub.full;
+          continue;
+        }
+
+        // Riga Hashtag Categoria
+        const hashMatch = line.match(/^#([A-Za-zÀ-ÿ0-9_]+)/);
+        if (hashMatch) {
+          const tagLower = hashMatch[1].toLowerCase();
+          const mapped = CATEGORY_MAP_FROM_TG.find(c => c.tag === tagLower);
+          if (mapped) {
+            category = mapped.siteCat;
+            categoryLabel = mapped.display;
+          } else {
+            categoryLabel = `#${hashMatch[1].toUpperCase()}`;
+          }
+          continue;
+        }
+
+        // Riga Firma ✍🏻
+        if (line.startsWith('✍')) {
+          const cleanedSig = line.replace(/^✍🏻?\s*/, '').trim();
+          if (cleanedSig) author = cleanedSig;
+          continue;
+        }
+
+        // Riga Canale finale
+        if (/^🗞\s*@ZeroFlashNews/i.test(line) || /^@ZeroFlashNews$/i.test(line)) {
+          continue;
+        }
+
+        // Prima riga utile diventa il Titolo (rimuovendo eventuale emoji iniziale)
+        if (!title) {
+          title = line.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').trim() || line;
+          continue;
+        }
+
+        bodyLines.push(lines[i]);
+      }
+
+      const fullBody = bodyLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      const paragraphs = fullBody.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+      const excerpt = paragraphs[0] ? paragraphs[0].replace(/[*_~`>]/g, '') : title;
+
+      return {
+        rubrica,
+        category,
+        categoryLabel,
+        title: title || 'Aggiornamento ZERO FLASH',
+        excerpt,
+        body: fullBody || excerpt,
+        author
+      };
+    }
+
+    // =======================================================================
+    // 3. AUTENTICAZIONE UI & BADGE
+    // =======================================================================
     function getCurrentCitizen() {
       if (!state.sessionCitizenId) return null;
       return state.citizens.find(c => c.id === state.sessionCitizenId) || null;
     }
 
-    function getMcAvatarUrl(nick) {
-      const clean = encodeURIComponent((nick || 'Steve').trim() || 'Steve');
-      return `https://minotar.net/helm/${clean}/64.png`;
+    function getCurrentActorId() {
+      if (state.sessionStaff) return 'staff:' + state.sessionStaff.id;
+      const cit = getCurrentCitizen();
+      if (cit && cit.approvalStatus === 'approved') return 'cit:' + cit.id;
+      return null;
+    }
+
+    function updatePendingBadges() {
+      const pendingApps = state.apps.filter(a => a.status === 'pending').length;
+      const pendingCits = state.citizens.filter(c => c.emailVerified && c.approvalStatus === 'pending').length;
+      const totalPending = pendingApps + pendingCits;
+
+      const pill = document.getElementById('pendingCountPill');
+      if (pill) {
+        pill.textContent = String(totalPending);
+        pill.classList.toggle('hidden', totalPending === 0);
+      }
+      const tabApp = document.getElementById('tabAppCount');
+      if (tabApp) tabApp.textContent = String(pendingApps);
+      const tabCit = document.getElementById('tabCitizensCount');
+      if (tabCit) tabCit.textContent = String(pendingCits);
     }
 
     function updateAuthUI() {
       const staff = state.sessionStaff;
       const citizen = getCurrentCitizen();
+      const isDirector = !!(staff && staff.role === 'direttore');
 
-      const badge = document.getElementById('loggedUserBadge');
-      const badgeText = document.getElementById('loggedUserText');
-      const editSiteBtn = document.getElementById('direttoreEditSiteBtn');
-      const openDashBtn = document.getElementById('openDashboardBtn');
-      const staffBtnLabel = document.getElementById('staffAuthBtnLabel');
-      const citizenBtnLabel = document.getElementById('citizenAuthBtnLabel');
-      const dashOpenLiveEditBtn = document.getElementById('dashOpenLiveEditBtn');
-      const changeHeroBtn = document.getElementById('changeHeroImgBtn');
-      const dirTools = document.getElementById('direttoreRedazioneTools');
+      document.getElementById('direttoreEditSiteBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('direttoreEditSiteBtn').classList.toggle('inline-flex', isDirector);
+      document.getElementById('dashOpenLiveEditBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('changeHeroImgBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('changeHeroImgBtn').classList.toggle('inline-flex', isDirector);
+      document.getElementById('direttoreRedazioneTools').classList.toggle('hidden', !isDirector);
 
+      document.getElementById('openDashboardBtn').classList.toggle('hidden', !staff);
+      document.getElementById('openDashboardBtn').classList.toggle('inline-flex', !!staff);
+      document.getElementById('staffAuthBtnLabel').textContent = staff ? 'Esci Redazione' : 'Accesso Redazione';
+      document.getElementById('citizenAuthBtnLabel').textContent = citizen ? `👤 ${citizen.mcNick}` : 'Accedi / Registrati';
+
+      const userBadge = document.getElementById('loggedUserBadge');
+      const userText = document.getElementById('loggedUserText');
       if (staff) {
-        if (badge && badgeText) {
-          badge.classList.remove('hidden');
-          badge.classList.add('inline-flex');
-          badgeText.textContent = `${ROLE_LABELS[staff.role] || staff.role}: ${staff.username}`;
-        }
-        if (openDashBtn) {
-          openDashBtn.classList.remove('hidden');
-          openDashBtn.classList.add('inline-flex');
-        }
-        if (staffBtnLabel) staffBtnLabel.textContent = 'Esci Redazione';
-        const isDirector = staff.role === 'direttore';
-        if (editSiteBtn) {
-          editSiteBtn.classList.toggle('hidden', !isDirector);
-          editSiteBtn.classList.toggle('inline-flex', isDirector);
-        }
-        if (dashOpenLiveEditBtn) dashOpenLiveEditBtn.classList.toggle('hidden', !isDirector);
-        if (changeHeroBtn) {
-          changeHeroBtn.classList.toggle('hidden', !isDirector);
-          changeHeroBtn.classList.toggle('flex', isDirector);
-        }
-        if (dirTools) dirTools.classList.toggle('hidden', !isDirector);
+        userBadge.classList.remove('hidden');
+        userBadge.classList.add('inline-flex');
+        userText.textContent = `${staff.username} • ${ROLE_LABELS[staff.role] || staff.role}`;
+      } else if (citizen) {
+        userBadge.classList.remove('hidden');
+        userBadge.classList.add('inline-flex');
+        userText.textContent = `${citizen.mcNick} • Cittadino`;
       } else {
-        if (badge) badge.classList.add('hidden');
-        if (openDashBtn) openDashBtn.classList.add('hidden');
-        if (editSiteBtn) editSiteBtn.classList.add('hidden');
-        if (dashOpenLiveEditBtn) dashOpenLiveEditBtn.classList.add('hidden');
-        if (changeHeroBtn) changeHeroBtn.classList.add('hidden');
-        if (dirTools) dirTools.classList.add('hidden');
-        if (staffBtnLabel) staffBtnLabel.textContent = 'Accesso Redazione';
-        if (state.liveEditActive) toggleLiveEditMode(false);
-      }
-
-      if (citizenBtnLabel) {
-        citizenBtnLabel.textContent = citizen ? `👤 ${citizen.mcNick}` : 'Accedi / Registrati';
+        userBadge.classList.add('hidden');
+        userBadge.classList.remove('inline-flex');
       }
 
       updatePendingBadges();
     }
 
-    function updatePendingBadges() {
-      const pendingApps = state.apps.filter(a => a.status === 'pending').length;
-      const pendingCitizens = state.citizens.filter(c => c.emailVerified && c.approvalStatus === 'pending').length;
-      const unreadMsgs = state.messages.filter(m => !m.read).length;
-      const total = pendingApps + pendingCitizens + unreadMsgs;
-
-      const pill = document.getElementById('pendingCountPill');
-      if (pill) {
-        pill.textContent = String(total);
-        pill.classList.toggle('hidden', total === 0);
-      }
-      const tabApp = document.getElementById('tabAppCount');
-      if (tabApp) tabApp.textContent = String(pendingApps);
-
-      const citTotal = pendingCitizens + unreadMsgs;
-      const tabCit = document.getElementById('tabCitizensCount');
-      if (tabCit) tabCit.textContent = String(citTotal);
-    }
-
     // =======================================================================
-    // 4. NAVIGAZIONE, NOTIZIE E ARCHIVIO CON FILTRI TEMPORALI
+    // 4. NAVIGAZIONE VISTE, HOMEPAGE, ARCHIVIO & ARTICOLO
     // =======================================================================
     function switchView(viewName) {
       state.currentView = viewName;
+      const views = {
+        home: 'homeView',
+        latest: 'homeView',
+        archive: 'homeView',
+        article: 'articleView',
+        redazione: 'redazioneView',
+        chisiamo: 'chisiamoView',
+        apply: 'applyView',
+        contatti: 'contattiView'
+      };
+
       ['homeView', 'articleView', 'redazioneView', 'chisiamoView', 'applyView', 'contattiView'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) {
-          const match = (viewName === 'home' || viewName === 'latest' || viewName === 'archive') && id === 'homeView'
-            || (viewName === 'article' && id === 'articleView')
-            || (viewName === 'redazione' && id === 'redazioneView')
-            || (viewName === 'chisiamo' && id === 'chisiamoView')
-            || (viewName === 'apply' && id === 'applyView')
-            || (viewName === 'contatti' && id === 'contattiView');
-          el.classList.toggle('hidden', !match);
-        }
+        if (el) el.classList.add('hidden');
       });
 
+      const targetId = views[viewName] || 'homeView';
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.remove('hidden');
+
       document.querySelectorAll('.nav-item').forEach(btn => {
-        const target = btn.getAttribute('data-nav-target');
-        const active = target === viewName;
-        btn.classList.toggle('font-semibold', active);
+        const t = btn.getAttribute('data-nav-target');
+        const active = t === viewName || (viewName === 'latest' && t === 'latest');
         btn.classList.toggle('text-editorial-red', active);
+        btn.classList.toggle('font-semibold', active);
         btn.classList.toggle('border-editorial-red', active);
         btn.classList.toggle('border-transparent', !active);
       });
 
-      const archiveBar = document.getElementById('archiveFilterBar');
-      const archiveBadge = document.getElementById('archiveTotalBadge');
-      const heading = document.getElementById('sectionHeading');
-
-      if (viewName === 'archive') {
-        if (archiveBar) archiveBar.classList.remove('hidden');
-        if (archiveBadge) archiveBadge.classList.remove('hidden');
-        if (heading) heading.textContent = 'Archivio Storico';
-      } else if (viewName === 'latest') {
-        if (archiveBar) archiveBar.classList.add('hidden');
-        if (archiveBadge) archiveBadge.classList.add('hidden');
-        if (heading) heading.textContent = 'Ultime Notizie';
-      } else if (viewName === 'home') {
-        if (archiveBar) archiveBar.classList.add('hidden');
-        if (archiveBadge) archiveBadge.classList.add('hidden');
-        if (heading) heading.textContent = state.activeCategory === 'ALL'
-          ? (state.site.sectionTitle || 'Notizie')
-          : state.activeCategory;
-      }
-
-      if (viewName === 'home' || viewName === 'latest' || viewName === 'archive') {
-        renderNewsGrid();
-      } else if (viewName === 'redazione') {
-        renderRedazioneView();
-      } else if (viewName === 'apply') {
-        renderApplicationFormView();
-      }
-
+      if (targetId === 'homeView') renderNewsGrid();
+      if (viewName === 'redazione') renderRedazioneView();
+      if (viewName === 'apply') renderApplicationFormView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const ITALIAN_MONTHS = {
-      gennaio: '01', febbraio: '02', marzo: '03', aprile: '04', maggio: '05', giugno: '06',
-      luglio: '07', agosto: '08', settembre: '09', ottobre: '10', novembre: '11', dicembre: '12'
-    };
-
-    function getArticleIsoDate(article) {
-      if (article.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(article.isoDate)) return article.isoDate;
-      const txt = String(article.date || '').toLowerCase();
-      const match = txt.match(/(\d{1,2})\s+([a-zàèéìòù]+)\s+(\d{4})/);
-      if (match) {
-        const day = match[1].padStart(2, '0');
-        const month = ITALIAN_MONTHS[match[2]];
-        if (month) return `${match[3]}-${month}-${day}`;
+    function parseArticleIsoDate(art) {
+      if (art.isoDate) return art.isoDate;
+      const months = {
+        gennaio: '01', febbraio: '02', marzo: '03', aprile: '04', maggio: '05', giugno: '06',
+        luglio: '07', agosto: '08', settembre: '09', ottobre: '10', novembre: '11', dicembre: '12'
+      };
+      const m = String(art.date || '').toLowerCase().match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/);
+      if (m && months[m[2]]) {
+        return `${m[3]}-${months[m[2]]}-${m[1].padStart(2, '0')}`;
       }
-      return '2026-12-08';
-    }
-
-    function addDaysToIso(isoStr, days) {
-      const [y, m, d] = isoStr.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + days));
-      return dt.toISOString().slice(0, 10);
-    }
-
-    function getFilteredNews() {
-      let list = [...state.news];
-
-      if (state.currentView === 'home') {
-        list = list.filter(n => !n.archived);
-      } else if (state.currentView === 'archive') {
-        const onlyArchived = document.getElementById('archiveOnlyArchivedCheck')?.checked;
-        if (onlyArchived) list = list.filter(n => !!n.archived);
-
-        const mode = document.getElementById('archivePeriodMode')?.value || 'all';
-        if (mode === 'day') {
-          const dayVal = document.getElementById('archiveDayInput')?.value;
-          if (dayVal) list = list.filter(n => getArticleIsoDate(n) === dayVal);
-        } else if (mode === 'week') {
-          const startDay = document.getElementById('archiveDayInput')?.value;
-          if (startDay) {
-            const endDay = addDaysToIso(startDay, 6);
-            list = list.filter(n => {
-              const d = getArticleIsoDate(n);
-              return d >= startDay && d <= endDay;
-            });
-          }
-        } else if (mode === 'month') {
-          const monthVal = document.getElementById('archiveMonthInput')?.value;
-          if (monthVal) list = list.filter(n => getArticleIsoDate(n).startsWith(monthVal));
-        } else if (mode === 'range') {
-          const fromVal = document.getElementById('archiveFromDateInput')?.value;
-          const toVal = document.getElementById('archiveToDateInput')?.value;
-          if (fromVal) list = list.filter(n => getArticleIsoDate(n) >= fromVal);
-          if (toVal) list = list.filter(n => getArticleIsoDate(n) <= toVal);
-        }
-      }
-
-      if (state.activeCategory !== 'ALL') {
-        list = list.filter(n => n.category === state.activeCategory);
-      }
-
-      const q = (state.searchQuery || '').trim().toLowerCase();
-      if (q) {
-        list = list.filter(n =>
-          (n.title || '').toLowerCase().includes(q) ||
-          (n.excerpt || '').toLowerCase().includes(q) ||
-          (n.body || '').toLowerCase().includes(q) ||
-          (n.author || '').toLowerCase().includes(q)
-        );
-      }
-
-      if (state.currentView === 'latest') {
-        list = list.slice(0, 6);
-      }
-
-      return list;
+      return '';
     }
 
     function renderNewsGrid() {
       const grid = document.getElementById('newsGrid');
-      const badge = document.getElementById('activeFilterBadge');
-      const badgeText = document.getElementById('activeFilterText');
+      const heading = document.getElementById('sectionHeading');
+      const filterBadge = document.getElementById('activeFilterBadge');
+      const filterText = document.getElementById('activeFilterText');
+      const archiveBar = document.getElementById('archiveFilterBar');
       const archiveTotalBadge = document.getElementById('archiveTotalBadge');
-
-      if (badge && badgeText) {
-        if (state.activeCategory !== 'ALL') {
-          badge.classList.remove('hidden');
-          badge.classList.add('inline-flex');
-          badgeText.textContent = `Categoria: ${state.activeCategory}`;
-        } else {
-          badge.classList.add('hidden');
-        }
-      }
-
-      const items = getFilteredNews();
-      if (archiveTotalBadge && state.currentView === 'archive') {
-        archiveTotalBadge.textContent = `${items.length} ${items.length === 1 ? 'articolo trovato' : 'articoli trovati'}`;
-      }
-
       if (!grid) return;
-      if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full p-10 text-center bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Nessun articolo trovato con i filtri selezionati.</div>`;
+
+      const isArchive = state.currentView === 'archive';
+      const isLatest = state.currentView === 'latest';
+
+      if (heading) {
+        heading.textContent = isArchive ? 'Archivio Storico' : isLatest ? 'Ultime notizie' : (state.site.sectionTitle || 'Notizie');
+      }
+      if (archiveBar) archiveBar.classList.toggle('hidden', !isArchive);
+
+      if (filterBadge && filterText) {
+        const hasCat = state.activeCategory && state.activeCategory !== 'ALL';
+        filterBadge.classList.toggle('hidden', !hasCat);
+        filterBadge.classList.toggle('inline-flex', hasCat);
+        filterText.textContent = state.activeCategory;
+      }
+
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const mode = document.getElementById('archivePeriodMode')?.value || 'all';
+      const dayVal = document.getElementById('archiveDayInput')?.value || '';
+      const monthVal = document.getElementById('archiveMonthInput')?.value || '';
+      const fromVal = document.getElementById('archiveFromDateInput')?.value || '';
+      const toVal = document.getElementById('archiveToDateInput')?.value || '';
+      const onlyArch = document.getElementById('archiveOnlyArchivedCheck')?.checked || false;
+
+      let filtered = state.news.filter(art => {
+        if (!isArchive && art.archived) return false;
+        if (isArchive && onlyArch && !art.archived) return false;
+        if (state.activeCategory !== 'ALL' && art.category !== state.activeCategory) return false;
+        if (q) {
+          const hay = `${art.title} ${art.excerpt} ${art.body} ${art.author} ${art.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (isArchive && mode !== 'all') {
+          const iso = parseArticleIsoDate(art);
+          if (!iso) return false;
+          if (mode === 'day' && dayVal && iso !== dayVal) return false;
+          if (mode === 'week' && dayVal) {
+            const start = new Date(dayVal + 'T00:00:00');
+            const end = new Date(start);
+            end.setDate(end.getDate() + 6);
+            const cur = new Date(iso + 'T00:00:00');
+            if (cur < start || cur > end) return false;
+          }
+          if (mode === 'month' && monthVal && !iso.startsWith(monthVal)) return false;
+          if (mode === 'range') {
+            if (fromVal && iso < fromVal) return false;
+            if (toVal && iso > toVal) return false;
+          }
+        }
+        return true;
+      });
+
+      if (isLatest) filtered = filtered.slice(0, 6);
+
+      if (archiveTotalBadge) {
+        archiveTotalBadge.classList.toggle('hidden', !isArchive);
+        archiveTotalBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'articolo' : 'articoli'}`;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Nessuna notizia trovata per i filtri selezionati.</div>`;
         return;
       }
 
-      grid.innerHTML = items.map(item => {
-        const hasImg = !!item.image;
-        const totalReactions = Object.values(item.reactions || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
-        const totalComments = Array.isArray(item.comments) ? item.comments.length : 0;
-
+      grid.innerHTML = filtered.map(art => {
+        const totalReacts = REACTION_EMOJIS.reduce((acc, em) => acc + ((art.reactions && art.reactions[em]) ? art.reactions[em].length : 0), 0);
+        const totalComments = (art.comments || []).length;
         return `
-          <article data-open-article="${escapeHtml(item.id)}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red transition-colors flex flex-col justify-between cursor-pointer overflow-hidden">
+          <article data-open-article="${escapeHtml(art.id)}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white transition-colors flex flex-col justify-between cursor-pointer overflow-hidden">
             <div>
-              ${hasImg
-                ? `<div class="card-grid-pattern h-48 border-b border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden">
-                     <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
-                   </div>`
-                : `<div class="card-grid-pattern px-6 py-4 border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
-                     <span class="font-mono text-[10px] uppercase tracking-widest text-[#6B7280]">EDIZIONE EDITORIALE</span>
-                     <span class="font-mono text-[10px] text-editorial-red font-bold">ZERO FLASH</span>
-                   </div>`
-              }
-              <div class="p-6">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-wider uppercase">${escapeHtml(item.category)}</span>
-                  <span class="font-mono text-[11px] text-[#6B7280]">${escapeHtml(item.date)}</span>
+              ${art.image ? `
+                <div class="w-full h-48 overflow-hidden border-b border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream dark:bg-[#11151E]">
+                  <img src="${escapeHtml(art.image)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 </div>
-                <h3 class="font-serif font-bold text-xl leading-snug group-hover:text-editorial-red transition-colors">${escapeHtml(item.title)}</h3>
-                <p class="mt-2.5 text-sm text-[#4B5563] dark:text-[#9CA3AF] line-clamp-3">${formatInlineRichText(item.excerpt)}</p>
+              ` : `
+                <div class="card-grid-pattern px-5 py-3 border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase">
+                  <span class="text-[#6B7280]">${escapeHtml(art.rubrica || 'EDIZIONE EDITORIALE')}</span>
+                  <span class="text-editorial-red font-bold">ZERO FLASH</span>
+                </div>
+              `}
+
+              <div class="p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-[0.12em] uppercase">
+                    ${escapeHtml(art.categoryLabel || art.category)}
+                  </span>
+                  <span class="font-mono text-[11px] text-[#6B7280]">${escapeHtml(art.date)}</span>
+                </div>
+                <h3 class="font-serif font-bold text-xl leading-snug group-hover:text-editorial-red transition-colors">
+                  ${escapeHtml(art.title)}
+                </h3>
+                <p class="mt-2.5 text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] line-clamp-3">
+                  ${escapeHtml(art.excerpt)}
+                </p>
               </div>
             </div>
-            <div class="px-6 py-3.5 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[11px] text-[#6B7280]">
-              <span>${escapeHtml(item.author || 'Redazione')}</span>
-              <span>👍 ${totalReactions} • 💬 ${totalComments}</span>
+
+            <div class="px-5 sm:px-6 py-3.5 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[11px] text-[#6B7280]">
+              <span class="truncate">${escapeHtml(art.author)}</span>
+              <span class="shrink-0">👍 ${totalReacts} • 💬 ${totalComments}</span>
             </div>
           </article>
         `;
@@ -1675,12 +1755,12 @@
     function openArticleView(articleId) {
       const article = state.news.find(n => n.id === articleId);
       if (!article) return;
-      state.activeArticleId = articleId;
+      state.activeArticleId = article.id;
 
-      document.getElementById('artViewCategory').textContent = article.category || 'CRONACA';
+      document.getElementById('artViewCategory').textContent = `${article.rubrica ? article.rubrica + ' • ' : ''}${article.categoryLabel || article.category}`;
       document.getElementById('artViewDate').textContent = article.date || '';
       document.getElementById('artViewTitle').textContent = article.title || '';
-      document.getElementById('artViewExcerpt').innerHTML = formatInlineRichText(article.excerpt || '');
+      document.getElementById('artViewExcerpt').textContent = article.excerpt || '';
       document.getElementById('artViewAuthor').textContent = article.author || 'Redazione';
 
       const imgBox = document.getElementById('artViewImageContainer');
@@ -1692,111 +1772,97 @@
         imgBox.innerHTML = '';
       }
 
-      document.getElementById('artViewBody').innerHTML = renderRichArticleBody(article.body || '');
-
-      const quickEditBtn = document.getElementById('quickEditArticleBtn');
-      if (quickEditBtn) quickEditBtn.classList.toggle('hidden', !state.sessionStaff);
+      document.getElementById('artViewBody').innerHTML = renderRichArticleBody(article.body);
+      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !state.sessionStaff);
 
       renderArticleInteractions(article);
       switchView('article');
     }
 
-    function getCurrentActorId() {
-      if (state.sessionStaff) return `staff:${state.sessionStaff.username}`;
-      const cit = getCurrentCitizen();
-      if (cit && cit.approvalStatus === 'approved') return `citizen:${cit.id}`;
-      return null;
-    }
-
     function renderArticleInteractions(article) {
-      if (!article.reactions) article.reactions = { '👍': [], '❤️': [], '😮': [], '👏': [] };
-      if (!Array.isArray(article.comments)) article.comments = [];
-
       const actorId = getCurrentActorId();
-      const bar = document.getElementById('artReactionsBar');
+      const reactionsBar = document.getElementById('artReactionsBar');
       const totalLabel = document.getElementById('artReactionsTotalLabel');
-      const hint = document.getElementById('artReactionAuthHint');
+      const authHint = document.getElementById('artReactionAuthHint');
 
-      let totalRx = 0;
-      let userSelectedEmoji = null;
-      for (const emoji of REACTION_EMOJIS) {
-        const list = article.reactions[emoji] || [];
-        totalRx += list.length;
-        if (actorId && list.includes(actorId)) userSelectedEmoji = emoji;
-      }
-      if (totalLabel) totalLabel.textContent = `${totalRx} ${totalRx === 1 ? 'reazione' : 'reazioni'}`;
+      if (!article.reactions) article.reactions = { '👍': [], '❤️': [], '😮': [], '👏': [] };
+      let total = 0;
 
-      if (bar) {
-        bar.innerHTML = REACTION_EMOJIS.map(emoji => {
-          const count = (article.reactions[emoji] || []).length;
-          const isMine = userSelectedEmoji === emoji;
+      if (reactionsBar) {
+        reactionsBar.innerHTML = REACTION_EMOJIS.map(em => {
+          const list = article.reactions[em] || [];
+          total += list.length;
+          const active = actorId && list.includes(actorId);
           return `
-            <button type="button" data-react-emoji="${emoji}" class="px-3.5 py-1.5 rounded-full border font-mono text-xs flex items-center gap-1.5 cursor-pointer transition-colors ${
-              isMine
-                ? 'bg-editorial-red text-white border-editorial-red font-bold'
-                : 'bg-white dark:bg-[#161B26] border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red'
-            }">
-              <span>${emoji}</span>
-              <span>${count}</span>
+            <button type="button" data-react-emoji="${em}" ${!actorId ? 'disabled' : ''} class="px-3.5 py-2 border ${
+              active ? 'border-editorial-red bg-editorial-red/15 text-editorial-red font-bold' : 'border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-[#161B26]'
+            } font-mono text-xs flex items-center gap-2 ${actorId ? 'hover:border-editorial-red cursor-pointer' : 'opacity-60 cursor-not-allowed'}">
+              <span>${em}</span>
+              <span>${list.length}</span>
             </button>
           `;
         }).join('');
       }
 
-      if (hint) {
-        hint.textContent = actorId
-          ? (userSelectedEmoji ? `Hai lasciato la reazione ${userSelectedEmoji} (clicca di nuovo per rimuoverla).` : 'Puoi lasciare 1 sola reazione su questo articolo.')
-          : 'Accedi con un profilo cittadino approvato o con account Redazione per reagire o commentare.';
+      if (totalLabel) totalLabel.textContent = `${total} ${total === 1 ? 'reazione' : 'reazioni'}`;
+      if (authHint) {
+        authHint.textContent = actorId
+          ? 'Puoi esprimere o cambiare 1 reazione per articolo.'
+          : 'Accedi con un profilo cittadino approvato (o account redazione) per reagire e commentare.';
       }
 
-      const composer = document.getElementById('artCommentComposerBox');
-      const commentsList = document.getElementById('artCommentsList');
-      const commentsCount = document.getElementById('artCommentsCountLabel');
-      if (commentsCount) commentsCount.textContent = `${article.comments.length} ${article.comments.length === 1 ? 'commento' : 'commenti'}`;
+      const comments = article.comments || [];
+      const countLbl = document.getElementById('artCommentsCountLabel');
+      if (countLbl) countLbl.textContent = `${comments.length} ${comments.length === 1 ? 'commento' : 'commenti'}`;
 
-      const alreadyCommented = actorId && article.comments.some(c => c.actorId === actorId);
-      if (composer) {
+      const composerBox = document.getElementById('artCommentComposerBox');
+      if (composerBox) {
+        const alreadyCommented = actorId && comments.some(c => c.actorId === actorId);
         if (!actorId) {
-          composer.innerHTML = `<div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Effettua l'accesso con il tuo profilo cittadino approvato per scrivere un commento.</div>`;
+          composerBox.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Effettua l'accesso con un profilo approvato per partecipare alla discussione.</p>`;
         } else if (alreadyCommented) {
-          composer.innerHTML = `<div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-emerald-700 dark:text-emerald-300">✓ Hai già pubblicato il tuo commento (limite: 1 commento per utente su questo articolo).</div>`;
+          composerBox.innerHTML = `<p class="font-mono text-xs text-emerald-600">✓ Hai già pubblicato il tuo commento su questo articolo.</p>`;
         } else {
-          composer.innerHTML = `
-            <form id="articleCommentForm" class="space-y-3">
-              <textarea id="newCommentTextInput" rows="3" required maxlength="500" placeholder="Scrivi il tuo commento sull'articolo..." class="w-full px-3.5 py-2.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
-              <button type="submit" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase cursor-pointer">
-                Pubblica Commento
-              </button>
+          composerBox.innerHTML = `
+            <form id="artAddCommentForm" class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="artCommentInput" required maxlength="400" placeholder="Scrivi un commento rispettoso (max 1 per articolo)..." class="flex-1 px-3.5 py-2.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+              <button type="submit" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">Pubblica</button>
             </form>
           `;
-          document.getElementById('articleCommentForm').addEventListener('submit', e => {
-            e.preventDefault();
-            const txt = (document.getElementById('newCommentTextInput').value || '').trim();
-            if (!txt || alreadyCommented) return;
-            const authorName = state.sessionStaff ? state.sessionStaff.mcNick : getCurrentCitizen().mcNick;
-            article.comments.push({
-              id: 'cmt-' + Date.now(),
-              actorId,
-              author: authorName,
-              text: txt,
-              date: new Date().toLocaleDateString('it-IT')
+          const cForm = document.getElementById('artAddCommentForm');
+          if (cForm) {
+            cForm.addEventListener('submit', e => {
+              e.preventDefault();
+              const txt = document.getElementById('artCommentInput').value.trim();
+              if (!txt || !actorId) return;
+              const authorName = state.sessionStaff
+                ? `${state.sessionStaff.mcNick || state.sessionStaff.username} (Redazione)`
+                : (getCurrentCitizen()?.mcNick || 'Cittadino');
+              article.comments.push({
+                id: 'cmt-' + Date.now(),
+                actorId,
+                author: authorName,
+                text: txt,
+                date: new Date().toLocaleDateString('it-IT')
+              });
+              saveJSON(STORAGE_KEYS.NEWS, state.news);
+              renderArticleInteractions(article);
+              renderNewsGrid();
             });
-            saveJSON(STORAGE_KEYS.NEWS, state.news);
-            renderArticleInteractions(article);
-            renderNewsGrid();
-          });
+          }
         }
       }
 
+      const commentsList = document.getElementById('artCommentsList');
       if (commentsList) {
-        if (!article.comments.length) {
-          commentsList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun commento ancora presente.</p>`;
+        if (!comments.length) {
+          commentsList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun commento ancora pubblicato.</p>`;
         } else {
-          commentsList.innerHTML = article.comments.map(c => `
+          commentsList.innerHTML = comments.map(c => `
             <div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark">
-              <div class="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px]">
-                <span class="font-bold text-[#141414] dark:text-white">${escapeHtml(c.author)}</span>
-                <span class="text-[#6B7280]">${escapeHtml(c.date || '')}</span>
+              <div class="flex items-center justify-between font-mono text-[11px] mb-1">
+                <strong class="text-editorial-red">${escapeHtml(c.author)}</strong>
+                <span class="text-[#6B7280]">${escapeHtml(c.date)}</span>
               </div>
               <p class="text-sm leading-relaxed">${escapeHtml(c.text)}</p>
             </div>
@@ -1806,18 +1872,20 @@
     }
 
     // =======================================================================
-    // 5. ORGANIGRAMMA REDAZIONE
+    // 5. ORGANIGRAMMA REDAZIONE (GERARCHIA UFFICIALE)
     // =======================================================================
     function getMergedOrgMembers() {
+      const normalizeRole = (r) => (r === 'responsabile' ? 'caposervizio' : (r || 'giornalista'));
       const map = new Map();
       state.staff.forEach(s => {
         if (s.active === false) return;
         const key = (s.mcNick || s.username).toLowerCase();
+        const role = normalizeRole(s.role);
         map.set(key, {
           id: 'staff-' + s.id,
           mcNick: s.mcNick || s.username,
-          role: s.role || 'giornalista',
-          subtitle: s.subtitle || (ROLE_LABELS[s.role] || 'Redazione'),
+          role,
+          subtitle: s.subtitle || (ROLE_LABELS[role] || 'Redazione'),
           customFace: s.customFace || '',
           source: 'staff'
         });
@@ -1825,7 +1893,8 @@
       state.orgManual.forEach(m => {
         const key = (m.mcNick || '').toLowerCase();
         if (!key) return;
-        map.set(key, { ...m, source: 'manual' });
+        const role = normalizeRole(m.role);
+        map.set(key, { ...m, role, source: 'manual' });
       });
       return Array.from(map.values());
     }
@@ -1837,25 +1906,42 @@
       if (totalEl) totalEl.textContent = `${members.length} ${members.length === 1 ? 'membro' : 'membri'}`;
 
       if (container) {
-        container.innerHTML = ROLE_ORDER.map(role => {
-          const group = members.filter(m => m.role === role);
-          if (!group.length) return '';
-          return `
-            <div>
-              <h3 class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-editorial-red pb-2 mb-4 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-                ${ROLE_LABELS[role]} (${group.length})
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${group.map(m => `
-                  <div class="p-4 bg-editorial-cream/60 dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark flex items-center gap-3.5">
-                    <img src="${escapeHtml(m.customFace || getMcAvatarUrl(m.mcNick))}" alt="${escapeHtml(m.mcNick)}" class="w-12 h-12 rounded bg-white border border-editorial-borderLight shrink-0" />
-                    <div class="min-w-0">
-                      <div class="font-bold text-sm truncate">${escapeHtml(m.mcNick)}</div>
-                      <div class="font-mono text-[10px] uppercase text-editorial-red">${escapeHtml(ROLE_LABELS[m.role] || m.role)}</div>
-                      <div class="text-xs text-[#6B7280] truncate">${escapeHtml(m.subtitle || '')}</div>
+        container.innerHTML = HIERARCHY_BRANCHES.map(branch => {
+          const branchMembers = members.filter(m => branch.roles.includes(m.role));
+          if (!branchMembers.length) return '';
+
+          const rolesHtml = branch.roles.map((role, idx) => {
+            const group = branchMembers.filter(m => m.role === role);
+            if (!group.length) return '';
+            const indentClass = idx > 0 ? 'sm:pl-5 sm:border-l-2 sm:border-editorial-borderLight dark:sm:border-editorial-borderDark' : '';
+            return `
+              <div class="${indentClass} space-y-3">
+                <div class="font-mono text-xs font-bold uppercase tracking-wider text-editorial-red">
+                  ${idx > 0 ? '└── ' : ''}${ROLE_LABELS[role]} (${group.length})
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${group.map(m => `
+                    <div class="p-4 bg-editorial-cream/60 dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark flex items-center gap-3.5">
+                      <img src="${escapeHtml(m.customFace || getMcAvatarUrl(m.mcNick))}" alt="${escapeHtml(m.mcNick)}" class="w-12 h-12 rounded bg-white border border-editorial-borderLight shrink-0" />
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm truncate">${escapeHtml(m.mcNick)}</div>
+                        <div class="font-mono text-[10px] uppercase text-editorial-red">${escapeHtml(ROLE_LABELS[m.role] || m.role)}</div>
+                        <div class="text-xs text-[#6B7280] truncate">${escapeHtml(m.subtitle || '')}</div>
+                      </div>
                     </div>
-                  </div>
-                `).join('')}
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="p-5 sm:p-6 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/25 dark:bg-[#0D1117]/40 space-y-5">
+              <h3 class="font-mono text-sm font-bold uppercase tracking-[0.18em] text-[#141414] dark:text-white pb-2.5 border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB]">
+                ${branch.title}
+              </h3>
+              <div class="space-y-5">
+                ${rolesHtml}
               </div>
             </div>
           `;
@@ -2299,12 +2385,10 @@
 
           const rawText = post.text || post.caption || '';
           const entities = post.entities || post.caption_entities || [];
-          const formattedBody = telegramEntitiesToMarkdown(rawText, entities).trim();
-          if (!formattedBody) continue;
+          const formattedMarkdown = telegramEntitiesToMarkdown(rawText, entities).trim();
+          if (!formattedMarkdown) continue;
 
-          const lines = formattedBody.split('\n').map(l => l.trim()).filter(Boolean);
-          const title = (lines[0] || 'Post da Telegram').replace(/[*_~`>]/g, '').slice(0, 120);
-          const excerpt = formattedBody.replace(/[*_~`>]/g, '').slice(0, 180);
+          const parsed = parseZeroFlashFormattedPost(formattedMarkdown, channel || '@ZeroFlashNews');
           const dt = post.date ? new Date(post.date * 1000) : new Date();
           const isoDate = dt.toISOString().slice(0, 10);
 
@@ -2320,11 +2404,13 @@
 
           state.news.unshift({
             id: 'tg-' + post.message_id + '-' + Date.now(),
-            title,
-            category: 'CRONACA',
-            excerpt,
-            body: formattedBody,
-            author: channel || 'Telegram',
+            rubrica: parsed.rubrica,
+            title: parsed.title,
+            category: parsed.category,
+            categoryLabel: parsed.categoryLabel,
+            excerpt: parsed.excerpt,
+            body: parsed.body,
+            author: parsed.author,
             date: dt.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
             isoDate,
             image: photoUrl,
@@ -2903,15 +2989,34 @@
         document.getElementById('newsPreviewBox').classList.add('hidden');
       });
 
+      document.getElementById('parseTelegramModelBtn').addEventListener('click', () => {
+        const rawBody = document.getElementById('newsBodyInput').value;
+        if (!rawBody.trim()) return;
+        const parsed = parseZeroFlashFormattedPost(rawBody, state.sessionStaff?.mcNick || 'Redazione');
+        document.getElementById('newsTitleInput').value = parsed.title;
+        document.getElementById('newsRubricaInput').value = parsed.rubrica;
+        document.getElementById('newsCategoryInput').value = parsed.category;
+        document.getElementById('newsExcerptInput').value = parsed.excerpt;
+        document.getElementById('newsBodyInput').value = parsed.body;
+        const status = document.getElementById('aiExcerptStatusMsg');
+        status.textContent = `✓ Modello riconosciuto: ${parsed.rubrica} • ${parsed.categoryLabel} (Firma: ${parsed.author})`;
+        status.classList.remove('hidden');
+      });
+
       document.getElementById('createNewsForm').addEventListener('submit', e => {
         e.preventDefault();
         if (!state.sessionStaff) return;
 
         const now = new Date();
+        const selectedCat = document.getElementById('newsCategoryInput').value;
+        const selectedRubrica = document.getElementById('newsRubricaInput').value;
+        const catMeta = CATEGORY_MAP_FROM_TG.find(c => c.siteCat === selectedCat);
         const newArticle = {
           id: 'news-' + Date.now(),
+          rubrica: selectedRubrica,
           title: document.getElementById('newsTitleInput').value.trim(),
-          category: document.getElementById('newsCategoryInput').value,
+          category: selectedCat,
+          categoryLabel: catMeta ? catMeta.display : selectedCat,
           excerpt: document.getElementById('newsExcerptInput').value.trim(),
           body: document.getElementById('newsBodyInput').value.trim(),
           author: state.sessionStaff.mcNick || state.sessionStaff.username,
