@@ -278,10 +278,56 @@
           <span id="activeFilterText"></span>
           <span>×</span>
         </button>
+        <span id="archiveTotalBadge" class="hidden font-mono text-[11px] text-[#6B7280] uppercase"></span>
       </div>
 
       <div class="flex items-center gap-3">
         <input id="searchNewsInput" type="search" placeholder="Cerca titolo o parola..." class="px-3 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono focus:outline-none focus:border-editorial-red" />
+      </div>
+    </div>
+
+    <!-- Barra Filtri Temporali (attiva nella vista Archivio) -->
+    <div id="archiveFilterBar" class="hidden mt-5 p-4 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-end gap-3">
+      <div>
+        <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Filtro Temporale</label>
+        <select id="archivePeriodMode" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono focus:outline-none focus:border-editorial-red">
+          <option value="all">Tutte le date</option>
+          <option value="day">Giorno specifico</option>
+          <option value="week">Settimana (7 giorni dal...)</option>
+          <option value="month">Mese specifico</option>
+          <option value="range">Intervallo Dal / Al</option>
+        </select>
+      </div>
+
+      <div id="archiveSingleDayWrap" class="hidden">
+        <label id="archiveSingleDayLabel" class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Seleziona Giorno</label>
+        <input type="date" id="archiveDayInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+      </div>
+
+      <div id="archiveMonthWrap" class="hidden">
+        <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Seleziona Mese</label>
+        <input type="month" id="archiveMonthInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+      </div>
+
+      <div id="archiveRangeWrap" class="hidden flex flex-wrap items-end gap-2">
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Dal</label>
+          <input type="date" id="archiveFromDateInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Al</label>
+          <input type="date" id="archiveToDateInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <label class="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#4B5563] dark:text-[#9CA3AF] cursor-pointer">
+          <input type="checkbox" id="archiveOnlyArchivedCheck" class="accent-editorial-red" />
+          <span>Solo articoli archiviati</span>
+        </label>
+        <button type="button" id="resetArchiveFiltersBtn" class="px-3 py-1.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">
+          Reset Filtri
+        </button>
       </div>
     </div>
 
@@ -1201,6 +1247,8 @@
           body: 'ZeroCity inaugura oggi la nuova piattaforma digitale di ZERO FLASH, progettata per offrire ai cittadini un punto di riferimento rapido, chiaro e verificato su tutto ciò che accade in città.\n\nDalle sedute parlamentari alle decisioni esecutive del Governo, fino agli approfondimenti su aziende, economia, giustizia ed elezioni: la redazione seguirà ogni sviluppo con edizioni tempestive e approfondimenti dedicati.',
           author: 'Direttore',
           date: 'Martedì 8 Dicembre 2026',
+          isoDate: '2026-12-08',
+          archived: false,
           image: 'Parlamento_ZeroCity.png'
         }
       ];
@@ -1265,6 +1313,7 @@
       }
 
       let activeCategoryFilter = 'ALL';
+      let currentViewMode = 'home';
       let currentArticleId = null;
       let pendingUploadTarget = null;
       let pendingNewNewsPhoto = '';
@@ -1274,139 +1323,27 @@
       let isSiteEditMode = false;
 
       // =====================================================================
-      // TEMA CHIARO / SCURO
+      // HELPER PARSING DATE PER ARCHIVIO STORICO
       // =====================================================================
-      function applyTheme(theme) {
-        const isDark = theme === 'dark';
-        document.documentElement.classList.toggle('dark', isDark);
-        document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
-        document.getElementById('themeLabel').textContent = isDark ? 'Scuro' : 'Chiaro';
-        localStorage.setItem(STORAGE_KEYS.THEME, theme);
-      }
-      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
+      const ITALIAN_MONTHS = {
+        gennaio: '01', febbraio: '02', marzo: '03', aprile: '04',
+        maggio: '05', giugno: '06', luglio: '07', agosto: '08',
+        settembre: '09', ottobre: '10', novembre: '11', dicembre: '12'
+      };
 
-      document.getElementById('themeToggleBtn').addEventListener('click', function () {
-        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-        applyTheme(next);
-      });
-
-      // =====================================================================
-      // SINCRONIZZAZIONE ORGANIGRAMMA REDAZIONE
-      // =====================================================================
-      function syncStaffIntoOrg() {
-        let changed = false;
-        staffAccounts.forEach(acc => {
-          const exists = orgMembers.find(m => m.mcNick.toLowerCase() === acc.username.toLowerCase());
-          if (!exists) {
-            orgMembers.push({
-              id: 'org_' + acc.username.toLowerCase(),
-              mcNick: acc.username,
-              role: acc.role,
-              subtitle: acc.role === 'direttore' ? 'Direttore Responsabile' : acc.role === 'vicedirettore' ? 'Vicedirettore' : acc.role === 'responsabile' ? 'Responsabile di Redazione' : 'Redattore',
-              customFace: ''
-            });
-            changed = true;
-          } else if (exists.role !== acc.role) {
-            exists.role = acc.role;
-            changed = true;
-          }
-        });
-        if (changed) saveJson(STORAGE_KEYS.ORG, orgMembers);
-      }
-      syncStaffIntoOrg();
-
-      // =====================================================================
-      // APPLICA TESTI E IMMAGINI DEL SITO
-      // =====================================================================
-      function applySiteContentAndMedia() {
-        document.querySelectorAll('[data-editable-key]').forEach(el => {
-          const key = el.getAttribute('data-editable-key');
-          if (siteContent[key] !== undefined) {
-            el.textContent = siteContent[key];
-          }
-        });
-        const heroImg = document.getElementById('heroUploadedImg');
-        if (heroImg && siteContent.heroImg) heroImg.src = siteContent.heroImg;
-        const logoImg = document.getElementById('logoUploadedImg');
-        if (logoImg && siteContent.logoImg) logoImg.src = siteContent.logoImg;
-        const parlPreview = document.getElementById('modalParlamentoPreview');
-        if (parlPreview && siteContent.parlamentoImg) parlPreview.src = siteContent.parlamentoImg;
-        const govPreview = document.getElementById('modalGovernoPreview');
-        if (govPreview && siteContent.governoImg) govPreview.src = siteContent.governoImg;
-
-        const breakingBar = document.getElementById('breakingNewsBar');
-        const toggleBreakingBtn = document.getElementById('toggleBreakingBannerBtn');
-        if (breakingBar) breakingBar.classList.toggle('hidden', siteContent.showBreaking === false);
-        if (toggleBreakingBtn) toggleBreakingBtn.textContent = siteContent.showBreaking === false ? "Ultim'ora: OFF" : "Ultim'ora: ON";
-      }
-
-      // =====================================================================
-      // STATO UI UTENTE LOGGATO (STAFF & CITTADINO)
-      // =====================================================================
-      function updateAuthUI() {
-        const isStaff = !!currentStaffUser;
-        const isDirector = isStaff && currentStaffUser.role === 'direttore';
-
-        const loggedBadge = document.getElementById('loggedUserBadge');
-        const loggedText = document.getElementById('loggedUserText');
-        const dirEditBtn = document.getElementById('direttoreEditSiteBtn');
-        const openDashBtn = document.getElementById('openDashboardBtn');
-        const staffAuthLabel = document.getElementById('staffAuthBtnLabel');
-        const citizenAuthLabel = document.getElementById('citizenAuthBtnLabel');
-        const pendingPill = document.getElementById('pendingCountPill');
-
-        if (isStaff) {
-          loggedBadge.classList.remove('hidden');
-          loggedBadge.classList.add('inline-flex');
-          loggedText.textContent = currentStaffUser.username + ' • ' + currentStaffUser.role;
-          openDashBtn.classList.remove('hidden');
-          openDashBtn.classList.add('inline-flex');
-          staffAuthLabel.textContent = 'Esci Redazione';
-        } else if (currentCitizenUser) {
-          loggedBadge.classList.remove('hidden');
-          loggedBadge.classList.add('inline-flex');
-          loggedText.textContent = currentCitizenUser.mcNick + ' • Cittadino';
-          openDashBtn.classList.add('hidden');
-          staffAuthLabel.textContent = 'Accesso Redazione';
-        } else {
-          loggedBadge.classList.add('hidden');
-          openDashBtn.classList.add('hidden');
-          staffAuthLabel.textContent = 'Accesso Redazione';
+      function getArticleIsoDate(art) {
+        if (art.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(art.isoDate)) {
+          return art.isoDate;
         }
-
-        citizenAuthLabel.textContent = currentCitizenUser ? ('Profilo: ' + currentCitizenUser.mcNick) : 'Accedi / Registrati';
-
-        if (isDirector) {
-          dirEditBtn.classList.remove('hidden');
-          dirEditBtn.classList.add('inline-flex');
-          document.getElementById('dashOpenLiveEditBtn').classList.remove('hidden');
-          document.getElementById('citizensApprovalTabBtn').classList.remove('hidden');
-          document.getElementById('staffManagerTabBtn').classList.remove('hidden');
-          document.getElementById('directorQuestionsEditor').classList.remove('hidden');
-          document.getElementById('direttoreRedazioneTools').classList.remove('hidden');
-        } else {
-          dirEditBtn.classList.add('hidden');
-          document.getElementById('dashOpenLiveEditBtn').classList.add('hidden');
-          document.getElementById('citizensApprovalTabBtn').classList.add('hidden');
-          document.getElementById('staffManagerTabBtn').classList.add('hidden');
-          document.getElementById('directorQuestionsEditor').classList.add('hidden');
-          document.getElementById('direttoreRedazioneTools').classList.add('hidden');
+        const raw = (art.date || '').toLowerCase();
+        const match = raw.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/);
+        if (match) {
+          const day = match[1].padStart(2, '0');
+          const month = ITALIAN_MONTHS[match[2]];
+          const year = match[3];
+          if (month) return year + '-' + month + '-' + day;
         }
-
-        const pendingApps = applicationsList.filter(a => a.status === 'pending').length;
-        const pendingCitizens = citizenAccounts.filter(c => c.emailVerified && c.approvalStatus === 'pending').length;
-        const unreadContacts = contactMessages.filter(m => !m.read).length;
-
-        document.getElementById('tabAppCount').textContent = pendingApps;
-        document.getElementById('tabCitizensCount').textContent = pendingCitizens + unreadContacts;
-
-        const totalNotifs = isDirector ? (pendingApps + pendingCitizens + unreadContacts) : pendingApps;
-        if (isStaff && totalNotifs > 0) {
-          pendingPill.textContent = totalNotifs;
-          pendingPill.classList.remove('hidden');
-        } else {
-          pendingPill.classList.add('hidden');
-        }
+        return '2026-12-08';
       }
 
       // =====================================================================
@@ -1422,15 +1359,25 @@
         document.getElementById('mobileMenuPanel').classList.add('hidden');
 
         if (viewName === 'home' || viewName === 'latest' || viewName === 'archive') {
+          currentViewMode = viewName;
           document.getElementById('homeView').classList.remove('hidden');
+          const archiveBar = document.getElementById('archiveFilterBar');
+          const archiveTotalBadge = document.getElementById('archiveTotalBadge');
+
           if (viewName === 'home') {
             activeCategoryFilter = 'ALL';
             document.getElementById('sectionHeading').textContent = siteContent.sectionTitle || 'Notizie';
+            archiveBar.classList.add('hidden');
+            archiveTotalBadge.classList.add('hidden');
           } else if (viewName === 'latest') {
             document.getElementById('sectionHeading').textContent = 'Ultime notizie';
+            archiveBar.classList.add('hidden');
+            archiveTotalBadge.classList.add('hidden');
           } else if (viewName === 'archive') {
             activeCategoryFilter = 'ALL';
-            document.getElementById('sectionHeading').textContent = 'Archivio Completo';
+            document.getElementById('sectionHeading').textContent = 'Archivio Storico';
+            archiveBar.classList.remove('hidden');
+            archiveTotalBadge.classList.remove('hidden');
           }
           renderNewsCards();
         } else if (viewName === 'article') {
@@ -1466,17 +1413,55 @@
           badge.classList.add('hidden');
         }
 
+        const isArchiveView = currentViewMode === 'archive';
+        const periodMode = document.getElementById('archivePeriodMode').value;
+        const singleDay = document.getElementById('archiveDayInput').value;
+        const selectedMonth = document.getElementById('archiveMonthInput').value;
+        const fromDate = document.getElementById('archiveFromDateInput').value;
+        const toDate = document.getElementById('archiveToDateInput').value;
+        const onlyArchived = document.getElementById('archiveOnlyArchivedCheck').checked;
+
         const filtered = newsArticles.filter(art => {
+          if (!isArchiveView && art.archived) return false;
+          if (isArchiveView && onlyArchived && !art.archived) return false;
+
           const matchCat = activeCategoryFilter === 'ALL' || art.category === activeCategoryFilter;
           const matchQuery = !query ||
             art.title.toLowerCase().includes(query) ||
             art.excerpt.toLowerCase().includes(query) ||
             art.body.toLowerCase().includes(query);
-          return matchCat && matchQuery;
+
+          if (!matchCat || !matchQuery) return false;
+
+          if (isArchiveView && periodMode !== 'all') {
+            const artIso = getArticleIsoDate(art);
+            if (periodMode === 'day' && singleDay) {
+              return artIso === singleDay;
+            }
+            if (periodMode === 'week' && singleDay) {
+              const startMs = new Date(singleDay + 'T00:00:00').getTime();
+              const endMs = startMs + 6 * 24 * 60 * 60 * 1000;
+              const artMs = new Date(artIso + 'T00:00:00').getTime();
+              return artMs >= startMs && artMs <= endMs;
+            }
+            if (periodMode === 'month' && selectedMonth) {
+              return artIso.indexOf(selectedMonth) === 0;
+            }
+            if (periodMode === 'range') {
+              if (fromDate && artIso < fromDate) return false;
+              if (toDate && artIso > toDate) return false;
+            }
+          }
+
+          return true;
         });
 
+        if (isArchiveView) {
+          document.getElementById('archiveTotalBadge').textContent = '• ' + filtered.length + (filtered.length === 1 ? ' articolo trovato' : ' articoli trovati');
+        }
+
         if (filtered.length === 0) {
-          grid.innerHTML = '<div class="col-span-full py-14 text-center border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard"><p class="font-serif text-xl">Nessuna notizia trovata per questa ricerca.</p></div>';
+          grid.innerHTML = '<div class="col-span-full py-14 text-center border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard"><p class="font-serif text-xl">Nessuna notizia trovata per i filtri selezionati.</p></div>';
           return;
         }
 
@@ -1489,13 +1474,20 @@
               '</div>'
             : '';
 
+          const archivedPill = art.archived
+            ? '<span class="px-1.5 py-0.5 bg-neutral-200 dark:bg-neutral-800 text-[#4B5563] dark:text-[#9CA3AF] font-mono text-[9.5px] uppercase">Archiviato</span>'
+            : '';
+
           return (
             '<article data-open-article="' + escapeHtml(art.id) + '" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white transition-colors flex flex-col justify-between cursor-pointer overflow-hidden">' +
               '<div>' +
                 imgSection +
                 '<div class="p-6">' +
                   '<div class="flex items-center justify-between gap-2 mb-3">' +
-                    '<span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-[0.14em] uppercase">' + escapeHtml(art.category) + '</span>' +
+                    '<div class="flex items-center gap-1.5">' +
+                      '<span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-[0.14em] uppercase">' + escapeHtml(art.category) + '</span>' +
+                      archivedPill +
+                    '</div>' +
                     '<span class="font-mono text-[11px] text-[#6B7280]">' + escapeHtml(art.date) + '</span>' +
                   '</div>' +
                   '<h3 class="font-serif font-bold text-xl sm:text-[1.35rem] leading-snug group-hover:text-editorial-red transition-colors">' + escapeHtml(art.title) + '</h3>' +
@@ -2040,13 +2032,17 @@
         document.getElementById('manageNewsList').innerHTML = newsArticles.map(art =>
           '<div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">' +
             '<div class="min-w-0">' +
-              '<div class="flex items-center gap-2">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
                 '<span class="font-mono text-[10px] uppercase px-1.5 py-0.5 bg-editorial-red/10 text-editorial-red font-bold">' + escapeHtml(art.category) + '</span>' +
+                (art.archived ? '<span class="font-mono text-[10px] uppercase px-1.5 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">In Archivio</span>' : '<span class="font-mono text-[10px] uppercase px-1.5 py-0.5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">In Homepage</span>') +
                 '<span class="font-mono text-[11px] text-[#6B7280]">' + escapeHtml(art.date) + ' • di ' + escapeHtml(art.author) + '</span>' +
               '</div>' +
               '<div class="font-serif font-bold text-lg mt-1 truncate">' + escapeHtml(art.title) + '</div>' +
             '</div>' +
-            '<div class="flex items-center gap-2">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<button type="button" data-toggle-archive-id="' + escapeHtml(art.id) + '" class="px-3 py-1.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">' +
+                (art.archived ? '↑ Rimetti in Home' : '📦 Archivia') +
+              '</button>' +
               '<button type="button" data-edit-news-id="' + escapeHtml(art.id) + '" class="px-3 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[11px] uppercase cursor-pointer">Modifica</button>' +
               '<button type="button" data-delete-news-id="' + escapeHtml(art.id) + '" class="px-3 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase cursor-pointer">Elimina</button>' +
             '</div>' +
@@ -2385,18 +2381,18 @@
 
         // Selettore modalità anteprima live (Articolo / Card)
         const prevModeBtn = e.target.closest('[data-preview-mode]');
-        if (prevModeBtn) {
-          currentPreviewMode = prevModeBtn.getAttribute('data-preview-mode');
-          document.querySelectorAll('.prev-mode-btn').forEach(b => {
-            const active = b.getAttribute('data-preview-mode') === currentPreviewMode;
-            b.classList.toggle('bg-editorial-red', active);
-            b.classList.toggle('text-white', active);
-          });
-          refreshLiveCreatePreview();
+        // Modifica / Archivia / Elimina News da Dashboard
+        const toggleArchBtn = e.target.closest('[data-toggle-archive-id]');
+        if (toggleArchBtn) {
+          const art = newsArticles.find(a => a.id === toggleArchBtn.getAttribute('data-toggle-archive-id'));
+          if (art) {
+            art.archived = !art.archived;
+            saveJson(STORAGE_KEYS.NEWS, newsArticles);
+            renderDashboardData();
+            renderNewsCards();
+          }
           return;
         }
-
-        // Modifica / Elimina News da Dashboard
         const editNewsBtn = e.target.closest('[data-edit-news-id]');
         if (editNewsBtn) {
           const art = newsArticles.find(a => a.id === editNewsBtn.getAttribute('data-edit-news-id'));
@@ -2599,9 +2595,47 @@
       });
       document.getElementById('searchNewsInput').addEventListener('input', renderNewsCards);
 
-      // Articolo completo buttons
-      document.getElementById('backToHomeFromArticleBtn').addEventListener('click', function () {
-        switchView('home');
+      // Controlli filtri temporali Archivio
+      document.getElementById('archivePeriodMode').addEventListener('change', function () {
+        const mode = this.value;
+        const dayWrap = document.getElementById('archiveSingleDayWrap');
+        const dayLabel = document.getElementById('archiveSingleDayLabel');
+        const monthWrap = document.getElementById('archiveMonthWrap');
+        const rangeWrap = document.getElementById('archiveRangeWrap');
+
+        dayWrap.classList.add('hidden');
+        monthWrap.classList.add('hidden');
+        rangeWrap.classList.add('hidden');
+
+        if (mode === 'day') {
+          dayLabel.textContent = 'Seleziona Giorno';
+          dayWrap.classList.remove('hidden');
+        } else if (mode === 'week') {
+          dayLabel.textContent = 'Inizio Settimana (7 giorni)';
+          dayWrap.classList.remove('hidden');
+        } else if (mode === 'month') {
+          monthWrap.classList.remove('hidden');
+        } else if (mode === 'range') {
+          rangeWrap.classList.remove('hidden');
+        }
+        renderNewsCards();
+      });
+
+      ['archiveDayInput', 'archiveMonthInput', 'archiveFromDateInput', 'archiveToDateInput', 'archiveOnlyArchivedCheck'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderNewsCards);
+      });
+
+      document.getElementById('resetArchiveFiltersBtn').addEventListener('click', function () {
+        document.getElementById('archivePeriodMode').value = 'all';
+        document.getElementById('archiveDayInput').value = '';
+        document.getElementById('archiveMonthInput').value = '';
+        document.getElementById('archiveFromDateInput').value = '';
+        document.getElementById('archiveToDateInput').value = '';
+        document.getElementById('archiveOnlyArchivedCheck').checked = false;
+        document.getElementById('archiveSingleDayWrap').classList.add('hidden');
+        document.getElementById('archiveMonthWrap').classList.add('hidden');
+        document.getElementById('archiveRangeWrap').classList.add('hidden');
+        renderNewsCards();
       });
       document.getElementById('quickEditArticleBtn').addEventListener('click', function () {
         const art = newsArticles.find(a => a.id === currentArticleId);
@@ -2851,6 +2885,7 @@
         e.preventDefault();
         if (!currentStaffUser) return;
         const imgFinal = pendingNewNewsPhoto || document.getElementById('newsImageInput').value.trim();
+        const todayIso = new Date().toISOString().slice(0, 10);
         const newArt = {
           id: 'news_' + Date.now(),
           title: document.getElementById('newsTitleInput').value.trim(),
@@ -2859,6 +2894,8 @@
           body: document.getElementById('newsBodyInput').value.trim(),
           author: currentStaffUser.username,
           date: siteContent.topDate || 'Oggi',
+          isoDate: todayIso,
+          archived: false,
           image: imgFinal
         };
         newsArticles.unshift(newArt);
