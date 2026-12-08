@@ -1216,7 +1216,7 @@
     };
 
     const DEFAULT_STAFF = [
-      { id: 'st-dir', username: '_imIdontremember', mcNick: 'Direttore_ZC', password: 'dirzeroflash2026', role: 'direttore', subtitle: 'Direzione Generale', active: true }
+      { id: 'st-dir', username: '_imIdontremember', mcNick: '_imIdontremember', password: 'dirzeroflash2026', role: 'direttore', subtitle: 'Direzione Generale', active: true }
     ];
 
     const DEFAULT_QUESTIONS = [
@@ -1296,6 +1296,9 @@
       } catch (e) {}
     }
 
+    let supabaseSession = null;
+    let supabaseUser = null;
+    
     let state = {
       news: loadJSON(STORAGE_KEYS.NEWS, DEFAULT_NEWS),
       staff: loadJSON(STORAGE_KEYS.STAFF, DEFAULT_STAFF),
