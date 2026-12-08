@@ -1323,6 +1323,150 @@
       let isSiteEditMode = false;
 
       // =====================================================================
+      // TEMA CHIARO/SCURO, CONTENUTI SITO, AUTENTICAZIONE & ORGANIGRAMMA
+      // =====================================================================
+      function applyTheme(theme) {
+        const html = document.documentElement;
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+        if (theme === 'dark') {
+          html.classList.add('dark');
+          if (icon) icon.textContent = '🌙';
+          if (label) label.textContent = 'Scuro';
+        } else {
+          html.classList.remove('dark');
+          if (icon) icon.textContent = '☀️';
+          if (label) label.textContent = 'Chiaro';
+        }
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, theme);
+        } catch (e) {}
+      }
+
+      function applySiteContentAndMedia() {
+        document.querySelectorAll('[data-editable-key]').forEach(el => {
+          const key = el.getAttribute('data-editable-key');
+          if (siteContent[key] !== undefined && siteContent[key] !== null) {
+            el.textContent = siteContent[key];
+          }
+        });
+
+        const breakingBar = document.getElementById('breakingNewsBar');
+        const toggleBreakingBtn = document.getElementById('toggleBreakingBannerBtn');
+        const showBreaking = siteContent.showBreaking !== false;
+        if (breakingBar) {
+          breakingBar.classList.toggle('hidden', !showBreaking);
+        }
+        if (toggleBreakingBtn) {
+          toggleBreakingBtn.textContent = "Ultim'ora: " + (showBreaking ? 'ON' : 'OFF');
+        }
+
+        const heroImg = document.getElementById('heroUploadedImg');
+        if (heroImg && siteContent.heroImg) heroImg.src = siteContent.heroImg;
+
+        const logoImg = document.getElementById('logoUploadedImg');
+        const logoFallback = document.getElementById('logoFallbackBadge');
+        if (logoImg && siteContent.logoImg) {
+          logoImg.src = siteContent.logoImg;
+          logoImg.onerror = function () {
+            logoImg.classList.add('hidden');
+            if (logoFallback) logoFallback.classList.remove('hidden');
+          };
+        }
+
+        const parlPrev = document.getElementById('modalParlamentoPreview');
+        if (parlPrev && siteContent.parlamentoImg) parlPrev.src = siteContent.parlamentoImg;
+
+        const govPrev = document.getElementById('modalGovernoPreview');
+        if (govPrev && siteContent.governoImg) govPrev.src = siteContent.governoImg;
+      }
+
+      function syncStaffIntoOrg() {
+        let changed = false;
+        staffAccounts.forEach(acc => {
+          const exists = orgMembers.some(m => m.mcNick.toLowerCase() === acc.username.toLowerCase());
+          if (!exists) {
+            orgMembers.push({
+              id: 'org_sync_' + acc.username.toLowerCase() + '_' + Date.now(),
+              mcNick: acc.username,
+              role: acc.role || 'giornalista',
+              subtitle: acc.role === 'direttore' ? 'Direttore Responsabile' : 'Redazione Zero Flash',
+              customFace: ''
+            });
+            changed = true;
+          }
+        });
+        if (changed) {
+          saveJson(STORAGE_KEYS.ORG, orgMembers);
+        }
+      }
+
+      function updateAuthUI() {
+        const userBadge = document.getElementById('loggedUserBadge');
+        const userText = document.getElementById('loggedUserText');
+        const dirEditBtn = document.getElementById('direttoreEditSiteBtn');
+        const openDashBtn = document.getElementById('openDashboardBtn');
+        const staffAuthLabel = document.getElementById('staffAuthBtnLabel');
+        const citizenAuthLabel = document.getElementById('citizenAuthBtnLabel');
+        const pendingPill = document.getElementById('pendingCountPill');
+
+        const isStaff = !!currentStaffUser;
+        const isDir = isStaff && currentStaffUser.role === 'direttore';
+
+        if (isStaff) {
+          userBadge.classList.remove('hidden');
+          userBadge.classList.add('inline-flex');
+          userText.textContent = currentStaffUser.username + ' • ' + currentStaffUser.role;
+          staffAuthLabel.textContent = 'Esci Redazione';
+          openDashBtn.classList.remove('hidden');
+          openDashBtn.classList.add('inline-flex');
+        } else if (currentCitizenUser) {
+          userBadge.classList.remove('hidden');
+          userBadge.classList.add('inline-flex');
+          userText.textContent = currentCitizenUser.mcNick + ' • Cittadino';
+          staffAuthLabel.textContent = 'Accesso Redazione';
+          openDashBtn.classList.add('hidden');
+        } else {
+          userBadge.classList.add('hidden');
+          staffAuthLabel.textContent = 'Accesso Redazione';
+          openDashBtn.classList.add('hidden');
+        }
+
+        citizenAuthLabel.textContent = currentCitizenUser ? ('👤 ' + currentCitizenUser.mcNick) : 'Accedi / Registrati';
+
+        if (isDir) {
+          dirEditBtn.classList.remove('hidden');
+          dirEditBtn.classList.add('inline-flex');
+          document.getElementById('dashOpenLiveEditBtn').classList.remove('hidden');
+          document.getElementById('citizensApprovalTabBtn').classList.remove('hidden');
+          document.getElementById('staffManagerTabBtn').classList.remove('hidden');
+          document.getElementById('directorQuestionsEditor').classList.remove('hidden');
+          document.getElementById('direttoreRedazioneTools').classList.remove('hidden');
+        } else {
+          dirEditBtn.classList.add('hidden');
+          document.getElementById('dashOpenLiveEditBtn').classList.add('hidden');
+          document.getElementById('citizensApprovalTabBtn').classList.add('hidden');
+          document.getElementById('staffManagerTabBtn').classList.add('hidden');
+          document.getElementById('directorQuestionsEditor').classList.add('hidden');
+          document.getElementById('direttoreRedazioneTools').classList.add('hidden');
+        }
+
+        const pendingApps = applicationsList.filter(a => a.status === 'pending').length;
+        const pendingCitizens = citizenAccounts.filter(c => c.emailVerified && c.approvalStatus === 'pending').length;
+        const totalPending = isDir ? (pendingApps + pendingCitizens + contactMessages.length) : pendingApps;
+
+        document.getElementById('tabAppCount').textContent = pendingApps;
+        document.getElementById('tabCitizensCount').textContent = pendingCitizens + contactMessages.length;
+
+        if (isStaff && totalPending > 0) {
+          pendingPill.textContent = totalPending;
+          pendingPill.classList.remove('hidden');
+        } else {
+          pendingPill.classList.add('hidden');
+        }
+      }
+
+      // =====================================================================
       // HELPER PARSING DATE PER ARCHIVIO STORICO
       // =====================================================================
       const ITALIAN_MONTHS = {
@@ -2381,6 +2525,18 @@
 
         // Selettore modalità anteprima live (Articolo / Card)
         const prevModeBtn = e.target.closest('[data-preview-mode]');
+        if (prevModeBtn) {
+          currentPreviewMode = prevModeBtn.getAttribute('data-preview-mode') || 'article';
+          document.querySelectorAll('.prev-mode-btn').forEach(b => {
+            const active = b.getAttribute('data-preview-mode') === currentPreviewMode;
+            b.classList.toggle('bg-editorial-red', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-white/80', !active);
+          });
+          refreshLiveCreatePreview();
+          return;
+        }
+
         // Modifica / Archivia / Elimina News da Dashboard
         const toggleArchBtn = e.target.closest('[data-toggle-archive-id]');
         if (toggleArchBtn) {
@@ -2584,6 +2740,10 @@
       });
       document.getElementById('mobileMenuBtn').addEventListener('click', function () {
         document.getElementById('mobileMenuPanel').classList.toggle('hidden');
+      });
+      document.getElementById('themeToggleBtn').addEventListener('click', function () {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
       });
       document.getElementById('brandResetBtn').addEventListener('click', function () {
         switchView('home');
@@ -3210,6 +3370,9 @@
       });
 
       // Avvio iniziale
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+      applyTheme(savedTheme);
+      syncStaffIntoOrg();
       applySiteContentAndMedia();
       updateAuthUI();
       renderNewsCards();
