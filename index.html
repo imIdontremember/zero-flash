@@ -135,7 +135,7 @@
 
   <!-- 2. HERO BANNER -->
   <section class="hero-grid-pattern relative w-full text-white overflow-hidden">
-    <img id="heroUploadedImg" src="2026-12-06_15.30.37.png" onerror="this.style.opacity='0.15'" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
+    <img id="heroUploadedImg" src="2026-12-06_15.30.37.png" onerror="this.classList.add('hidden')" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
     <div class="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#0D1117]/40 to-transparent pointer-events-none"></div>
 
     <div class="relative max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-10 sm:pb-14 min-h-[300px] sm:min-h-[380px] flex flex-col justify-between">
@@ -711,6 +711,17 @@
           </div>
         </div>
         <p id="citProfileStatusDesc" class="text-xs text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed"></p>
+
+        <!-- Cambio Password Cittadino -->
+        <form id="citizenChangePassForm" class="pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-2.5">
+          <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-editorial-red">🔑 Cambia la tua Password</span>
+          <input type="password" id="citCurPassInput" required placeholder="Password attuale" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+          <input type="password" id="citNewPassInput" required minlength="6" placeholder="Nuova password (min. 6 caratteri)" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+          <button type="submit" class="w-full py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
+            Aggiorna Password Utente
+          </button>
+        </form>
+
         <button type="button" id="citizenLogoutBtn" class="w-full py-2.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase cursor-pointer">
           Esci dal Profilo Utente
         </button>
@@ -734,7 +745,7 @@
       <form id="loginForm" class="mt-5 space-y-4">
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1.5">Username</label>
-          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Direttore" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="_imIdontremember" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1.5">Password</label>
@@ -1121,7 +1132,7 @@
     };
 
     const DEFAULT_STAFF = [
-      { id: 'st-dir', username: 'Direttore', mcNick: 'Direttore_ZC', password: 'password123', role: 'direttore', subtitle: 'Direzione Generale', active: true }
+      { id: 'st-dir', username: '_imIdontremember', mcNick: 'Direttore_ZC', password: 'dirzeroflash2026', role: 'direttore', subtitle: 'Direzione Generale', active: true }
     ];
 
     const DEFAULT_QUESTIONS = [
@@ -1215,6 +1226,14 @@
       previewMode: 'article',
       pendingCitizenEmail: null
     };
+
+    // Migra automaticamente il vecchio account direttore predefinito se presente nel browser
+    const legacyDir = state.staff.find(s => s.id === 'st-dir' && s.username === 'Direttore' && s.password === 'password123');
+    if (legacyDir) {
+      legacyDir.username = '_imIdontremember';
+      legacyDir.password = 'dirzeroflash2026';
+      saveJSON(STORAGE_KEYS.STAFF, state.staff);
+    }
 
     const ROLE_LABELS = {
       direttore: 'Direttore',
@@ -1360,6 +1379,7 @@
       const heroImg = document.getElementById('heroUploadedImg');
       if (heroImg && state.site.heroImg) {
         heroImg.src = state.site.heroImg;
+        heroImg.classList.remove('hidden');
         heroImg.style.opacity = '0.55';
       }
 
@@ -2165,13 +2185,38 @@
       const box = document.getElementById('staffAccountsList');
       if (!box) return;
       box.innerHTML = state.staff.map(s => `
-        <div class="p-3.5 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="p-3.5 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <strong class="font-mono">${escapeHtml(s.username)}</strong> (MC: <span class="font-mono">${escapeHtml(s.mcNick)}</span>) • Ruolo: <strong>${escapeHtml(ROLE_LABELS[s.role] || s.role)}</strong>
           </div>
-          ${s.username !== 'Direttore' ? `<button type="button" data-del-staff="${escapeHtml(s.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Account Principale</span>`}
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" data-staff-pass-input="${escapeHtml(s.id)}" placeholder="Nuova password..." class="px-2.5 py-1 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-[11px] font-mono w-36" />
+            <button type="button" data-save-staff-pass="${escapeHtml(s.id)}" class="px-2.5 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[10px] font-bold uppercase cursor-pointer">Salva Pass</button>
+            ${s.id !== 'st-dir' ? `<button type="button" data-del-staff="${escapeHtml(s.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Direttore</span>`}
+          </div>
         </div>
       `).join('');
+
+      box.querySelectorAll('[data-save-staff-pass]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-save-staff-pass');
+          const inp = box.querySelector(`[data-staff-pass-input="${id}"]`);
+          const newPass = (inp?.value || '').trim();
+          if (newPass.length < 4) return;
+          const acc = state.staff.find(x => x.id === id);
+          if (!acc) return;
+          acc.password = newPass;
+          if (state.sessionStaff && state.sessionStaff.id === id) {
+            state.sessionStaff.password = newPass;
+            saveJSON(STORAGE_KEYS.SESSION_STAFF, state.sessionStaff);
+          }
+          saveJSON(STORAGE_KEYS.STAFF, state.staff);
+          inp.value = '';
+          btn.textContent = 'Salvata ✓';
+          setTimeout(() => { btn.textContent = 'Salva Pass'; }, 1800);
+        });
+      });
+
       box.querySelectorAll('[data-del-staff]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.staff = state.staff.filter(x => x.id !== btn.getAttribute('data-del-staff'));
@@ -2657,6 +2702,22 @@
         saveJSON(STORAGE_KEYS.SESSION_CITIZEN, null);
         updateAuthUI();
         refreshCitizenModalView();
+      });
+
+      document.getElementById('citizenChangePassForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const cit = getCurrentCitizen();
+        if (!cit) return;
+        const cur = document.getElementById('citCurPassInput').value;
+        const np = document.getElementById('citNewPassInput').value;
+        if (cit.password !== cur) {
+          showCitizenFeedback('Password attuale non corretta.', true);
+          return;
+        }
+        cit.password = np;
+        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
+        document.getElementById('citizenChangePassForm').reset();
+        showCitizenFeedback('✓ Password del profilo aggiornata con successo.');
       });
 
       // Modale Staff Login
