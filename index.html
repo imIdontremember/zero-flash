@@ -118,6 +118,7 @@
       box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.16);
     }
   </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="bg-editorial-cream text-[#141414] dark:bg-editorial-darkBg dark:text-[#F3F4F6] font-sans antialiased transition-colors duration-200 selection:bg-editorial-red selection:text-white">
 
@@ -633,28 +634,32 @@
       </div>
 
       <form id="publicContactForm" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Tuo Nome / Nickname MC *</label>
-            <input type="text" id="contactSenderName" required placeholder="Es. Luca_ZC" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
-          </div>
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Tua Email o Discord per risposta *</label>
-            <input type="text" id="contactSenderReply" required placeholder="Es. luca@email.it oppure @luca" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
-          </div>
-        </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Oggetto del Messaggio *</label>
-          <input type="text" id="contactSubject" required placeholder="Es. Segnalazione evento in Parlamento / Comunicato aziendale" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
-        </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Messaggio *</label>
-          <textarea id="contactBody" rows="5" required placeholder="Scrivi qui i dettagli della tua segnalazione..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
-        </div>
-        <button type="submit" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Invia Messaggio alla Redazione
-        </button>
-      </form>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Tuo Nome / Nickname MC *</label>
+      <input type="text" id="contactSenderName" required minlength="2" maxlength="100" placeholder="Es. Luca_ZC" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+    </div>
+    <div>
+      <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Tua Email o Discord per risposta *</label>
+      <input type="text" id="contactSenderReply" required minlength="3" maxlength="150" placeholder="Es. luca@email.it oppure @luca" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+    </div>
+  </div>
+  <div>
+    <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Oggetto del Messaggio *</label>
+    <input type="text" id="contactSubject" required minlength="3" maxlength="200" placeholder="Es. Segnalazione evento in Parlamento / Comunicato aziendale" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+  </div>
+  <div>
+    <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Messaggio *</label>
+    <textarea id="contactBody" rows="5" required minlength="10" maxlength="4000" placeholder="Scrivi qui i dettagli della tua segnalazione..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
+  </div>
+
+  <div id="contactTurnstileWidget" class="cf-turnstile" data-sitekey="0x4AAAAAAGmbHkT_Nip0EI1n"></div>
+  <p id="contactErrorMsg" class="hidden font-mono text-xs text-editorial-red"></p>
+
+  <button type="submit" id="contactSubmitBtn" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+    Invia Messaggio alla Redazione
+  </button>
+</form>
     </div>
   </section>
 
@@ -3671,27 +3676,86 @@
         });
       }
 
-      // Contattaci -> `contact_messages`
-      const publicContactForm = document.getElementById('publicContactForm');
-      if (publicContactForm) {
-        publicContactForm.addEventListener('submit', async e => {
-          e.preventDefault();
-          const { error } = await supabaseClient
-            .from('contact_messages')
-            .insert({
-              sender_name: (document.getElementById('contactSenderName')?.value || '').trim(),
-              sender_reply: (document.getElementById('contactSenderReply')?.value || '').trim(),
-              subject: (document.getElementById('contactSubject')?.value || '').trim(),
-              body: (document.getElementById('contactBody')?.value || '').trim(),
-              date_label: new Date().toLocaleDateString('it-IT')
-            });
+      // Contattaci -> Edge Function submit-contact-message
+const publicContactForm = document.getElementById('publicContactForm');
 
-          if (!error) {
-            publicContactForm.reset();
-            document.getElementById('contactSuccessBox')?.classList.remove('hidden');
-          }
-        });
+if (publicContactForm) {
+  publicContactForm.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const senderName = (document.getElementById('contactSenderName')?.value || '').trim();
+    const senderReply = (document.getElementById('contactSenderReply')?.value || '').trim();
+    const subject = (document.getElementById('contactSubject')?.value || '').trim();
+    const body = (document.getElementById('contactBody')?.value || '').trim();
+
+    const errEl = document.getElementById('contactErrorMsg');
+    const successBox = document.getElementById('contactSuccessBox');
+    const subBtn = document.getElementById('contactSubmitBtn');
+
+    if (errEl) errEl.classList.add('hidden');
+    if (successBox) successBox.classList.add('hidden');
+
+    const turnstileToken = typeof window.turnstile !== 'undefined'
+      ? window.turnstile.getResponse()
+      : '';
+
+    if (!turnstileToken) {
+      if (errEl) {
+        errEl.textContent = 'Completa la verifica anti-bot prima di inviare il messaggio.';
+        errEl.classList.remove('hidden');
       }
+      return;
+    }
+
+    if (subBtn) {
+      subBtn.disabled = true;
+      subBtn.textContent = 'Invio in corso...';
+    }
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        'submit-contact-message',
+        {
+          body: {
+            senderName,
+            senderReply,
+            subject,
+            body,
+            turnstileToken
+          }
+        }
+      );
+
+      if (error || data?.error) {
+        throw new Error(data?.error || error?.message || 'Errore durante l’invio.');
+      }
+
+      publicContactForm.reset();
+
+      if (typeof window.turnstile !== 'undefined') {
+        window.turnstile.reset();
+      }
+
+      if (successBox) successBox.classList.remove('hidden');
+
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || 'Errore durante l’invio della segnalazione.';
+        errEl.classList.remove('hidden');
+      }
+
+      if (typeof window.turnstile !== 'undefined') {
+        window.turnstile.reset();
+      }
+
+    } finally {
+      if (subBtn) {
+        subBtn.disabled = false;
+        subBtn.textContent = 'Invia Messaggio alla Redazione';
+      }
+    }
+  });
+}
 
       // Configurazione Canale Telegram (`site_settings`) & Email Privata Direttore (`private_director_settings`)
       const ejsConfigForm = document.getElementById('emailJsConfigForm');
