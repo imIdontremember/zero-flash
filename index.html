@@ -3390,13 +3390,45 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      applyTheme();
-      applySiteContentAndMedia();
-      updateAuthUI();
-      bindAllEvents();
-      renderNewsGrid();
-    });
+    window.addEventListener('DOMContentLoaded', async () => {
+  applyTheme();
+  applySiteContentAndMedia();
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+
+  if (sessionData.session) {
+    supabaseSession = sessionData.session;
+    supabaseUser = sessionData.session.user;
+
+    const { data: profile, error } = await supabaseClient
+      .from('profiles')
+      .select('id, username, mc_nick, staff_role, staff_subtitle, staff_active, approval_status')
+      .eq('id', supabaseUser.id)
+      .single();
+
+    if (!error && profile && profile.staff_active && profile.approval_status === 'approved') {
+      state.sessionStaff = {
+        id: profile.id,
+        username: profile.username,
+        mcNick: profile.mc_nick,
+        role: profile.staff_role,
+        subtitle: profile.staff_subtitle,
+        active: profile.staff_active
+      };
+    } else {
+      await supabaseClient.auth.signOut();
+      supabaseSession = null;
+      supabaseUser = null;
+      state.sessionStaff = null;
+    }
+  } else {
+    state.sessionStaff = null;
+  }
+
+  updateAuthUI();
+  bindAllEvents();
+  renderNewsGrid();
+});
   </script>
 </body>
 </html>
