@@ -839,7 +839,7 @@
             <div>
               <label class="block font-mono text-[11px] uppercase mb-1">Categoria *</label>
               <select id="newsCategoryInput" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
-                <option value="PARLAMENTO">🏛 Parlamento</option>
+                <option value="PARLAMENTO">🏛 Politica / Parlamento</option>
                 <option value="GOVERNO">🏛 Governo</option>
                 <option value="ELEZIONI">🗳 Partiti / Elezioni</option>
                 <option value="ECONOMIA">📈 Economia</option>
@@ -1165,7 +1165,7 @@
     };
 
     const DEFAULT_STAFF = [
-      { id: 'st-dir', username: '_imIdontremember', mcNick: '_imIdontremember', password: 'dirzeroflash2026', role: 'direttore', subtitle: 'Direzione Generale', active: true }
+      { id: 'st-dir', username: '_imIdontremember', mcNick: 'Direttore_ZC', password: 'dirzeroflash2026', role: 'direttore', subtitle: 'Direzione Generale', active: true }
     ];
 
     const DEFAULT_QUESTIONS = [
@@ -1202,7 +1202,7 @@
         category: 'CRONACA',
         excerpt: 'Prende il via la nuova testata digitale dedicata alla vita istituzionale, economica e sociale della città.',
         body: 'La redazione di **ZERO FLASH** inaugura la propria piattaforma digitale con l’obiettivo di raccontare con tempestività i lavori del **Parlamento**, le scelte del **Governo**, l’andamento dell’**Economia** e le vicende quotidiane di **ZeroCity**.\n\n> Informazione chiara, verificata e accessibile a tutti i cittadini.\n\nTutti gli articoli sono consultabili anche nell’__Archivio__ con ricerca per data o intervallo temporale.',
-        author: '_imIdontremember',
+        author: 'Direttore_ZC',
         date: 'Martedì 8 Dicembre 2026',
         isoDate: '2026-12-08',
         image: '',
@@ -2221,24 +2221,62 @@
           citList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun cittadino registrato.</p>`;
         } else {
           citList.innerHTML = state.citizens.map(c => `
-            <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="font-mono text-xs font-bold">${escapeHtml(c.mcNick)} <span class="font-normal text-[#6B7280]">(${escapeHtml(c.email)})</span></div>
-                <div class="font-mono text-[10px] mt-0.5">
-                  Email verificata: <strong>${c.emailVerified ? 'SÌ' : 'NO'}</strong> • Stato: <strong>${escapeHtml(c.approvalStatus)}</strong>
+            <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <img src="${escapeHtml(getMcAvatarUrl(c.mcNick))}" alt="${escapeHtml(c.mcNick)}" class="w-9 h-9 bg-white border border-editorial-borderLight" />
+                  <div>
+                    <div class="font-mono text-xs font-bold">${escapeHtml(c.mcNick)} <span class="font-normal text-[#6B7280]">(${escapeHtml(c.email)})</span></div>
+                    <div class="font-mono text-[10px] mt-0.5">
+                      Email verificata: <strong>${c.emailVerified ? 'SÌ' : 'NO'}</strong> • Stato: <strong>${escapeHtml(c.approvalStatus)}</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${!c.emailVerified ? `<button type="button" data-cit-act="verifyEmail" data-cit-id="${escapeHtml(c.id)}" class="px-2.5 py-1 border border-emerald-600 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] uppercase cursor-pointer">Verifica Email</button>` : ''}
+                  ${c.approvalStatus !== 'approved' ? `<button type="button" data-cit-act="approve" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Approva</button>` : ''}
+                  ${c.approvalStatus !== 'blocked' ? `<button type="button" data-cit-act="block" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-amber-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Blocca</button>` : ''}
+                  <button type="button" data-cit-act="delete" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Elimina</button>
                 </div>
               </div>
-              <div class="flex gap-2">
-                ${c.approvalStatus !== 'approved' ? `<button type="button" data-cit-act="approve" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Approva</button>` : ''}
-                ${c.approvalStatus !== 'blocked' ? `<button type="button" data-cit-act="block" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Blocca</button>` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
+                <input type="text" data-cit-edit-nick="${escapeHtml(c.id)}" value="${escapeHtml(c.mcNick)}" placeholder="Nick Minecraft" class="px-2.5 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+                <input type="email" data-cit-edit-email="${escapeHtml(c.id)}" value="${escapeHtml(c.email)}" placeholder="Email" class="px-2.5 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+                <input type="text" data-cit-edit-pass="${escapeHtml(c.id)}" placeholder="Nuova password (opz.)" class="px-2.5 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+                <button type="button" data-cit-act="saveEdit" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[10px] font-bold uppercase cursor-pointer">Salva Modifiche</button>
               </div>
             </div>
           `).join('');
           citList.querySelectorAll('[data-cit-act]').forEach(btn => {
             btn.addEventListener('click', () => {
-              const cit = state.citizens.find(x => x.id === btn.getAttribute('data-cit-id'));
+              const id = btn.getAttribute('data-cit-id');
+              const act = btn.getAttribute('data-cit-act');
+              if (act === 'delete') {
+                state.citizens = state.citizens.filter(x => x.id !== id);
+                if (state.sessionCitizenId === id) {
+                  state.sessionCitizenId = null;
+                  saveJSON(STORAGE_KEYS.SESSION_CITIZEN, null);
+                  updateAuthUI();
+                }
+                saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
+                updatePendingBadges();
+                renderCitizensAndIntegrationsTab();
+                return;
+              }
+              const cit = state.citizens.find(x => x.id === id);
               if (!cit) return;
-              cit.approvalStatus = btn.getAttribute('data-cit-act') === 'approve' ? 'approved' : 'blocked';
+              if (act === 'approve') cit.approvalStatus = 'approved';
+              if (act === 'block') cit.approvalStatus = 'blocked';
+              if (act === 'verifyEmail') cit.emailVerified = true;
+              if (act === 'saveEdit') {
+                const newNick = (citList.querySelector(`[data-cit-edit-nick="${id}"]`)?.value || '').trim();
+                const newEmail = (citList.querySelector(`[data-cit-edit-email="${id}"]`)?.value || '').trim();
+                const newPass = (citList.querySelector(`[data-cit-edit-pass="${id}"]`)?.value || '').trim();
+                if (newNick) cit.mcNick = newNick;
+                if (newEmail) cit.email = newEmail;
+                if (newPass.length >= 4) cit.password = newPass;
+                updateAuthUI();
+              }
               saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
               updatePendingBadges();
               renderCitizensAndIntegrationsTab();
