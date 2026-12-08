@@ -61,9 +61,6 @@
       letter-spacing: -0.04em;
       line-height: 0.92;
     }
-    .governo-bright {
-      filter: brightness(1.75) contrast(1.12) saturate(1.15);
-    }
     .site-edit-active [data-editable-key] {
       outline: 2px dashed #C81E1E;
       outline-offset: 3px;
@@ -83,9 +80,6 @@
         <span>Clicca sui testi bordati di rosso per modificarli dal vivo.</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="openInstImagesModalBtn" type="button" class="px-3 py-1 bg-white/15 hover:bg-white/25 border border-white/40 font-mono text-[11px] uppercase cursor-pointer">
-          Foto Parlamento & Governo
-        </button>
         <button id="toggleBreakingBannerBtn" type="button" class="px-3 py-1 bg-white/15 hover:bg-white/25 border border-white/40 font-mono text-[11px] uppercase cursor-pointer">
           Ultim'ora: ON
         </button>
@@ -128,7 +122,7 @@
         </button>
 
         <button id="openNotesBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/90 dark:bg-[#141922] font-mono text-[11px] cursor-pointer">
-          Note sulla proposta grafica
+          Note proposta
         </button>
 
         <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/90 dark:bg-[#141922] font-mono text-[11px] cursor-pointer">
@@ -141,21 +135,20 @@
 
   <!-- 2. HERO BANNER -->
   <section class="hero-grid-pattern relative w-full text-white overflow-hidden">
-    <img id="heroUploadedImg" src="2026-12-06_15.30.37.png" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
+    <img id="heroUploadedImg" src="2026-12-06_15.30.37.png" onerror="this.style.opacity='0.15'" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
     <div class="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#0D1117]/40 to-transparent pointer-events-none"></div>
 
-    <div class="relative max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-10 sm:pb-14 min-h-[320px] sm:min-h-[400px] flex flex-col justify-between">
+    <div class="relative max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-10 sm:pb-14 min-h-[300px] sm:min-h-[380px] flex flex-col justify-between">
       <div class="flex justify-end">
         <button id="changeHeroImgBtn" type="button" data-upload-target="hero" class="hidden items-center gap-2 px-3.5 py-2 border border-white/40 bg-[#0D1117]/80 hover:bg-editorial-red text-white font-mono text-[11px] cursor-pointer">
           <span>📷 Cambia fotografia ZeroCity</span>
         </button>
       </div>
 
-      <div class="mt-14 sm:mt-20 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
-        <!-- Logo ZERO FLASH -->
-        <div id="logoBoxContainer" data-upload-target="logo" class="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center overflow-hidden rounded-xl">
-          <img id="logoUploadedImg" src="Logo Minecraft Zero Flash News.png" alt="Logo Zero Flash" class="w-full h-full object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]" />
-          <div id="logoFallbackBadge" class="hidden w-full h-full rounded-xl bg-editorial-red flex items-center justify-center font-black text-3xl tracking-tighter text-white">ZF</div>
+      <div class="mt-12 sm:mt-16 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
+        <div id="logoBoxContainer" data-upload-target="logo" class="relative w-24 h-24 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl bg-editorial-red/20 border border-white/15">
+          <img id="logoUploadedImg" src="Logo Minecraft Zero Flash News.png" onerror="this.classList.add('hidden'); document.getElementById('logoFallbackBadge').classList.remove('hidden');" alt="Logo Zero Flash" class="w-full h-full object-contain" />
+          <div id="logoFallbackBadge" class="hidden w-full h-full flex items-center justify-center font-black text-3xl tracking-tighter text-white">ZF</div>
         </div>
 
         <div class="flex flex-col justify-end">
@@ -177,7 +170,6 @@
         <span data-editable-key="navBrand">ZERO FLASH</span>
       </button>
 
-      <!-- Desktop Menu -->
       <div class="hidden md:flex items-center gap-6 h-full text-[13.5px]">
         <button type="button" data-nav-target="home" class="nav-item h-full inline-flex items-center font-semibold text-editorial-red border-b-2 border-editorial-red cursor-pointer">
           Homepage
@@ -186,7 +178,6 @@
           Ultime notizie
         </button>
 
-        <!-- Dropdown 7 Categorie -->
         <div class="relative h-full inline-flex items-center" id="categoriesDropdownWrapper">
           <button id="categoriesDropdownBtn" type="button" class="inline-flex items-center gap-1.5 h-full text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red cursor-pointer">
             <span>Categorie</span>
@@ -224,7 +215,6 @@
       </button>
     </div>
 
-    <!-- Mobile Menu -->
     <div id="mobileMenuPanel" class="hidden md:hidden bg-white dark:bg-[#12161F] border-t border-editorial-borderLight dark:border-editorial-borderDark px-4 py-3 space-y-2 text-sm">
       <button type="button" data-nav-target="home" class="block w-full text-left py-1 font-semibold text-editorial-red">Homepage</button>
       <button type="button" data-nav-target="latest" class="block w-full text-left py-1">Ultime notizie</button>
@@ -266,7 +256,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 5A. VISTA HOMEPAGE / ARCHIVIO / CATEGORIE (TUTTE LE NOTIZIE UNITE)    -->
+  <!-- 5A. VISTA HOMEPAGE / ARCHIVIO / CATEGORIE                             -->
   <!-- ===================================================================== -->
   <main id="homeView" class="max-w-[1320px] mx-auto px-4 sm:px-8 pt-10 pb-20">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB]">
@@ -364,7 +354,6 @@
       <div id="artViewImageContainer" class="card-grid-pattern relative w-full h-64 sm:h-[420px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden"></div>
       <div id="artViewBody" class="p-6 sm:p-10 space-y-5 text-[16px] leading-[1.8]"></div>
 
-      <!-- SEZIONE INTERAZIONE LETTORI: REAZIONI (MAX 1) & COMMENTI (MAX 1) -->
       <div class="border-t border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 bg-editorial-cream/40 dark:bg-[#12161F]/70 space-y-8">
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -392,7 +381,7 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 5C. VISTA DEDICATA: REDAZIONE (ORGANIGRAMMA AUTO-SINCRONIZZATO)       -->
+  <!-- 5C. VISTA DEDICATA: REDAZIONE                                         -->
   <!-- ===================================================================== -->
   <section id="redazioneView" class="hidden max-w-[1180px] mx-auto px-4 sm:px-8 pt-8 pb-20">
     <div class="flex items-center justify-between pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
@@ -620,7 +609,7 @@
 
     <!-- Fascia inferiore grigia dedicata alle Note Legali -->
     <div class="bg-[#EFECE6] dark:bg-[#0F131A] border-t border-editorial-borderLight dark:border-editorial-borderDark py-3.5 px-4 sm:px-8">
-      <div class="max-w-[1320px] mx-auto text-[10px] leading-snug text-[#6B7280] dark:text-[#6B7280] space-y-1">
+      <div class="max-w-[1320px] mx-auto text-[10px] leading-snug text-[#6B7280] space-y-1">
         <p>
           <span class="font-semibold text-[#4B5563] dark:text-[#9CA3AF]">Note Legali & Roleplay:</span> ZeroCity è una città affiliata al server ZeroRoleplay. Tutti gli articoli, le notizie, gli organi istituzionali e gli eventi riportati su ZERO FLASH appartengono esclusivamente al contesto narrativo del gioco e non sono in alcun modo collegati alla vita reale.
         </p>
@@ -635,7 +624,7 @@
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- MODALE 1: PROFILO CITTADINO (ACCEDI / REGISTRATI / VERIFICA EMAIL)    -->
+  <!-- MODALE 1: PROFILO CITTADINO                                           -->
   <!-- ===================================================================== -->
   <div id="citizenAuthModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-md w-full p-6 sm:p-8 shadow-2xl my-auto">
@@ -647,7 +636,6 @@
         <button id="closeCitizenModalBtn" type="button" class="text-lg font-mono px-2 hover:text-editorial-red cursor-pointer">✕</button>
       </div>
 
-      <!-- Tab Login / Registrazione -->
       <div id="citizenTabsRow" class="mt-4 grid grid-cols-2 border border-editorial-borderLight dark:border-editorial-borderDark">
         <button type="button" id="tabCitizenLoginBtn" class="py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer">
           Accedi
@@ -659,7 +647,6 @@
 
       <div id="citizenFeedbackBanner" class="hidden mt-4 p-3 text-xs border-l-4"></div>
 
-      <!-- Form Login Cittadino -->
       <form id="citizenLoginForm" class="mt-4 space-y-4">
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1">Email o Nome Utente Minecraft</label>
@@ -674,7 +661,6 @@
         </button>
       </form>
 
-      <!-- Form Registrazione Cittadino -->
       <form id="citizenRegisterForm" class="hidden mt-4 space-y-3.5">
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1">Indirizzo Email *</label>
@@ -696,7 +682,6 @@
         </button>
       </form>
 
-      <!-- Step Verifica Codice Email (nessun codice mostrato a schermo!) -->
       <form id="citizenVerifyForm" class="hidden mt-4 space-y-4">
         <div class="p-3 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs space-y-1">
           <p>Abbiamo inviato un codice di verifica a 6 cifre all'indirizzo <strong id="verifyTargetEmailLabel" class="font-mono"></strong>.</p>
@@ -716,7 +701,6 @@
         </div>
       </form>
 
-      <!-- Vista Profilo Cittadino già Loggato -->
       <div id="citizenProfileCard" class="hidden mt-4 space-y-4">
         <div class="flex items-center gap-3.5 p-3.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark">
           <img id="citProfileAvatar" src="" alt="Avatar MC" class="w-14 h-14 border border-editorial-borderLight dark:border-editorial-borderDark bg-white" />
@@ -750,7 +734,7 @@
       <form id="loginForm" class="mt-5 space-y-4">
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1.5">Username</label>
-          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Inserisci username..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Direttore" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1.5">Password</label>
@@ -853,11 +837,10 @@
                 ✨ Genera Anteprima con AI
               </button>
             </div>
-            <textarea id="newsExcerptInput" rows="2" required placeholder="Breve introduzione che compare sulla scheda in homepage (puoi anche generarla con l'AI)..." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+            <textarea id="newsExcerptInput" rows="2" required placeholder="Breve introduzione che compare sulla scheda in homepage..." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
             <p id="aiExcerptStatusMsg" class="hidden mt-1 font-mono text-[11px] text-emerald-600"></p>
           </div>
 
-          <!-- Fotografia opzionale -->
           <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#0D1117]/60 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-mono text-[11px] uppercase font-semibold">Fotografia Articolo (Opzionale)</span>
@@ -880,7 +863,6 @@
             </div>
           </div>
 
-          <!-- Anteprima Live Stampa -->
           <div id="newsPreviewBox" class="hidden border-2 border-[#141414] dark:border-white bg-white dark:bg-[#0D1117] shadow-lg overflow-hidden">
             <div class="bg-[#141414] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -909,7 +891,7 @@
       <!-- TAB 2: GESTISCI NEWS -->
       <div id="dashTabManageNews" class="hidden p-6 sm:p-8 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-          <p class="text-xs text-[#6B7280]">Modifica le notizie o importa i nuovi post direttamente dal canale Telegram.</p>
+          <p class="text-xs text-[#6B7280]">Modifica, archivia o importa i nuovi post direttamente dal canale Telegram.</p>
           <div class="flex items-center gap-3">
             <button type="button" id="syncFromTelegramBtn" class="px-3 py-1.5 bg-[#0088cc] hover:bg-[#0077b5] text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
               ✈️ Importa da @zeroflashnews
@@ -941,11 +923,30 @@
         <div id="applicationsList" class="space-y-4"></div>
       </div>
 
-      <!-- TAB 4: APPROVA UTENTI CITTADINI, EMAILJS, GEMINI AI & MESSAGGI (SOLO DIRETTORE) -->
+      <!-- TAB 4: APPROVA UTENTI CITTADINI, EMAILJS, TELEGRAM & MESSAGGI (SOLO DIRETTORE) -->
       <div id="dashTabCitizens" class="hidden p-6 sm:p-8 space-y-6">
-        <!-- Configurazione EmailJS & Gemini AI -->
         <div class="p-5 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#0D1117] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-red">INTEGRAZIONI EMAILJS & TELEGRAM</span>
+              <h4 class="font-serif font-bold text-lg">Configurazione Verifica Email & Importazione Telegram</h4>
+            </div>
+            <span id="emailJsStatusBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">EmailJS da configurare</span>
+          </div>
+
+          <form id="emailJsConfigForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Public Key</label>
+              <input type="text" id="ejsPublicKeyInput" placeholder="Es. user_abc123..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Service ID</label>
+              <input type="text" id="ejsServiceIdInput" placeholder="Es. service_xyz..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Template ID Verifica</label>
+              <input type="text" id="ejsTemplateIdInput" placeholder="Es. template_code..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            </div>
             <div>
               <label class="block font-mono text-[10px] uppercase mb-1">Telegram Bot Token (solo importazione da TG)</label>
               <input type="password" id="tgBotTokenInput" placeholder="123456:ABC-DEF..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
@@ -960,6 +961,2111 @@
             </div>
             <div class="sm:col-span-2 flex gap-2">
               <button type="submit" class="flex-1 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
-                Salva Chiavi
+                Salva Configurazione
               </button>
-              <button type="button" id="testEmailJsBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text
+              <button type="button" id="testEmailJsBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">
+                Test EmailJS
+              </button>
+            </div>
+          </form>
+          <p id="emailJsTestResult" class="hidden font-mono text-[11px]"></p>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="font-serif font-bold text-xl">Utenti Cittadini Registrati</h4>
+          <div id="citizensApprovalList" class="space-y-3"></div>
+        </div>
+
+        <div class="pt-6 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-serif font-bold text-xl">Messaggi & Segnalazioni (Contattaci)</h4>
+            <span id="contactMessagesCountLabel" class="font-mono text-xs text-[#6B7280]">0 messaggi</span>
+          </div>
+          <div id="contactMessagesList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: STAFF & ACCOUNT (SOLO DIRETTORE) -->
+      <div id="dashTabStaff" class="hidden p-6 sm:p-8 space-y-6">
+        <form id="createStaffForm" class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#0D1117] space-y-4">
+          <h4 class="font-serif font-bold text-lg">Crea Nuovo Account Redazionale</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Username Accesso *</label>
+              <input type="text" id="newStaffUsername" required placeholder="Es. Marco_News" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Nick Minecraft (Skin) *</label>
+              <input type="text" id="newStaffMcNick" required placeholder="Es. Marco_ZeroCity" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Password *</label>
+              <input type="text" id="newStaffPassword" required placeholder="Password..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Ruolo *</label>
+              <select id="newStaffRole" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
+                <option value="giornalista">Giornalista</option>
+                <option value="responsabile">Responsabile</option>
+                <option value="vicedirettore">Vicedirettore</option>
+                <option value="direttore">Direttore</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase cursor-pointer">
+            + Crea Account Staff
+          </button>
+        </form>
+
+        <div id="staffAccountsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 6: LA MIA PASSWORD -->
+      <div id="dashTabAccountSecurity" class="hidden p-6 sm:p-8 max-w-lg">
+        <form id="changeMyPasswordForm" class="space-y-4">
+          <h4 class="font-serif font-bold text-xl">Cambia la Tua Password</h4>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Password Attuale *</label>
+            <input type="password" id="secCurrentPass" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Nuova Password *</label>
+            <input type="password" id="secNewPass" required minlength="4" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Conferma Nuova Password *</label>
+            <input type="password" id="secConfirmPass" required minlength="4" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          </div>
+          <p id="secPassFeedback" class="hidden text-xs font-mono"></p>
+          <button type="submit" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
+            Aggiorna Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE 4: MODIFICA ARTICOLO ESISTENTE -->
+  <div id="editArticleModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs overflow-y-auto p-4">
+    <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-2xl mx-auto my-8 p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+        <h3 class="font-serif font-bold text-2xl">Modifica Articolo</h3>
+        <button id="closeEditArticleModalBtn" type="button" class="text-lg font-mono px-2 hover:text-editorial-red cursor-pointer">✕</button>
+      </div>
+      <form id="editArticleForm" class="mt-5 space-y-4">
+        <input type="hidden" id="editArtId" />
+        <div>
+          <label class="block font-mono text-[11px] uppercase mb-1">Titolo *</label>
+          <input type="text" id="editArtTitle" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase mb-1">Categoria *</label>
+          <select id="editArtCategory" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+            <option value="PARLAMENTO">Parlamento</option>
+            <option value="GOVERNO">Governo</option>
+            <option value="ECONOMIA">Economia</option>
+            <option value="AZIENDE">Aziende</option>
+            <option value="ELEZIONI">Elezioni</option>
+            <option value="GIUSTIZIA">Giustizia</option>
+            <option value="CRONACA">Cronaca</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase mb-1">Sommario *</label>
+          <textarea id="editArtExcerpt" rows="2" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase mb-1">Corpo Completo *</label>
+          <textarea id="editArtBody" rows="6" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="cancelEditArtBtn" class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs uppercase cursor-pointer">Annulla</button>
+          <button type="submit" class="px-6 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase cursor-pointer">Salva Modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE 5: NOTE SULLA PROPOSTA -->
+  <div id="notesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+        <h3 class="font-serif font-bold text-2xl">Note sulla proposta</h3>
+        <button id="closeNotesModalBtn" type="button" class="text-lg font-mono px-2 hover:text-editorial-red cursor-pointer">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm leading-relaxed text-[#374151] dark:text-[#D1D5DB]">
+        <p><strong>ZERO FLASH</strong> è progettata come testata digitale per la community di <strong>ZeroCity</strong> (server ZeroRoleplay), con sezioni dedicate a Parlamento, Governo, Economia, Aziende, Elezioni, Giustizia, Cronaca e Archivio.</p>
+        <p>I giornalisti possono pubblicare e modificare articoli con anteprima live, mentre il Direttore gestisce organigramma, candidature, utenti cittadini, archiviazione e importazione post dal canale Telegram.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =======================================================================
+    // 1. STATO GLOBALE & PERSISTENZA LOCALSTORAGE
+    // =======================================================================
+    const STORAGE_KEYS = {
+      NEWS: 'zf_news_v1',
+      STAFF: 'zf_staff_v1',
+      APPS: 'zf_apps_v1',
+      QUESTIONS: 'zf_questions_v1',
+      CITIZENS: 'zf_citizens_v1',
+      MESSAGES: 'zf_messages_v1',
+      SITE: 'zf_site_v1',
+      ORG_MANUAL: 'zf_org_manual_v1',
+      SESSION_STAFF: 'zf_session_staff_v1',
+      SESSION_CITIZEN: 'zf_session_citizen_v1',
+      DRAFT_NEWS: 'zf_draft_news_v1',
+      THEME: 'zf_theme_v1',
+      INTEGRATIONS: 'zf_integrations_v1'
+    };
+
+    const DEFAULT_STAFF = [
+      { id: 'st-dir', username: 'Direttore', mcNick: 'Direttore_ZC', password: 'password123', role: 'direttore', subtitle: 'Direzione Generale', active: true }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      { id: 'q1', label: 'Quale ruolo o sezione di ZERO FLASH ti interessa di più?', type: 'text', required: true },
+      { id: 'q2', label: 'Racconta le tue esperienze precedenti (roleplay, giornalismo, scrittura o staff) e perché vuoi entrare.', type: 'textarea', required: true },
+      { id: 'q3', label: 'Quanta disponibilità settimanale puoi garantire per seguire eventi e scrivere articoli?', type: 'textarea', required: true }
+    ];
+
+    const DEFAULT_SITE = {
+      topDate: 'Martedì 8 Dicembre 2026',
+      mastheadTitle: 'ZERO FLASH',
+      mastheadSubtitle: 'TESTATA GIORNALISTICA DELLA COMMUNITY ZEROCITY',
+      navBrand: 'ZERO FLASH',
+      breakingText: 'Benvenuti nella nuova edizione digitale di ZERO FLASH — La voce di ZeroCity.',
+      breakingNote: 'Aggiornamenti in tempo reale dalla redazione',
+      sectionTitle: 'Notizie',
+      redazionePageTitle: 'Redazione',
+      redazionePageDesc: 'Tutti i giornalisti, i responsabili e la direzione che ogni giorno raccontano ZeroCity.',
+      chiSiamoTitle: 'Chi siamo',
+      chiSiamoLead: 'ZERO FLASH è la testata giornalistica indipendente della community ZeroCity, nata per garantire informazione tempestiva, verificata e trasparente sui lavori parlamentari, le decisioni del Governo e la vita cittadina.',
+      chiSiamoBody: 'La redazione opera attraverso una struttura gerarchica chiara guidata dal Direttore, affiancato da Vicedirettori, Responsabili di sezione e Giornalisti sul campo. Ogni articolo viene verificato prima della pubblicazione per offrire ai cittadini di ZeroCity un punto di riferimento autorevole in ambito politico, economico, giudiziario e di cronaca.',
+      applyPageTitle: 'Candidature Staff & Giornalisti',
+      applyPageDesc: 'Compila il modulo sottostante per candidarti nella redazione di Zero Flash. Le richieste vengono valutate direttamente dal Direttore.',
+      footerDesc: 'Testata giornalistica della community ZeroCity • Edizione digitale ufficiale.',
+      breakingVisible: true,
+      heroImg: '',
+      logoImg: ''
+    };
+
+    const DEFAULT_NEWS = [
+      {
+        id: 'news-1',
+        title: 'Edizione inaugurale di ZERO FLASH: nuova stagione informativa a ZeroCity',
+        category: 'CRONACA',
+        excerpt: 'Prende il via la nuova testata digitale dedicata alla vita istituzionale, economica e sociale della città.',
+        body: 'La redazione di **ZERO FLASH** inaugura la propria piattaforma digitale con l’obiettivo di raccontare con tempestività i lavori del **Parlamento**, le scelte del **Governo**, l’andamento dell’**Economia** e le vicende quotidiane di **ZeroCity**.\n\n> Informazione chiara, verificata e accessibile a tutti i cittadini.\n\nTutti gli articoli sono consultabili anche nell’__Archivio__ con ricerca per data o intervallo temporale.',
+        author: 'Direttore_ZC',
+        date: 'Martedì 8 Dicembre 2026',
+        isoDate: '2026-12-08',
+        image: '',
+        archived: false,
+        reactions: { '👍': [], '❤️': [], '😮': [], '👏': [] },
+        comments: []
+      }
+    ];
+
+    const DEFAULT_INTEGRATIONS = {
+      emailjsPublicKey: '',
+      emailjsServiceId: '',
+      emailjsTemplateId: '',
+      tgBotToken: '9190570392:AAE7V3vmrsf2TLEL_bQgT1yO26nTYawudxk',
+      tgChannel: '@zeroflashnews',
+      tgImportedIds: [],
+      directorNotifyEmail: ''
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    let state = {
+      news: loadJSON(STORAGE_KEYS.NEWS, DEFAULT_NEWS),
+      staff: loadJSON(STORAGE_KEYS.STAFF, DEFAULT_STAFF),
+      apps: loadJSON(STORAGE_KEYS.APPS, []),
+      questions: loadJSON(STORAGE_KEYS.QUESTIONS, DEFAULT_QUESTIONS),
+      citizens: loadJSON(STORAGE_KEYS.CITIZENS, []),
+      messages: loadJSON(STORAGE_KEYS.MESSAGES, []),
+      site: { ...DEFAULT_SITE, ...loadJSON(STORAGE_KEYS.SITE, {}) },
+      orgManual: loadJSON(STORAGE_KEYS.ORG_MANUAL, []),
+      sessionStaff: loadJSON(STORAGE_KEYS.SESSION_STAFF, null),
+      sessionCitizenId: loadJSON(STORAGE_KEYS.SESSION_CITIZEN, null),
+      integrations: { ...DEFAULT_INTEGRATIONS, ...loadJSON(STORAGE_KEYS.INTEGRATIONS, {}) },
+      currentView: 'home',
+      activeCategory: 'ALL',
+      searchQuery: '',
+      activeArticleId: null,
+      liveEditActive: false,
+      uploadTarget: null,
+      orgPendingFace: '',
+      previewMode: 'article',
+      pendingCitizenEmail: null
+    };
+
+    const ROLE_LABELS = {
+      direttore: 'Direttore',
+      vicedirettore: 'Vicedirettore',
+      responsabile: 'Responsabile',
+      giornalista: 'Giornalista'
+    };
+
+    const ROLE_ORDER = ['direttore', 'vicedirettore', 'responsabile', 'giornalista'];
+    const REACTION_EMOJIS = ['👍', '❤️', '😮', '👏'];
+
+    // =======================================================================
+    // 2. UTILITY FORMATTING TESTO (GRASSETTO, CORSIVO, SOTTOLINEATO, BARRATO, CITAZIONE)
+    // =======================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineRichText(raw) {
+      let s = escapeHtml(raw);
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/__(.+?)__/g, '<u>$1</u>');
+      s = s.replace(/~~(.+?)~~/g, '<del>$1</del>');
+      s = s.replace(/(^|[^\*])\*(?!\*)([^\*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+      return s;
+    }
+
+    function renderRichArticleBody(bodyText) {
+      const lines = String(bodyText || '').split('\n');
+      const blocks = [];
+      let quoteBuffer = [];
+      let paraBuffer = [];
+
+      function flushQuote() {
+        if (!quoteBuffer.length) return;
+        const inner = quoteBuffer.map(q => formatInlineRichText(q)).join('<br />');
+        blocks.push(`<blockquote class="border-l-4 border-editorial-red pl-4 py-1.5 my-2 bg-editorial-cream/60 dark:bg-[#111622] italic font-serif text-[#374151] dark:text-[#D1D5DB]">${inner}</blockquote>`);
+        quoteBuffer = [];
+      }
+
+      function flushPara() {
+        if (!paraBuffer.length) return;
+        const inner = paraBuffer.map(p => formatInlineRichText(p)).join('<br />');
+        blocks.push(`<p>${inner}</p>`);
+        paraBuffer = [];
+      }
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^>\s?/.test(trimmed)) {
+          flushPara();
+          quoteBuffer.push(trimmed.replace(/^>\s?/, ''));
+        } else if (trimmed === '') {
+          flushQuote();
+          flushPara();
+        } else {
+          flushQuote();
+          paraBuffer.push(line);
+        }
+      }
+      flushQuote();
+      flushPara();
+
+      return blocks.join('') || '<p></p>';
+    }
+
+    function telegramEntitiesToMarkdown(text, entities) {
+      if (!text) return '';
+      if (!Array.isArray(entities) || !entities.length) return text;
+
+      // Converti indici UTF-16 di Telegram in modo sicuro
+      const chars = Array.from(text);
+      const utf16ToCodePointIdx = (u16Idx) => {
+        let count = 0;
+        let units = 0;
+        while (count < chars.length && units < u16Idx) {
+          units += chars[count].codePointAt(0) > 0xffff ? 2 : 1;
+          count++;
+        }
+        return count;
+      };
+
+      const openers = {};
+      const closers = {};
+
+      for (const ent of entities) {
+        const start = utf16ToCodePointIdx(ent.offset);
+        const end = utf16ToCodePointIdx(ent.offset + ent.length);
+        let openTag = '';
+        let closeTag = '';
+        if (ent.type === 'bold') { openTag = '**'; closeTag = '**'; }
+        else if (ent.type === 'italic') { openTag = '*'; closeTag = '*'; }
+        else if (ent.type === 'underline') { openTag = '__'; closeTag = '__'; }
+        else if (ent.type === 'strikethrough') { openTag = '~~'; closeTag = '~~'; }
+        else if (ent.type === 'blockquote') { openTag = '> '; closeTag = ''; }
+
+        if (openTag || closeTag) {
+          openers[start] = (openers[start] || '') + openTag;
+          closers[end] = (closers[end] || '') + closeTag;
+        }
+      }
+
+      let out = '';
+      for (let i = 0; i <= chars.length; i++) {
+        if (closers[i]) out += closers[i];
+        if (openers[i]) out += openers[i];
+        if (i < chars.length) out += chars[i];
+      }
+      return out;
+    }
+
+    // =======================================================================
+    // 3. TEMA, SITO E AUTENTICAZIONE
+    // =======================================================================
+    function applyTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+      const isDark = saved === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.textContent = isDark ? '🌙' : '☀️';
+      if (label) label.textContent = isDark ? 'Scuro' : 'Chiaro';
+    }
+
+    function applySiteContentAndMedia() {
+      document.querySelectorAll('[data-editable-key]').forEach(el => {
+        const key = el.getAttribute('data-editable-key');
+        if (key && state.site[key] !== undefined) {
+          el.textContent = state.site[key];
+        }
+      });
+
+      const breakingBar = document.getElementById('breakingNewsBar');
+      const breakingBtn = document.getElementById('toggleBreakingBannerBtn');
+      const visible = state.site.breakingVisible !== false;
+      if (breakingBar) breakingBar.classList.toggle('hidden', !visible);
+      if (breakingBtn) breakingBtn.textContent = `Ultim'ora: ${visible ? 'ON' : 'OFF'}`;
+
+      const heroImg = document.getElementById('heroUploadedImg');
+      if (heroImg && state.site.heroImg) {
+        heroImg.src = state.site.heroImg;
+        heroImg.style.opacity = '0.55';
+      }
+
+      const logoImg = document.getElementById('logoUploadedImg');
+      const logoBadge = document.getElementById('logoFallbackBadge');
+      if (logoImg && state.site.logoImg) {
+        logoImg.src = state.site.logoImg;
+        logoImg.classList.remove('hidden');
+        if (logoBadge) logoBadge.classList.add('hidden');
+      }
+    }
+
+    function getCurrentCitizen() {
+      if (!state.sessionCitizenId) return null;
+      return state.citizens.find(c => c.id === state.sessionCitizenId) || null;
+    }
+
+    function getMcAvatarUrl(nick) {
+      const clean = encodeURIComponent((nick || 'Steve').trim() || 'Steve');
+      return `https://minotar.net/helm/${clean}/64.png`;
+    }
+
+    function updateAuthUI() {
+      const staff = state.sessionStaff;
+      const citizen = getCurrentCitizen();
+
+      const badge = document.getElementById('loggedUserBadge');
+      const badgeText = document.getElementById('loggedUserText');
+      const editSiteBtn = document.getElementById('direttoreEditSiteBtn');
+      const openDashBtn = document.getElementById('openDashboardBtn');
+      const staffBtnLabel = document.getElementById('staffAuthBtnLabel');
+      const citizenBtnLabel = document.getElementById('citizenAuthBtnLabel');
+      const dashOpenLiveEditBtn = document.getElementById('dashOpenLiveEditBtn');
+      const changeHeroBtn = document.getElementById('changeHeroImgBtn');
+      const dirTools = document.getElementById('direttoreRedazioneTools');
+
+      if (staff) {
+        if (badge && badgeText) {
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+          badgeText.textContent = `${ROLE_LABELS[staff.role] || staff.role}: ${staff.username}`;
+        }
+        if (openDashBtn) {
+          openDashBtn.classList.remove('hidden');
+          openDashBtn.classList.add('inline-flex');
+        }
+        if (staffBtnLabel) staffBtnLabel.textContent = 'Esci Redazione';
+        const isDirector = staff.role === 'direttore';
+        if (editSiteBtn) {
+          editSiteBtn.classList.toggle('hidden', !isDirector);
+          editSiteBtn.classList.toggle('inline-flex', isDirector);
+        }
+        if (dashOpenLiveEditBtn) dashOpenLiveEditBtn.classList.toggle('hidden', !isDirector);
+        if (changeHeroBtn) {
+          changeHeroBtn.classList.toggle('hidden', !isDirector);
+          changeHeroBtn.classList.toggle('flex', isDirector);
+        }
+        if (dirTools) dirTools.classList.toggle('hidden', !isDirector);
+      } else {
+        if (badge) badge.classList.add('hidden');
+        if (openDashBtn) openDashBtn.classList.add('hidden');
+        if (editSiteBtn) editSiteBtn.classList.add('hidden');
+        if (dashOpenLiveEditBtn) dashOpenLiveEditBtn.classList.add('hidden');
+        if (changeHeroBtn) changeHeroBtn.classList.add('hidden');
+        if (dirTools) dirTools.classList.add('hidden');
+        if (staffBtnLabel) staffBtnLabel.textContent = 'Accesso Redazione';
+        if (state.liveEditActive) toggleLiveEditMode(false);
+      }
+
+      if (citizenBtnLabel) {
+        citizenBtnLabel.textContent = citizen ? `👤 ${citizen.mcNick}` : 'Accedi / Registrati';
+      }
+
+      updatePendingBadges();
+    }
+
+    function updatePendingBadges() {
+      const pendingApps = state.apps.filter(a => a.status === 'pending').length;
+      const pendingCitizens = state.citizens.filter(c => c.emailVerified && c.approvalStatus === 'pending').length;
+      const unreadMsgs = state.messages.filter(m => !m.read).length;
+      const total = pendingApps + pendingCitizens + unreadMsgs;
+
+      const pill = document.getElementById('pendingCountPill');
+      if (pill) {
+        pill.textContent = String(total);
+        pill.classList.toggle('hidden', total === 0);
+      }
+      const tabApp = document.getElementById('tabAppCount');
+      if (tabApp) tabApp.textContent = String(pendingApps);
+
+      const citTotal = pendingCitizens + unreadMsgs;
+      const tabCit = document.getElementById('tabCitizensCount');
+      if (tabCit) tabCit.textContent = String(citTotal);
+    }
+
+    // =======================================================================
+    // 4. NAVIGAZIONE, NOTIZIE E ARCHIVIO CON FILTRI TEMPORALI
+    // =======================================================================
+    function switchView(viewName) {
+      state.currentView = viewName;
+      ['homeView', 'articleView', 'redazioneView', 'chisiamoView', 'applyView', 'contattiView'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const match = (viewName === 'home' || viewName === 'latest' || viewName === 'archive') && id === 'homeView'
+            || (viewName === 'article' && id === 'articleView')
+            || (viewName === 'redazione' && id === 'redazioneView')
+            || (viewName === 'chisiamo' && id === 'chisiamoView')
+            || (viewName === 'apply' && id === 'applyView')
+            || (viewName === 'contatti' && id === 'contattiView');
+          el.classList.toggle('hidden', !match);
+        }
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const target = btn.getAttribute('data-nav-target');
+        const active = target === viewName;
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-editorial-red', active);
+        btn.classList.toggle('border-editorial-red', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+
+      const archiveBar = document.getElementById('archiveFilterBar');
+      const archiveBadge = document.getElementById('archiveTotalBadge');
+      const heading = document.getElementById('sectionHeading');
+
+      if (viewName === 'archive') {
+        if (archiveBar) archiveBar.classList.remove('hidden');
+        if (archiveBadge) archiveBadge.classList.remove('hidden');
+        if (heading) heading.textContent = 'Archivio Storico';
+      } else if (viewName === 'latest') {
+        if (archiveBar) archiveBar.classList.add('hidden');
+        if (archiveBadge) archiveBadge.classList.add('hidden');
+        if (heading) heading.textContent = 'Ultime Notizie';
+      } else if (viewName === 'home') {
+        if (archiveBar) archiveBar.classList.add('hidden');
+        if (archiveBadge) archiveBadge.classList.add('hidden');
+        if (heading) heading.textContent = state.activeCategory === 'ALL'
+          ? (state.site.sectionTitle || 'Notizie')
+          : state.activeCategory;
+      }
+
+      if (viewName === 'home' || viewName === 'latest' || viewName === 'archive') {
+        renderNewsGrid();
+      } else if (viewName === 'redazione') {
+        renderRedazioneView();
+      } else if (viewName === 'apply') {
+        renderApplicationFormView();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const ITALIAN_MONTHS = {
+      gennaio: '01', febbraio: '02', marzo: '03', aprile: '04', maggio: '05', giugno: '06',
+      luglio: '07', agosto: '08', settembre: '09', ottobre: '10', novembre: '11', dicembre: '12'
+    };
+
+    function getArticleIsoDate(article) {
+      if (article.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(article.isoDate)) return article.isoDate;
+      const txt = String(article.date || '').toLowerCase();
+      const match = txt.match(/(\d{1,2})\s+([a-zàèéìòù]+)\s+(\d{4})/);
+      if (match) {
+        const day = match[1].padStart(2, '0');
+        const month = ITALIAN_MONTHS[match[2]];
+        if (month) return `${match[3]}-${month}-${day}`;
+      }
+      return '2026-12-08';
+    }
+
+    function addDaysToIso(isoStr, days) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function getFilteredNews() {
+      let list = [...state.news];
+
+      if (state.currentView === 'home') {
+        list = list.filter(n => !n.archived);
+      } else if (state.currentView === 'archive') {
+        const onlyArchived = document.getElementById('archiveOnlyArchivedCheck')?.checked;
+        if (onlyArchived) list = list.filter(n => !!n.archived);
+
+        const mode = document.getElementById('archivePeriodMode')?.value || 'all';
+        if (mode === 'day') {
+          const dayVal = document.getElementById('archiveDayInput')?.value;
+          if (dayVal) list = list.filter(n => getArticleIsoDate(n) === dayVal);
+        } else if (mode === 'week') {
+          const startDay = document.getElementById('archiveDayInput')?.value;
+          if (startDay) {
+            const endDay = addDaysToIso(startDay, 6);
+            list = list.filter(n => {
+              const d = getArticleIsoDate(n);
+              return d >= startDay && d <= endDay;
+            });
+          }
+        } else if (mode === 'month') {
+          const monthVal = document.getElementById('archiveMonthInput')?.value;
+          if (monthVal) list = list.filter(n => getArticleIsoDate(n).startsWith(monthVal));
+        } else if (mode === 'range') {
+          const fromVal = document.getElementById('archiveFromDateInput')?.value;
+          const toVal = document.getElementById('archiveToDateInput')?.value;
+          if (fromVal) list = list.filter(n => getArticleIsoDate(n) >= fromVal);
+          if (toVal) list = list.filter(n => getArticleIsoDate(n) <= toVal);
+        }
+      }
+
+      if (state.activeCategory !== 'ALL') {
+        list = list.filter(n => n.category === state.activeCategory);
+      }
+
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      if (q) {
+        list = list.filter(n =>
+          (n.title || '').toLowerCase().includes(q) ||
+          (n.excerpt || '').toLowerCase().includes(q) ||
+          (n.body || '').toLowerCase().includes(q) ||
+          (n.author || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (state.currentView === 'latest') {
+        list = list.slice(0, 6);
+      }
+
+      return list;
+    }
+
+    function renderNewsGrid() {
+      const grid = document.getElementById('newsGrid');
+      const badge = document.getElementById('activeFilterBadge');
+      const badgeText = document.getElementById('activeFilterText');
+      const archiveTotalBadge = document.getElementById('archiveTotalBadge');
+
+      if (badge && badgeText) {
+        if (state.activeCategory !== 'ALL') {
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+          badgeText.textContent = `Categoria: ${state.activeCategory}`;
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      const items = getFilteredNews();
+      if (archiveTotalBadge && state.currentView === 'archive') {
+        archiveTotalBadge.textContent = `${items.length} ${items.length === 1 ? 'articolo trovato' : 'articoli trovati'}`;
+      }
+
+      if (!grid) return;
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Nessun articolo trovato con i filtri selezionati.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const hasImg = !!item.image;
+        const totalReactions = Object.values(item.reactions || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+        const totalComments = Array.isArray(item.comments) ? item.comments.length : 0;
+
+        return `
+          <article data-open-article="${escapeHtml(item.id)}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red transition-colors flex flex-col justify-between cursor-pointer overflow-hidden">
+            <div>
+              ${hasImg
+                ? `<div class="card-grid-pattern h-48 border-b border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden">
+                     <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+                   </div>`
+                : `<div class="card-grid-pattern px-6 py-4 border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
+                     <span class="font-mono text-[10px] uppercase tracking-widest text-[#6B7280]">EDIZIONE EDITORIALE</span>
+                     <span class="font-mono text-[10px] text-editorial-red font-bold">ZERO FLASH</span>
+                   </div>`
+              }
+              <div class="p-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-wider uppercase">${escapeHtml(item.category)}</span>
+                  <span class="font-mono text-[11px] text-[#6B7280]">${escapeHtml(item.date)}</span>
+                </div>
+                <h3 class="font-serif font-bold text-xl leading-snug group-hover:text-editorial-red transition-colors">${escapeHtml(item.title)}</h3>
+                <p class="mt-2.5 text-sm text-[#4B5563] dark:text-[#9CA3AF] line-clamp-3">${formatInlineRichText(item.excerpt)}</p>
+              </div>
+            </div>
+            <div class="px-6 py-3.5 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[11px] text-[#6B7280]">
+              <span>${escapeHtml(item.author || 'Redazione')}</span>
+              <span>👍 ${totalReactions} • 💬 ${totalComments}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openArticleView(articleId) {
+      const article = state.news.find(n => n.id === articleId);
+      if (!article) return;
+      state.activeArticleId = articleId;
+
+      document.getElementById('artViewCategory').textContent = article.category || 'CRONACA';
+      document.getElementById('artViewDate').textContent = article.date || '';
+      document.getElementById('artViewTitle').textContent = article.title || '';
+      document.getElementById('artViewExcerpt').innerHTML = formatInlineRichText(article.excerpt || '');
+      document.getElementById('artViewAuthor').textContent = article.author || 'Redazione';
+
+      const imgBox = document.getElementById('artViewImageContainer');
+      if (article.image) {
+        imgBox.classList.remove('hidden');
+        imgBox.innerHTML = `<img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover" />`;
+      } else {
+        imgBox.classList.add('hidden');
+        imgBox.innerHTML = '';
+      }
+
+      document.getElementById('artViewBody').innerHTML = renderRichArticleBody(article.body || '');
+
+      const quickEditBtn = document.getElementById('quickEditArticleBtn');
+      if (quickEditBtn) quickEditBtn.classList.toggle('hidden', !state.sessionStaff);
+
+      renderArticleInteractions(article);
+      switchView('article');
+    }
+
+    function getCurrentActorId() {
+      if (state.sessionStaff) return `staff:${state.sessionStaff.username}`;
+      const cit = getCurrentCitizen();
+      if (cit && cit.approvalStatus === 'approved') return `citizen:${cit.id}`;
+      return null;
+    }
+
+    function renderArticleInteractions(article) {
+      if (!article.reactions) article.reactions = { '👍': [], '❤️': [], '😮': [], '👏': [] };
+      if (!Array.isArray(article.comments)) article.comments = [];
+
+      const actorId = getCurrentActorId();
+      const bar = document.getElementById('artReactionsBar');
+      const totalLabel = document.getElementById('artReactionsTotalLabel');
+      const hint = document.getElementById('artReactionAuthHint');
+
+      let totalRx = 0;
+      let userSelectedEmoji = null;
+      for (const emoji of REACTION_EMOJIS) {
+        const list = article.reactions[emoji] || [];
+        totalRx += list.length;
+        if (actorId && list.includes(actorId)) userSelectedEmoji = emoji;
+      }
+      if (totalLabel) totalLabel.textContent = `${totalRx} ${totalRx === 1 ? 'reazione' : 'reazioni'}`;
+
+      if (bar) {
+        bar.innerHTML = REACTION_EMOJIS.map(emoji => {
+          const count = (article.reactions[emoji] || []).length;
+          const isMine = userSelectedEmoji === emoji;
+          return `
+            <button type="button" data-react-emoji="${emoji}" class="px-3.5 py-1.5 rounded-full border font-mono text-xs flex items-center gap-1.5 cursor-pointer transition-colors ${
+              isMine
+                ? 'bg-editorial-red text-white border-editorial-red font-bold'
+                : 'bg-white dark:bg-[#161B26] border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red'
+            }">
+              <span>${emoji}</span>
+              <span>${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (hint) {
+        hint.textContent = actorId
+          ? (userSelectedEmoji ? `Hai lasciato la reazione ${userSelectedEmoji} (clicca di nuovo per rimuoverla).` : 'Puoi lasciare 1 sola reazione su questo articolo.')
+          : 'Accedi con un profilo cittadino approvato o con account Redazione per reagire o commentare.';
+      }
+
+      const composer = document.getElementById('artCommentComposerBox');
+      const commentsList = document.getElementById('artCommentsList');
+      const commentsCount = document.getElementById('artCommentsCountLabel');
+      if (commentsCount) commentsCount.textContent = `${article.comments.length} ${article.comments.length === 1 ? 'commento' : 'commenti'}`;
+
+      const alreadyCommented = actorId && article.comments.some(c => c.actorId === actorId);
+      if (composer) {
+        if (!actorId) {
+          composer.innerHTML = `<div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Effettua l'accesso con il tuo profilo cittadino approvato per scrivere un commento.</div>`;
+        } else if (alreadyCommented) {
+          composer.innerHTML = `<div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-emerald-700 dark:text-emerald-300">✓ Hai già pubblicato il tuo commento (limite: 1 commento per utente su questo articolo).</div>`;
+        } else {
+          composer.innerHTML = `
+            <form id="articleCommentForm" class="space-y-3">
+              <textarea id="newCommentTextInput" rows="3" required maxlength="500" placeholder="Scrivi il tuo commento sull'articolo..." class="w-full px-3.5 py-2.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
+              <button type="submit" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase cursor-pointer">
+                Pubblica Commento
+              </button>
+            </form>
+          `;
+          document.getElementById('articleCommentForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const txt = (document.getElementById('newCommentTextInput').value || '').trim();
+            if (!txt || alreadyCommented) return;
+            const authorName = state.sessionStaff ? state.sessionStaff.mcNick : getCurrentCitizen().mcNick;
+            article.comments.push({
+              id: 'cmt-' + Date.now(),
+              actorId,
+              author: authorName,
+              text: txt,
+              date: new Date().toLocaleDateString('it-IT')
+            });
+            saveJSON(STORAGE_KEYS.NEWS, state.news);
+            renderArticleInteractions(article);
+            renderNewsGrid();
+          });
+        }
+      }
+
+      if (commentsList) {
+        if (!article.comments.length) {
+          commentsList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun commento ancora presente.</p>`;
+        } else {
+          commentsList.innerHTML = article.comments.map(c => `
+            <div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark">
+              <div class="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px]">
+                <span class="font-bold text-[#141414] dark:text-white">${escapeHtml(c.author)}</span>
+                <span class="text-[#6B7280]">${escapeHtml(c.date || '')}</span>
+              </div>
+              <p class="text-sm leading-relaxed">${escapeHtml(c.text)}</p>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    // =======================================================================
+    // 5. ORGANIGRAMMA REDAZIONE
+    // =======================================================================
+    function getMergedOrgMembers() {
+      const map = new Map();
+      state.staff.forEach(s => {
+        if (s.active === false) return;
+        const key = (s.mcNick || s.username).toLowerCase();
+        map.set(key, {
+          id: 'staff-' + s.id,
+          mcNick: s.mcNick || s.username,
+          role: s.role || 'giornalista',
+          subtitle: s.subtitle || (ROLE_LABELS[s.role] || 'Redazione'),
+          customFace: s.customFace || '',
+          source: 'staff'
+        });
+      });
+      state.orgManual.forEach(m => {
+        const key = (m.mcNick || '').toLowerCase();
+        if (!key) return;
+        map.set(key, { ...m, source: 'manual' });
+      });
+      return Array.from(map.values());
+    }
+
+    function renderRedazioneView() {
+      const container = document.getElementById('redazioneOrganigrammaContainer');
+      const totalEl = document.getElementById('redazioneTotalCount');
+      const members = getMergedOrgMembers();
+      if (totalEl) totalEl.textContent = `${members.length} ${members.length === 1 ? 'membro' : 'membri'}`;
+
+      if (container) {
+        container.innerHTML = ROLE_ORDER.map(role => {
+          const group = members.filter(m => m.role === role);
+          if (!group.length) return '';
+          return `
+            <div>
+              <h3 class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-editorial-red pb-2 mb-4 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+                ${ROLE_LABELS[role]} (${group.length})
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${group.map(m => `
+                  <div class="p-4 bg-editorial-cream/60 dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark flex items-center gap-3.5">
+                    <img src="${escapeHtml(m.customFace || getMcAvatarUrl(m.mcNick))}" alt="${escapeHtml(m.mcNick)}" class="w-12 h-12 rounded bg-white border border-editorial-borderLight shrink-0" />
+                    <div class="min-w-0">
+                      <div class="font-bold text-sm truncate">${escapeHtml(m.mcNick)}</div>
+                      <div class="font-mono text-[10px] uppercase text-editorial-red">${escapeHtml(ROLE_LABELS[m.role] || m.role)}</div>
+                      <div class="text-xs text-[#6B7280] truncate">${escapeHtml(m.subtitle || '')}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('') || `<p class="font-mono text-xs text-[#6B7280]">Nessun membro in organigramma.</p>`;
+      }
+
+      const dirList = document.getElementById('direttoreOrgControlList');
+      if (dirList && state.sessionStaff && state.sessionStaff.role === 'direttore') {
+        dirList.innerHTML = members.map(m => `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
+            <span><strong class="font-mono">${escapeHtml(m.mcNick)}</strong> • ${escapeHtml(ROLE_LABELS[m.role] || m.role)} (${escapeHtml(m.subtitle || '')})</span>
+            ${m.source === 'manual' ? `<button type="button" data-del-org="${escapeHtml(m.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Account Staff</span>`}
+          </div>
+        `).join('');
+        dirList.querySelectorAll('[data-del-org]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-org');
+            state.orgManual = state.orgManual.filter(x => x.id !== id);
+            saveJSON(STORAGE_KEYS.ORG_MANUAL, state.orgManual);
+            renderRedazioneView();
+          });
+        });
+      }
+    }
+
+    // =======================================================================
+    // 6. AREA REDAZIONE, CANDIDATURE, CITTADINI, EMAILJS & TELEGRAM IMPORT
+    // =======================================================================
+    function openDashboardModal(initialTab = 'publish') {
+      if (!state.sessionStaff) return;
+      const isDirector = state.sessionStaff.role === 'direttore';
+      document.getElementById('dashWelcomeTitle').textContent = `Area Personale • ${state.sessionStaff.username}`;
+      document.getElementById('citizensApprovalTabBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('staffManagerTabBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('directorQuestionsEditor').classList.toggle('hidden', !isDirector);
+
+      switchDashboardTab(initialTab);
+      document.getElementById('dashboardModal').classList.remove('hidden');
+    }
+
+    function switchDashboardTab(tabName) {
+      document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-dash-tab') === tabName;
+        btn.classList.toggle('border-editorial-red', active);
+        btn.classList.toggle('text-editorial-red', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-[#6B7280]', !active);
+      });
+
+      const map = {
+        publish: 'dashTabPublish',
+        manageNews: 'dashTabManageNews',
+        applications: 'dashTabApplications',
+        citizens: 'dashTabCitizens',
+        staff: 'dashTabStaff',
+        accountSecurity: 'dashTabAccountSecurity'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', k !== tabName);
+      });
+
+      if (tabName === 'manageNews') renderManageNewsList();
+      if (tabName === 'applications') renderApplicationsTab();
+      if (tabName === 'citizens') renderCitizensAndIntegrationsTab();
+      if (tabName === 'staff') renderStaffManagerTab();
+    }
+
+    function renderManageNewsList() {
+      const list = document.getElementById('manageNewsList');
+      const countEl = document.getElementById('manageNewsCount');
+      if (countEl) countEl.textContent = `${state.news.length} articoli`;
+      if (!list) return;
+
+      list.innerHTML = state.news.map(n => `
+        <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 font-mono text-[10px] uppercase">
+              <span class="text-editorial-red font-bold">${escapeHtml(n.category)}</span>
+              <span class="text-[#6B7280]">${escapeHtml(n.date)}</span>
+              ${n.archived ? `<span class="px-1.5 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300">ARCHIVIATO</span>` : ''}
+            </div>
+            <div class="font-serif font-bold text-base mt-0.5 truncate">${escapeHtml(n.title)}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
+              ${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}
+            </button>
+            <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">
+              ✎ Modifica
+            </button>
+            <button type="button" data-del-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">
+              Elimina
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-arch-news]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const art = state.news.find(x => x.id === btn.getAttribute('data-arch-news'));
+          if (!art) return;
+          art.archived = !art.archived;
+          saveJSON(STORAGE_KEYS.NEWS, state.news);
+          renderManageNewsList();
+          renderNewsGrid();
+        });
+      });
+
+      list.querySelectorAll('[data-edit-news]').forEach(btn => {
+        btn.addEventListener('click', () => openEditArticleModal(btn.getAttribute('data-edit-news')));
+      });
+
+      list.querySelectorAll('[data-del-news]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-news');
+          state.news = state.news.filter(x => x.id !== id);
+          saveJSON(STORAGE_KEYS.NEWS, state.news);
+          renderManageNewsList();
+          renderNewsGrid();
+        });
+      });
+    }
+
+    function openEditArticleModal(id) {
+      const art = state.news.find(x => x.id === id);
+      if (!art) return;
+      document.getElementById('editArtId').value = art.id;
+      document.getElementById('editArtTitle').value = art.title || '';
+      document.getElementById('editArtCategory').value = art.category || 'CRONACA';
+      document.getElementById('editArtExcerpt').value = art.excerpt || '';
+      document.getElementById('editArtBody').value = art.body || '';
+      document.getElementById('editArticleModal').classList.remove('hidden');
+    }
+
+    function renderApplicationFormView() {
+      const container = document.getElementById('dynamicQuestionsContainer');
+      const form = document.getElementById('publicApplicationForm');
+      const alreadyBox = document.getElementById('applyAlreadySubmittedBox');
+      const summaryEl = document.getElementById('existingAppSummary');
+
+      if (container) {
+        container.innerHTML = state.questions.map((q, idx) => `
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">${idx + 1}. ${escapeHtml(q.label)} ${q.required ? '*' : ''}</label>
+            ${q.type === 'text'
+              ? `<input type="text" data-q-id="${escapeHtml(q.id)}" ${q.required ? 'required' : ''} class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />`
+              : `<textarea data-q-id="${escapeHtml(q.id)}" rows="3" ${q.required ? 'required' : ''} class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>`
+            }
+          </div>
+        `).join('');
+      }
+
+      const citizen = getCurrentCitizen();
+      const myApp = citizen ? state.apps.find(a => a.citizenId === citizen.id) : null;
+      if (myApp && !myApp.allowRetake) {
+        if (alreadyBox) alreadyBox.classList.remove('hidden');
+        if (summaryEl) summaryEl.textContent = `${myApp.mcNick} • ${myApp.status}`;
+        if (form) form.classList.add('hidden');
+      } else {
+        if (alreadyBox) alreadyBox.classList.add('hidden');
+        if (form) form.classList.remove('hidden');
+      }
+    }
+
+    function renderApplicationsTab() {
+      const isDirector = state.sessionStaff && state.sessionStaff.role === 'direttore';
+      const qList = document.getElementById('directorQuestionsList');
+      if (qList && isDirector) {
+        qList.innerHTML = state.questions.map((q, i) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
+            <span><strong>${i + 1}.</strong> ${escapeHtml(q.label)} <span class="font-mono text-[10px] text-[#6B7280]">(${q.type})</span></span>
+            <button type="button" data-del-q="${escapeHtml(q.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>
+          </div>
+        `).join('');
+        qList.querySelectorAll('[data-del-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.questions = state.questions.filter(q => q.id !== btn.getAttribute('data-del-q'));
+            saveJSON(STORAGE_KEYS.QUESTIONS, state.questions);
+            renderApplicationsTab();
+          });
+        });
+      }
+
+      const appList = document.getElementById('applicationsList');
+      if (!appList) return;
+      if (!state.apps.length) {
+        appList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessuna candidatura ricevuta.</p>`;
+        return;
+      }
+
+      appList.innerHTML = state.apps.map(app => `
+        <div class="p-5 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="font-mono text-sm">${escapeHtml(app.mcNick)}</strong>
+              <span class="font-mono text-xs text-[#6B7280] ml-2">Discord: ${escapeHtml(app.discord)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 font-mono text-[10px] uppercase font-bold ${
+              app.status === 'accepted' ? 'bg-emerald-600 text-white' : app.status === 'rejected' ? 'bg-editorial-red text-white' : 'bg-amber-500 text-white'
+            }">${escapeHtml(app.status)}</span>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            ${(app.answers || []).map(ans => `<p><strong>${escapeHtml(ans.question)}:</strong> ${escapeHtml(ans.answer)}</p>`).join('')}
+          </div>
+          ${isDirector ? `
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
+              <button type="button" data-app-action="accept" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Accetta & Crea Account</button>
+              <button type="button" data-app-action="reject" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Rifiuta</button>
+              <button type="button" data-app-action="retake" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[10px] uppercase cursor-pointer">Abilita a Rifare</button>
+              <button type="button" data-app-action="delete" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 font-mono text-[10px] text-[#6B7280] hover:text-editorial-red uppercase cursor-pointer">Elimina</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      appList.querySelectorAll('[data-app-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-app-action');
+          const id = btn.getAttribute('data-app-id');
+          const app = state.apps.find(a => a.id === id);
+          if (!app) return;
+
+          if (action === 'accept') {
+            app.status = 'accepted';
+            const exists = state.staff.some(s => s.username.toLowerCase() === app.mcNick.toLowerCase());
+            if (!exists) {
+              state.staff.push({
+                id: 'st-' + Date.now(),
+                username: app.mcNick,
+                mcNick: app.mcNick,
+                password: 'password123',
+                role: 'giornalista',
+                subtitle: 'Giornalista',
+                active: true
+              });
+              saveJSON(STORAGE_KEYS.STAFF, state.staff);
+            }
+          } else if (action === 'reject') {
+            app.status = 'rejected';
+          } else if (action === 'retake') {
+            app.allowRetake = true;
+            app.status = 'pending';
+          } else if (action === 'delete') {
+            state.apps = state.apps.filter(a => a.id !== id);
+          }
+
+          saveJSON(STORAGE_KEYS.APPS, state.apps);
+          updatePendingBadges();
+          renderApplicationsTab();
+        });
+      });
+    }
+
+    function renderCitizensAndIntegrationsTab() {
+      const ints = state.integrations;
+      document.getElementById('ejsPublicKeyInput').value = ints.emailjsPublicKey || '';
+      document.getElementById('ejsServiceIdInput').value = ints.emailjsServiceId || '';
+      document.getElementById('ejsTemplateIdInput').value = ints.emailjsTemplateId || '';
+      document.getElementById('tgBotTokenInput').value = ints.tgBotToken || '';
+      document.getElementById('tgChannelInput').value = ints.tgChannel || '@zeroflashnews';
+      document.getElementById('directorNotifyEmailInput').value = ints.directorNotifyEmail || '';
+
+      const statusBadge = document.getElementById('emailJsStatusBadge');
+      const configured = !!(ints.emailjsPublicKey && ints.emailjsServiceId && ints.emailjsTemplateId);
+      if (statusBadge) {
+        statusBadge.textContent = configured ? 'EmailJS Configurato ✓' : 'EmailJS da configurare';
+        statusBadge.className = configured
+          ? 'font-mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+          : 'font-mono text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300';
+      }
+
+      const citList = document.getElementById('citizensApprovalList');
+      if (citList) {
+        if (!state.citizens.length) {
+          citList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun cittadino registrato.</p>`;
+        } else {
+          citList.innerHTML = state.citizens.map(c => `
+            <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-xs font-bold">${escapeHtml(c.mcNick)} <span class="font-normal text-[#6B7280]">(${escapeHtml(c.email)})</span></div>
+                <div class="font-mono text-[10px] mt-0.5">
+                  Email verificata: <strong>${c.emailVerified ? 'SÌ' : 'NO'}</strong> • Stato: <strong>${escapeHtml(c.approvalStatus)}</strong>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                ${c.approvalStatus !== 'approved' ? `<button type="button" data-cit-act="approve" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Approva</button>` : ''}
+                ${c.approvalStatus !== 'blocked' ? `<button type="button" data-cit-act="block" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Blocca</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+          citList.querySelectorAll('[data-cit-act]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const cit = state.citizens.find(x => x.id === btn.getAttribute('data-cit-id'));
+              if (!cit) return;
+              cit.approvalStatus = btn.getAttribute('data-cit-act') === 'approve' ? 'approved' : 'blocked';
+              saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
+              updatePendingBadges();
+              renderCitizensAndIntegrationsTab();
+            });
+          });
+        }
+      }
+
+      const msgList = document.getElementById('contactMessagesList');
+      const msgCount = document.getElementById('contactMessagesCountLabel');
+      if (msgCount) msgCount.textContent = `${state.messages.length} ${state.messages.length === 1 ? 'messaggio' : 'messaggi'}`;
+      if (msgList) {
+        if (!state.messages.length) {
+          msgList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun messaggio ricevuto.</p>`;
+        } else {
+          msgList.innerHTML = state.messages.map(m => `
+            <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <strong>${escapeHtml(m.subject)}</strong>
+                <span class="text-[#6B7280]">Da: ${escapeHtml(m.senderName)} (${escapeHtml(m.senderReply)}) • ${escapeHtml(m.date)}</span>
+              </div>
+              <p class="text-xs leading-relaxed">${escapeHtml(m.body)}</p>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function renderStaffManagerTab() {
+      const box = document.getElementById('staffAccountsList');
+      if (!box) return;
+      box.innerHTML = state.staff.map(s => `
+        <div class="p-3.5 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <strong class="font-mono">${escapeHtml(s.username)}</strong> (MC: <span class="font-mono">${escapeHtml(s.mcNick)}</span>) • Ruolo: <strong>${escapeHtml(ROLE_LABELS[s.role] || s.role)}</strong>
+          </div>
+          ${s.username !== 'Direttore' ? `<button type="button" data-del-staff="${escapeHtml(s.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Account Principale</span>`}
+        </div>
+      `).join('');
+      box.querySelectorAll('[data-del-staff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.staff = state.staff.filter(x => x.id !== btn.getAttribute('data-del-staff'));
+          saveJSON(STORAGE_KEYS.STAFF, state.staff);
+          renderStaffManagerTab();
+          renderRedazioneView();
+        });
+      });
+    }
+
+    async function sendEmailJsVerification(toEmail, toName, code) {
+      const { emailjsPublicKey, emailjsServiceId, emailjsTemplateId } = state.integrations;
+      if (!emailjsPublicKey || !emailjsServiceId || !emailjsTemplateId) {
+        return { ok: false, error: 'EmailJS non configurato dal Direttore (Area Redazione -> Approva Utenti & Messaggi).' };
+      }
+      try {
+        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: emailjsServiceId,
+            template_id: emailjsTemplateId,
+            user_id: emailjsPublicKey,
+            template_params: {
+              to_email: toEmail,
+              email: toEmail,
+              user_email: toEmail,
+              to_name: toName,
+              name: toName,
+              code: code,
+              passcode: code
+            }
+          })
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          return { ok: false, error: `Errore EmailJS (${res.status}): ${txt}` };
+        }
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Errore di rete durante l’invio email.' };
+      }
+    }
+
+    async function importPostsFromTelegramChannel() {
+      const feedback = document.getElementById('tgSyncFeedback');
+      const token = (state.integrations.tgBotToken || '').trim();
+      const channel = (state.integrations.tgChannel || '@zeroflashnews').trim();
+      if (!token) {
+        if (feedback) {
+          feedback.textContent = 'Inserisci prima il Telegram Bot Token nella scheda Approva Utenti & Messaggi.';
+          feedback.className = 'font-mono text-xs text-editorial-red';
+          feedback.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (feedback) {
+        feedback.textContent = `Connessione a Telegram per ${channel}...`;
+        feedback.className = 'font-mono text-xs text-[#6B7280]';
+        feedback.classList.remove('hidden');
+      }
+
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?allowed_updates=${encodeURIComponent(JSON.stringify(['channel_post', 'edited_channel_post']))}`);
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.description || 'Errore Telegram Bot API');
+
+        const importedSet = new Set(state.integrations.tgImportedIds || []);
+        let addedCount = 0;
+
+        for (const upd of (data.result || [])) {
+          const post = upd.channel_post || upd.edited_channel_post;
+          if (!post) continue;
+          const chatUsername = post.chat && post.chat.username ? `@${post.chat.username.toLowerCase()}` : '';
+          if (channel && chatUsername && chatUsername !== channel.toLowerCase()) continue;
+
+          const uniqueKey = `${post.chat?.id || 'ch'}:${post.message_id}`;
+          if (importedSet.has(uniqueKey)) continue;
+
+          const rawText = post.text || post.caption || '';
+          const entities = post.entities || post.caption_entities || [];
+          const formattedBody = telegramEntitiesToMarkdown(rawText, entities).trim();
+          if (!formattedBody) continue;
+
+          const lines = formattedBody.split('\n').map(l => l.trim()).filter(Boolean);
+          const title = (lines[0] || 'Post da Telegram').replace(/[*_~`>]/g, '').slice(0, 120);
+          const excerpt = formattedBody.replace(/[*_~`>]/g, '').slice(0, 180);
+          const dt = post.date ? new Date(post.date * 1000) : new Date();
+          const isoDate = dt.toISOString().slice(0, 10);
+
+          let photoUrl = '';
+          if (Array.isArray(post.photo) && post.photo.length) {
+            const bestPhoto = post.photo[post.photo.length - 1];
+            const fRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getFile?file_id=${encodeURIComponent(bestPhoto.file_id)}`);
+            const fData = await fRes.json();
+            if (fData.ok && fData.result?.file_path) {
+              photoUrl = `https://api.telegram.org/file/bot${encodeURIComponent(token)}/${fData.result.file_path}`;
+            }
+          }
+
+          state.news.unshift({
+            id: 'tg-' + post.message_id + '-' + Date.now(),
+            title,
+            category: 'CRONACA',
+            excerpt,
+            body: formattedBody,
+            author: channel || 'Telegram',
+            date: dt.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+            isoDate,
+            image: photoUrl,
+            archived: false,
+            reactions: { '👍': [], '❤️': [], '😮': [], '👏': [] },
+            comments: []
+          });
+
+          importedSet.add(uniqueKey);
+          addedCount++;
+        }
+
+        state.integrations.tgImportedIds = Array.from(importedSet);
+        saveJSON(STORAGE_KEYS.INTEGRATIONS, state.integrations);
+        if (addedCount > 0) {
+          saveJSON(STORAGE_KEYS.NEWS, state.news);
+          renderManageNewsList();
+          renderNewsGrid();
+        }
+
+        if (feedback) {
+          feedback.textContent = addedCount > 0
+            ? `✓ Importati ${addedCount} nuovi post da ${channel} mantenendo grassetto, corsivo, sottolineato, barrato e citazioni.`
+            : `Nessun nuovo post da importare da ${channel}. (Assicurati che il bot sia amministratore del canale).`;
+          feedback.className = 'font-mono text-xs text-emerald-600';
+        }
+      } catch (err) {
+        if (feedback) {
+          feedback.textContent = `Errore importazione Telegram: ${err.message}`;
+          feedback.className = 'font-mono text-xs text-editorial-red';
+        }
+      }
+    }
+
+    // =======================================================================
+    // 7. MODIFICA LIVE SITO & ANTEPRIMA ARTICOLO
+    // =======================================================================
+    function toggleLiveEditMode(forceState) {
+      if (!state.sessionStaff || state.sessionStaff.role !== 'direttore') return;
+      state.liveEditActive = typeof forceState === 'boolean' ? forceState : !state.liveEditActive;
+      document.body.classList.toggle('site-edit-active', state.liveEditActive);
+      document.getElementById('liveEditBanner').classList.toggle('hidden', !state.liveEditActive);
+
+      document.querySelectorAll('[data-editable-key]').forEach(el => {
+        el.contentEditable = state.liveEditActive ? 'true' : 'false';
+      });
+    }
+
+    function renderNewsLivePreview() {
+      const box = document.getElementById('newsPreviewBox');
+      const content = document.getElementById('newsPreviewContent');
+      if (!box || !content) return;
+
+      const title = document.getElementById('newsTitleInput').value || 'Titolo di anteprima';
+      const category = document.getElementById('newsCategoryInput').value || 'CRONACA';
+      const excerpt = document.getElementById('newsExcerptInput').value || 'Sommario dell’articolo...';
+      const body = document.getElementById('newsBodyInput').value || '';
+      const photo = document.getElementById('newsImageInput').value.trim();
+
+      document.querySelectorAll('.prev-mode-btn').forEach(btn => {
+        const isSel = btn.getAttribute('data-preview-mode') === state.previewMode;
+        btn.classList.toggle('bg-editorial-red', isSel);
+        btn.classList.toggle('text-white', isSel);
+      });
+
+      if (state.previewMode === 'card') {
+        content.innerHTML = `
+          <div class="p-6 max-w-sm mx-auto">
+            <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-5">
+              <span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] uppercase">${escapeHtml(category)}</span>
+              <h4 class="font-serif font-bold text-lg mt-2">${escapeHtml(title)}</h4>
+              <p class="text-xs text-[#4B5563] dark:text-[#9CA3AF] mt-2">${formatInlineRichText(excerpt)}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="p-6 sm:p-8 space-y-4 max-w-2xl mx-auto">
+            <span class="px-2.5 py-1 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] uppercase">${escapeHtml(category)}</span>
+            <h4 class="font-serif font-bold text-2xl sm:text-3xl">${escapeHtml(title)}</h4>
+            <p class="font-serif italic text-sm border-l-4 border-editorial-red pl-3">${formatInlineRichText(excerpt)}</p>
+            ${photo ? `<img src="${escapeHtml(photo)}" alt="Anteprima" class="w-full h-52 object-cover border border-editorial-borderLight" />` : ''}
+            <div class="space-y-3 text-sm leading-relaxed">${renderRichArticleBody(body)}</div>
+          </div>
+        `;
+      }
+      box.classList.remove('hidden');
+    }
+
+    // =======================================================================
+    // 8. INIZIALIZZAZIONE & EVENT LISTENERS
+    // =======================================================================
+    function bindAllEvents() {
+      // Tema & Note
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        localStorage.setItem(STORAGE_KEYS.THEME, next);
+        applyTheme();
+      });
+      document.getElementById('openNotesBtn').addEventListener('click', () => document.getElementById('notesModal').classList.remove('hidden'));
+      document.getElementById('closeNotesModalBtn').addEventListener('click', () => document.getElementById('notesModal').classList.add('hidden'));
+
+      // Navbar & Categorie
+      document.getElementById('brandResetBtn').addEventListener('click', () => {
+        state.activeCategory = 'ALL';
+        state.searchQuery = '';
+        document.getElementById('searchNewsInput').value = '';
+        switchView('home');
+      });
+
+      document.querySelectorAll('[data-nav-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('mobileMenuPanel').classList.add('hidden');
+          const target = btn.getAttribute('data-nav-target');
+          if (target === 'home') state.activeCategory = 'ALL';
+          switchView(target);
+        });
+      });
+
+      const catBtn = document.getElementById('categoriesDropdownBtn');
+      const catMenu = document.getElementById('categoriesDropdownMenu');
+      catBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        catMenu.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => catMenu.classList.add('hidden'));
+
+      document.querySelectorAll('[data-filter-category]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.getAttribute('data-filter-category') || 'ALL';
+          catMenu.classList.add('hidden');
+          document.getElementById('mobileMenuPanel').classList.add('hidden');
+          switchView('home');
+        });
+      });
+
+      document.getElementById('activeFilterBadge').addEventListener('click', () => {
+        state.activeCategory = 'ALL';
+        renderNewsGrid();
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenuPanel').classList.toggle('hidden');
+      });
+
+      // Ricerca & Filtri Archivio
+      document.getElementById('searchNewsInput').addEventListener('input', e => {
+        state.searchQuery = e.target.value || '';
+        renderNewsGrid();
+      });
+
+      const periodMode = document.getElementById('archivePeriodMode');
+      periodMode.addEventListener('change', () => {
+        const v = periodMode.value;
+        document.getElementById('archiveSingleDayWrap').classList.toggle('hidden', v !== 'day' && v !== 'week');
+        document.getElementById('archiveSingleDayLabel').textContent = v === 'week' ? 'Inizio Settimana (7 gg)' : 'Seleziona Giorno';
+        document.getElementById('archiveMonthWrap').classList.toggle('hidden', v !== 'month');
+        document.getElementById('archiveRangeWrap').classList.toggle('hidden', v !== 'range');
+        renderNewsGrid();
+      });
+      ['archiveDayInput', 'archiveMonthInput', 'archiveFromDateInput', 'archiveToDateInput', 'archiveOnlyArchivedCheck'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderNewsGrid);
+      });
+      document.getElementById('resetArchiveFiltersBtn').addEventListener('click', () => {
+        periodMode.value = 'all';
+        document.getElementById('archiveSingleDayWrap').classList.add('hidden');
+        document.getElementById('archiveMonthWrap').classList.add('hidden');
+        document.getElementById('archiveRangeWrap').classList.add('hidden');
+        document.getElementById('archiveOnlyArchivedCheck').checked = false;
+        renderNewsGrid();
+      });
+
+      // Click Card Articolo & Reazioni
+      document.getElementById('newsGrid').addEventListener('click', e => {
+        const card = e.target.closest('[data-open-article]');
+        if (card) openArticleView(card.getAttribute('data-open-article'));
+      });
+      document.getElementById('backToHomeFromArticleBtn').addEventListener('click', () => switchView('home'));
+      document.getElementById('quickEditArticleBtn').addEventListener('click', () => {
+        if (state.activeArticleId) openEditArticleModal(state.activeArticleId);
+      });
+
+      document.getElementById('artReactionsBar').addEventListener('click', e => {
+        const btn = e.target.closest('[data-react-emoji]');
+        if (!btn || !state.activeArticleId) return;
+        const actorId = getCurrentActorId();
+        if (!actorId) return;
+        const article = state.news.find(n => n.id === state.activeArticleId);
+        if (!article) return;
+
+        const emoji = btn.getAttribute('data-react-emoji');
+        const alreadySame = (article.reactions[emoji] || []).includes(actorId);
+        for (const k of REACTION_EMOJIS) {
+          article.reactions[k] = (article.reactions[k] || []).filter(id => id !== actorId);
+        }
+        if (!alreadySame) article.reactions[emoji].push(actorId);
+
+        saveJSON(STORAGE_KEYS.NEWS, state.news);
+        renderArticleInteractions(article);
+        renderNewsGrid();
+      });
+
+      // Modale Cittadino
+      const citModal = document.getElementById('citizenAuthModal');
+      function refreshCitizenModalView() {
+        const citizen = getCurrentCitizen();
+        const tabsRow = document.getElementById('citizenTabsRow');
+        const loginForm = document.getElementById('citizenLoginForm');
+        const regForm = document.getElementById('citizenRegisterForm');
+        const verForm = document.getElementById('citizenVerifyForm');
+        const profCard = document.getElementById('citizenProfileCard');
+
+        loginForm.classList.add('hidden');
+        regForm.classList.add('hidden');
+        verForm.classList.add('hidden');
+        profCard.classList.add('hidden');
+
+        if (citizen) {
+          tabsRow.classList.add('hidden');
+          profCard.classList.remove('hidden');
+          document.getElementById('citProfileAvatar').src = getMcAvatarUrl(citizen.mcNick);
+          document.getElementById('citProfileNick').textContent = citizen.mcNick;
+          document.getElementById('citProfileEmail').textContent = citizen.email;
+          const badge = document.getElementById('citProfileStatusBadge');
+          const desc = document.getElementById('citProfileStatusDesc');
+          if (citizen.approvalStatus === 'approved') {
+            badge.innerHTML = `<span class="px-2 py-0.5 bg-emerald-600 text-white font-mono text-[10px] uppercase">Account Approvato</span>`;
+            desc.textContent = 'Puoi lasciare reazioni e commenti sugli articoli e inviare la tua candidatura per lo staff.';
+          } else if (citizen.approvalStatus === 'blocked') {
+            badge.innerHTML = `<span class="px-2 py-0.5 bg-editorial-red text-white font-mono text-[10px] uppercase">Account Bloccato</span>`;
+            desc.textContent = 'Il tuo profilo è attualmente bloccato dalla Direzione.';
+          } else {
+            badge.innerHTML = `<span class="px-2 py-0.5 bg-amber-500 text-white font-mono text-[10px] uppercase">In Attesa di Approvazione</span>`;
+            desc.textContent = 'Email confermata! Il tuo profilo sarà attivo per commenti e reazioni dopo l’approvazione del Direttore.';
+          }
+          return;
+        }
+
+        tabsRow.classList.remove('hidden');
+        if (state.pendingCitizenEmail) {
+          verForm.classList.remove('hidden');
+          document.getElementById('verifyTargetEmailLabel').textContent = state.pendingCitizenEmail;
+        } else {
+          loginForm.classList.remove('hidden');
+        }
+      }
+
+      function showCitizenFeedback(msg, isErr = false) {
+        const b = document.getElementById('citizenFeedbackBanner');
+        b.textContent = msg;
+        b.className = `mt-4 p-3 text-xs border-l-4 ${isErr ? 'border-editorial-red bg-red-500/10 text-editorial-red' : 'border-emerald-600 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}`;
+        b.classList.remove('hidden');
+      }
+
+      document.getElementById('citizenAuthBtn').addEventListener('click', () => {
+        document.getElementById('citizenFeedbackBanner').classList.add('hidden');
+        refreshCitizenModalView();
+        citModal.classList.remove('hidden');
+      });
+      document.getElementById('closeCitizenModalBtn').addEventListener('click', () => citModal.classList.add('hidden'));
+
+      document.getElementById('tabCitizenLoginBtn').addEventListener('click', () => {
+        document.getElementById('tabCitizenLoginBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
+        document.getElementById('tabCitizenRegisterBtn').className = 'py-2 font-mono text-xs font-bold uppercase text-[#6B7280] hover:text-editorial-red cursor-pointer';
+        document.getElementById('citizenLoginForm').classList.remove('hidden');
+        document.getElementById('citizenRegisterForm').classList.add('hidden');
+        document.getElementById('citizenVerifyForm').classList.add('hidden');
+      });
+
+      document.getElementById('tabCitizenRegisterBtn').addEventListener('click', () => {
+        document.getElementById('tabCitizenRegisterBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
+        document.getElementById('tabCitizenLoginBtn').className = 'py-2 font-mono text-xs font-bold uppercase text-[#6B7280] hover:text-editorial-red cursor-pointer';
+        document.getElementById('citizenRegisterForm').classList.remove('hidden');
+        document.getElementById('citizenLoginForm').classList.add('hidden');
+        document.getElementById('citizenVerifyForm').classList.add('hidden');
+      });
+
+      document.getElementById('citizenLoginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const idVal = document.getElementById('citLoginIdentifier').value.trim().toLowerCase();
+        const passVal = document.getElementById('citLoginPassword').value;
+        const found = state.citizens.find(c => (c.email.toLowerCase() === idVal || c.mcNick.toLowerCase() === idVal) && c.password === passVal);
+        if (!found) {
+          showCitizenFeedback('Credenziali non valide.', true);
+          return;
+        }
+        if (!found.emailVerified) {
+          state.pendingCitizenEmail = found.email;
+          refreshCitizenModalView();
+          showCitizenFeedback('Completa prima la verifica del codice inviato via email.', true);
+          return;
+        }
+        state.sessionCitizenId = found.id;
+        saveJSON(STORAGE_KEYS.SESSION_CITIZEN, found.id);
+        updateAuthUI();
+        refreshCitizenModalView();
+        if (state.activeArticleId) {
+          const art = state.news.find(n => n.id === state.activeArticleId);
+          if (art) renderArticleInteractions(art);
+        }
+      });
+
+      document.getElementById('citizenRegisterForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = document.getElementById('citRegEmail').value.trim().toLowerCase();
+        const mcNick = document.getElementById('citRegMcNick').value.trim();
+        const password = document.getElementById('citRegPassword').value;
+
+        if (state.citizens.some(c => c.email.toLowerCase() === email || c.mcNick.toLowerCase() === mcNick.toLowerCase())) {
+          showCitizenFeedback('Email o Nickname Minecraft già registrato.', true);
+          return;
+        }
+
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const btn = document.getElementById('citRegisterSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Invio email in corso...';
+
+        const sendRes = await sendEmailJsVerification(email, mcNick, code);
+        btn.disabled = false;
+        btn.textContent = 'Invia Codice di Verifica Email';
+
+        if (!sendRes.ok) {
+          showCitizenFeedback(sendRes.error, true);
+          return;
+        }
+
+        const newCit = {
+          id: 'cit-' + Date.now(),
+          email,
+          mcNick,
+          password,
+          verifyCode: code,
+          emailVerified: false,
+          approvalStatus: 'pending'
+        };
+        state.citizens.push(newCit);
+        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
+        state.pendingCitizenEmail = email;
+        refreshCitizenModalView();
+        showCitizenFeedback('Codice inviato alla tua casella email.');
+      });
+
+      document.getElementById('citizenVerifyForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const codeInput = document.getElementById('citVerifyCodeInput').value.trim();
+        const cit = state.citizens.find(c => c.email === state.pendingCitizenEmail);
+        if (!cit || cit.verifyCode !== codeInput) {
+          showCitizenFeedback('Codice di verifica non valido.', true);
+          return;
+        }
+        cit.emailVerified = true;
+        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
+        state.pendingCitizenEmail = null;
+        state.sessionCitizenId = cit.id;
+        saveJSON(STORAGE_KEYS.SESSION_CITIZEN, cit.id);
+        updatePendingBadges();
+        updateAuthUI();
+        refreshCitizenModalView();
+        showCitizenFeedback('Email verificata! Profilo in attesa di approvazione del Direttore.');
+      });
+
+      document.getElementById('resendVerifyCodeBtn').addEventListener('click', async () => {
+        const cit = state.citizens.find(c => c.email === state.pendingCitizenEmail);
+        if (!cit) return;
+        const newCode = String(Math.floor(100000 + Math.random() * 900000));
+        cit.verifyCode = newCode;
+        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
+        const res = await sendEmailJsVerification(cit.email, cit.mcNick, newCode);
+        showCitizenFeedback(res.ok ? 'Nuovo codice inviato via email.' : res.error, !res.ok);
+      });
+
+      document.getElementById('citizenLogoutBtn').addEventListener('click', () => {
+        state.sessionCitizenId = null;
+        saveJSON(STORAGE_KEYS.SESSION_CITIZEN, null);
+        updateAuthUI();
+        refreshCitizenModalView();
+      });
+
+      // Modale Staff Login
+      const loginModal = document.getElementById('loginModal');
+      document.getElementById('staffAuthBtn').addEventListener('click', () => {
+        if (state.sessionStaff) {
+          state.sessionStaff = null;
+          saveJSON(STORAGE_KEYS.SESSION_STAFF, null);
+          updateAuthUI();
+          return;
+        }
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        loginModal.classList.remove('hidden');
+      });
+      document.getElementById('closeLoginModalBtn').addEventListener('click', () => loginModal.classList.add('hidden'));
+
+      document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = document.getElementById('loginUsername').value.trim();
+        const p = document.getElementById('loginPassword').value;
+        const found = state.staff.find(s => s.username.toLowerCase() === u.toLowerCase() && s.password === p && s.active !== false);
+        if (!found) {
+          const err = document.getElementById('loginErrorMsg');
+          err.textContent = 'Username o password non corretti.';
+          err.classList.remove('hidden');
+          return;
+        }
+        state.sessionStaff = found;
+        saveJSON(STORAGE_KEYS.SESSION_STAFF, found);
+        loginModal.classList.add('hidden');
+        updateAuthUI();
+        openDashboardModal('publish');
+      });
+
+      // Dashboard & Tab
+      document.getElementById('openDashboardBtn').addEventListener('click', () => openDashboardModal('publish'));
+      document.getElementById('closeDashboardBtn').addEventListener('click', () => document.getElementById('dashboardModal').classList.add('hidden'));
+      document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchDashboardTab(btn.getAttribute('data-dash-tab')));
+      });
+
+      // Live Site Edit
+      document.getElementById('direttoreEditSiteBtn').addEventListener('click', () => toggleLiveEditMode(true));
+      document.getElementById('dashOpenLiveEditBtn').addEventListener('click', () => {
+        document.getElementById('dashboardModal').classList.add('hidden');
+        toggleLiveEditMode(true);
+      });
+      document.getElementById('toggleBreakingBannerBtn').addEventListener('click', () => {
+        state.site.breakingVisible = state.site.breakingVisible === false ? true : false;
+        saveJSON(STORAGE_KEYS.SITE, state.site);
+        applySiteContentAndMedia();
+      });
+      document.getElementById('saveAndExitEditBtn').addEventListener('click', () => {
+        document.querySelectorAll('[data-editable-key]').forEach(el => {
+          const k = el.getAttribute('data-editable-key');
+          if (k) state.site[k] = el.textContent.trim();
+        });
+        saveJSON(STORAGE_KEYS.SITE, state.site);
+        toggleLiveEditMode(false);
+        applySiteContentAndMedia();
+      });
+
+      // Uploader Immagini
+      const fileInput = document.getElementById('hiddenImageUploader');
+      document.getElementById('uploadNewsFileBtn').addEventListener('click', () => {
+        state.uploadTarget = 'news';
+        fileInput.click();
+      });
+      document.getElementById('changeHeroImgBtn').addEventListener('click', () => {
+        state.uploadTarget = 'hero';
+        fileInput.click();
+      });
+      document.getElementById('logoBoxContainer').addEventListener('click', () => {
+        if (state.liveEditActive && state.sessionStaff?.role === 'direttore') {
+          state.uploadTarget = 'logo';
+          fileInput.click();
+        }
+      });
+      document.getElementById('orgUploadCustomFaceBtn').addEventListener('click', () => {
+        state.uploadTarget = 'orgFace';
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (state.uploadTarget === 'news') {
+            document.getElementById('newsImageInput').value = dataUrl;
+            document.getElementById('newNewsPhotoPreviewImg').src = dataUrl;
+            document.getElementById('newNewsPhotoPreview').classList.remove('hidden');
+          } else if (state.uploadTarget === 'hero') {
+            state.site.heroImg = dataUrl;
+            saveJSON(STORAGE_KEYS.SITE, state.site);
+            applySiteContentAndMedia();
+          } else if (state.uploadTarget === 'logo') {
+            state.site.logoImg = dataUrl;
+            saveJSON(STORAGE_KEYS.SITE, state.site);
+            applySiteContentAndMedia();
+          } else if (state.uploadTarget === 'orgFace') {
+            state.orgPendingFace = dataUrl;
+            document.getElementById('orgPendingFacePreview').classList.remove('hidden');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('clearNewsPhotoBtn').addEventListener('click', () => {
+        document.getElementById('newsImageInput').value = '';
+        document.getElementById('newNewsPhotoPreview').classList.add('hidden');
+      });
+
+      // Toolbar Formattazione Testo
+      document.getElementById('richFormatToolbar').addEventListener('click', e => {
+        const btn = e.target.closest('[data-fmt]');
+        if (!btn) return;
+        const fmt = btn.getAttribute('data-fmt');
+        const ta = document.getElementById('newsBodyInput');
+        const start = ta.selectionStart || 0;
+        const end = ta.selectionEnd || 0;
+        const selected = ta.value.slice(start, end);
+
+        let wrapped = selected;
+        if (fmt === 'bold') wrapped = `**${selected || 'testo in grassetto'}**`;
+        else if (fmt === 'italic') wrapped = `*${selected || 'testo in corsivo'}*`;
+        else if (fmt === 'underline') wrapped = `__${selected || 'testo sottolineato'}__`;
+        else if (fmt === 'strike') wrapped = `~~${selected || 'testo barrato'}~~`;
+        else if (fmt === 'quote') wrapped = `> ${selected || 'Citazione'}`;
+
+        ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+        ta.focus();
+      });
+
+      // Generatore rapido anteprima dal corpo
+      document.getElementById('aiGenerateExcerptBtn').addEventListener('click', () => {
+        const body = (document.getElementById('newsBodyInput').value || '').replace(/[*_~`>]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!body) return;
+        const excerptField = document.getElementById('newsExcerptInput');
+        excerptField.value = body.length > 170 ? body.slice(0, 167).trim() + '...' : body;
+        const status = document.getElementById('aiExcerptStatusMsg');
+        status.textContent = '✓ Sommario generato automaticamente dal corpo dell’articolo.';
+        status.classList.remove('hidden');
+      });
+
+      // Anteprima Live
+      document.getElementById('previewNewsBtn').addEventListener('click', renderNewsLivePreview);
+      document.getElementById('closePreviewBtn').addEventListener('click', () => document.getElementById('newsPreviewBox').classList.add('hidden'));
+      document.querySelectorAll('.prev-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.previewMode = btn.getAttribute('data-preview-mode') || 'article';
+          renderNewsLivePreview();
+        });
+      });
+
+      // Bozza & Pubblicazione News
+      const draftSaved = loadJSON(STORAGE_KEYS.DRAFT_NEWS, null);
+      if (draftSaved) {
+        if (draftSaved.title) document.getElementById('newsTitleInput').value = draftSaved.title;
+        if (draftSaved.category) document.getElementById('newsCategoryInput').value = draftSaved.category;
+        if (draftSaved.body) document.getElementById('newsBodyInput').value = draftSaved.body;
+        if (draftSaved.excerpt) document.getElementById('newsExcerptInput').value = draftSaved.excerpt;
+      }
+
+      ['newsTitleInput', 'newsCategoryInput', 'newsBodyInput', 'newsExcerptInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          saveJSON(STORAGE_KEYS.DRAFT_NEWS, {
+            title: document.getElementById('newsTitleInput').value,
+            category: document.getElementById('newsCategoryInput').value,
+            body: document.getElementById('newsBodyInput').value,
+            excerpt: document.getElementById('newsExcerptInput').value
+          });
+          document.getElementById('draftStatusLabel').textContent = 'Bozza salvata automaticamente';
+        });
+      });
+
+      document.getElementById('clearDraftBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.DRAFT_NEWS);
+        document.getElementById('createNewsForm').reset();
+        document.getElementById('newNewsPhotoPreview').classList.add('hidden');
+        document.getElementById('newsPreviewBox').classList.add('hidden');
+      });
+
+      document.getElementById('createNewsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!state.sessionStaff) return;
+
+        const now = new Date();
+        const newArticle = {
+          id: 'news-' + Date.now(),
+          title: document.getElementById('newsTitleInput').value.trim(),
+          category: document.getElementById('newsCategoryInput').value,
+          excerpt: document.getElementById('newsExcerptInput').value.trim(),
+          body: document.getElementById('newsBodyInput').value.trim(),
+          author: state.sessionStaff.mcNick || state.sessionStaff.username,
+          date: now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          isoDate: now.toISOString().slice(0, 10),
+          image: document.getElementById('newsImageInput').value.trim(),
+          archived: false,
+          reactions: { '👍': [], '❤️': [], '😮': [], '👏': [] },
+          comments: []
+        };
+
+        state.news.unshift(newArticle);
+        saveJSON(STORAGE_KEYS.NEWS, state.news);
+        localStorage.removeItem(STORAGE_KEYS.DRAFT_NEWS);
+        document.getElementById('createNewsForm').reset();
+        document.getElementById('newNewsPhotoPreview').classList.add('hidden');
+        document.getElementById('newsPreviewBox').classList.add('hidden');
+        document.getElementById('dashboardModal').classList.add('hidden');
+        switchView('home');
+      });
+
+      // Modifica Articolo
+      document.getElementById('closeEditArticleModalBtn').addEventListener('click', () => document.getElementById('editArticleModal').classList.add('hidden'));
+      document.getElementById('cancelEditArtBtn').addEventListener('click', () => document.getElementById('editArticleModal').classList.add('hidden'));
+      document.getElementById('editArticleForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('editArtId').value;
+        const art = state.news.find(x => x.id === id);
+        if (!art) return;
+        art.title = document.getElementById('editArtTitle').value.trim();
+        art.category = document.getElementById('editArtCategory').value;
+        art.excerpt = document.getElementById('editArtExcerpt').value.trim();
+        art.body = document.getElementById('editArtBody').value.trim();
+        saveJSON(STORAGE_KEYS.NEWS, state.news);
+        document.getElementById('editArticleModal').classList.add('hidden');
+        renderManageNewsList();
+        renderNewsGrid();
+        if (state.activeArticleId === id) openArticleView(id);
+      });
+
+      // Importazione da Telegram
+      document.getElementById('syncFromTelegramBtn').addEventListener('click', importPostsFromTelegramChannel);
+
+      // Domande & Candidature
+      document.getElementById('addQuestionBtn').addEventListener('click', () => {
+        const txt = document.getElementById('newQuestionInput').value.trim();
+        const type = document.getElementById('newQuestionType').value;
+        if (!txt) return;
+        state.questions.push({ id: 'q-' + Date.now(), label: txt, type, required: true });
+        saveJSON(STORAGE_KEYS.QUESTIONS, state.questions);
+        document.getElementById('newQuestionInput').value = '';
+        renderApplicationsTab();
+      });
+
+      document.getElementById('publicApplicationForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const mcNick = document.getElementById('appMcNick').value.trim();
+        const discord = document.getElementById('appDiscord').value.trim();
+        const citizen = getCurrentCitizen();
+
+        const answers = state.questions.map(q => {
+          const inp = document.querySelector(`[data-q-id="${q.id}"]`);
+          return { question: q.label, answer: inp ? inp.value.trim() : '' };
+        });
+
+        state.apps.unshift({
+          id: 'app-' + Date.now(),
+          citizenId: citizen ? citizen.id : null,
+          mcNick,
+          discord,
+          answers,
+          status: 'pending',
+          allowRetake: false,
+          date: new Date().toLocaleDateString('it-IT')
+        });
+        saveJSON(STORAGE_KEYS.APPS, state.apps);
+        updatePendingBadges();
+        document.getElementById('publicApplicationForm').reset();
+        document.getElementById('applySuccessBox').classList.remove('hidden');
+        renderApplicationFormView();
+      });
+
+      // Contattaci
+      document.getElementById('publicContactForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.messages.unshift({
+          id: 'msg-' + Date.now(),
+          senderName: document.getElementById('contactSenderName').value.trim(),
+          senderReply: document.getElementById('contactSenderReply').value.trim(),
+          subject: document.getElementById('contactSubject').value.trim(),
+          body: document.getElementById('contactBody').value.trim(),
+          date: new Date().toLocaleDateString('it-IT'),
+          read: false
+        });
+        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        updatePendingBadges();
+        document.getElementById('publicContactForm').reset();
+        document.getElementById('contactSuccessBox').classList.remove('hidden');
+      });
+
+      // Configurazione EmailJS & Telegram
+      document.getElementById('emailJsConfigForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.integrations = {
+          ...state.integrations,
+          emailjsPublicKey: document.getElementById('ejsPublicKeyInput').value.trim(),
+          emailjsServiceId: document.getElementById('ejsServiceIdInput').value.trim(),
+          emailjsTemplateId: document.getElementById('ejsTemplateIdInput').value.trim(),
+          tgBotToken: document.getElementById('tgBotTokenInput').value.trim(),
+          tgChannel: document.getElementById('tgChannelInput').value.trim() || '@zeroflashnews',
+          directorNotifyEmail: document.getElementById('directorNotifyEmailInput').value.trim()
+        };
+        saveJSON(STORAGE_KEYS.INTEGRATIONS, state.integrations);
+        renderCitizensAndIntegrationsTab();
+        const resEl = document.getElementById('emailJsTestResult');
+        resEl.textContent = '✓ Configurazione salvata.';
+        resEl.className = 'font-mono text-[11px] text-emerald-600';
+        resEl.classList.remove('hidden');
+      });
+
+      document.getElementById('testEmailJsBtn').addEventListener('click', async () => {
+        const resEl = document.getElementById('emailJsTestResult');
+        const target = state.integrations.directorNotifyEmail || state.sessionStaff?.username || 'test@example.com';
+        if (!target.includes('@')) {
+          resEl.textContent = 'Inserisci prima una email valida nel campo "Tua Email Redazione" e clicca Salva Configurazione.';
+          resEl.className = 'font-mono text-[11px] text-editorial-red';
+          resEl.classList.remove('hidden');
+          return;
+        }
+        resEl.textContent = 'Invio email di test in corso...';
+        resEl.className = 'font-mono text-[11px] text-[#6B7280]';
+        resEl.classList.remove('hidden');
+        const out = await sendEmailJsVerification(target, 'Direttore ZERO FLASH', '000000');
+        resEl.textContent = out.ok ? `✓ Email di test inviata a ${target}` : out.error;
+        resEl.className = `font-mono text-[11px] ${out.ok ? 'text-emerald-600' : 'text-editorial-red'}`;
+      });
+
+      // Organigramma & Staff
+      document.getElementById('addOrgMemberForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const mcNick = document.getElementById('orgMcNickInput').value.trim();
+        if (!mcNick) return;
+        state.orgManual.push({
+          id: 'org-' + Date.now(),
+          mcNick,
+          role: document.getElementById('orgRoleInput').value,
+          subtitle: document.getElementById('orgSubtitleInput').value.trim(),
+          customFace: state.orgPendingFace || ''
+        });
+        saveJSON(STORAGE_KEYS.ORG_MANUAL, state.orgManual);
+        state.orgPendingFace = '';
+        document.getElementById('orgPendingFacePreview').classList.add('hidden');
+        document.getElementById('addOrgMemberForm').reset();
+        renderRedazioneView();
+      });
+
+      document.getElementById('repairSyncOrgBtn').addEventListener('click', renderRedazioneView);
+
+      document.getElementById('createStaffForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.staff.push({
+          id: 'st-' + Date.now(),
+          username: document.getElementById('newStaffUsername').value.trim(),
+          mcNick: document.getElementById('newStaffMcNick').value.trim(),
+          password: document.getElementById('newStaffPassword').value,
+          role: document.getElementById('newStaffRole').value,
+          subtitle: ROLE_LABELS[document.getElementById('newStaffRole').value] || 'Redazione',
+          active: true
+        });
+        saveJSON(STORAGE_KEYS.STAFF, state.staff);
+        document.getElementById('createStaffForm').reset();
+        renderStaffManagerTab();
+        renderRedazioneView();
+      });
+
+      // Cambio Password Personale
+      document.getElementById('changeMyPasswordForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const cur = document.getElementById('secCurrentPass').value;
+        const np = document.getElementById('secNewPass').value;
+        const cp = document.getElementById('secConfirmPass').value;
+        const fb = document.getElementById('secPassFeedback');
+
+        if (!state.sessionStaff || state.sessionStaff.password !== cur) {
+          fb.textContent = 'Password attuale non corretta.';
+          fb.className = 'text-xs font-mono text-editorial-red';
+          fb.classList.remove('hidden');
+          return;
+        }
+        if (np !== cp) {
+          fb.textContent = 'Le due nuove password non coincidono.';
+          fb.className = 'text-xs font-mono text-editorial-red';
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        const acc = state.staff.find(s => s.id === state.sessionStaff.id);
+        if (acc) acc.password = np;
+        state.sessionStaff.password = np;
+        saveJSON(STORAGE_KEYS.STAFF, state.staff);
+        saveJSON(STORAGE_KEYS.SESSION_STAFF, state.sessionStaff);
+        document.getElementById('changeMyPasswordForm').reset();
+        fb.textContent = '✓ Password aggiornata con successo.';
+        fb.className = 'text-xs font-mono text-emerald-600';
+        fb.classList.remove('hidden');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      applySiteContentAndMedia();
+      updateAuthUI();
+      bindAllEvents();
+      renderNewsGrid();
+    });
+  </script>
+</body>
+</html>
