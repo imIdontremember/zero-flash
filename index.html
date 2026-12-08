@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZERO FLASH — Testata giornalistica della community ZeroCity</title>
 
+  <!-- Font editoriali e monospazio -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -36,6 +38,7 @@
   </script>
 
   <style>
+    /* Motivo a griglia scura per l'Hero Banner */
     .hero-grid-pattern {
       background-color: #0D1117;
       background-image:
@@ -43,6 +46,8 @@
         linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       background-size: 46px 46px;
     }
+
+    /* Motivo a griglia per le schede senza immagine */
     .card-grid-pattern {
       background-color: #F4F3EF;
       background-image:
@@ -50,22 +55,27 @@
         linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
       background-size: 22px 22px;
     }
+
     .dark .card-grid-pattern {
       background-color: #1A202C;
       background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     }
+
     .masthead-title {
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 0.92;
     }
+
+    /* Evidenziazione testi modificabili dal vivo */
     .site-edit-active [data-editable-key] {
       outline: 2px dashed #C81E1E;
       outline-offset: 3px;
       cursor: text;
     }
+
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -76,25 +86,15 @@
         transform: translateY(0);
       }
     }
-    @keyframes modalPop {
-      from {
-        opacity: 0;
-        transform: scale(0.97) translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
+
     .animate-card-in {
       animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .animate-modal-in {
-      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
+
     .news-card-hover {
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
     }
+
     .news-card-hover:hover {
       transform: translateY(-3px);
       box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.16);
@@ -103,6 +103,7 @@
 </head>
 <body class="bg-editorial-cream text-[#141414] dark:bg-editorial-darkBg dark:text-[#F3F4F6] font-sans antialiased transition-colors duration-200 selection:bg-editorial-red selection:text-white">
 
+  <!-- Input file nascosto per caricamenti immagini locali -->
   <input type="file" id="hiddenImageUploader" accept="image/*" class="hidden" />
 
   <!-- BARRA MODALITÀ MODIFICA SITO LIVE (SOLO DIRETTORE) -->
@@ -652,7 +653,6 @@
       </div>
     </div>
 
-    <!-- Fascia inferiore grigia dedicata alle Note Legali -->
     <div class="bg-[#EFECE6] dark:bg-[#0F131A] border-t border-editorial-borderLight dark:border-editorial-borderDark py-3.5 px-4 sm:px-8">
       <div class="max-w-[1320px] mx-auto text-[10px] leading-snug text-[#6B7280] space-y-1">
         <p>
@@ -757,7 +757,6 @@
         </div>
         <p id="citProfileStatusDesc" class="text-xs text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed"></p>
 
-        <!-- Cambio Password Cittadino -->
         <form id="citizenChangePassForm" class="pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-2.5">
           <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-editorial-red">🔑 Cambia la tua Password</span>
           <input type="password" id="citCurPassInput" required placeholder="Password attuale" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
@@ -966,7 +965,7 @@
             <span id="manageNewsCount" class="font-mono text-xs font-semibold"></span>
           </div>
         </div>
-        <p id="tgSyncFeedback" class="hidden font-mono text-xs"></p>
+        <p id="tgSyncFeedback" class="hidden font-mono text-xs leading-relaxed"></p>
         <div id="manageNewsList" class="space-y-3"></div>
       </div>
 
@@ -1258,6 +1257,9 @@
       directorNotifyEmail: ''
     };
 
+    /**
+     * Carica e decodifica in sicurezza una chiave da localStorage.
+     */
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1267,6 +1269,9 @@
       }
     }
 
+    /**
+     * Salva un valore serializzabile in localStorage.
+     */
     function saveJSON(key, val) {
       try {
         localStorage.setItem(key, JSON.stringify(val));
@@ -1296,7 +1301,7 @@
       pendingCitizenEmail: null
     };
 
-    // Migra automaticamente il vecchio account direttore predefinito se presente nel browser
+    // Migra automaticamente l'account direttore predefinito se presente con vecchie credenziali
     const legacyDir = state.staff.find(s => s.id === 'st-dir' && s.username === 'Direttore' && s.password === 'password123');
     if (legacyDir) {
       legacyDir.username = '_imIdontremember';
@@ -1316,17 +1321,6 @@
       responsabile: 'Caposervizio'
     };
 
-    const ROLE_ORDER = [
-      'direttore',
-      'vicedirettore',
-      'caporedattore',
-      'vicecaporedattore',
-      'caposervizio',
-      'giornalista',
-      'giornalistajunior',
-      'aspirantegiornalista'
-    ];
-
     const HIERARCHY_BRANCHES = [
       {
         title: '👑 DIREZIONE',
@@ -1341,6 +1335,7 @@
         roles: ['caposervizio', 'giornalista', 'giornalistajunior', 'aspirantegiornalista']
       }
     ];
+
     const REACTION_EMOJIS = ['👍', '❤️', '😮', '👏'];
 
     const RUBRICA_LIST = [
@@ -1497,14 +1492,12 @@
           continue;
         }
 
-        // Riga 1: Rubrica ZEROFLASH | RUBRICA
         if (/ZEROFLASH\s*\|/i.test(line)) {
           const foundRub = RUBRICA_LIST.find(r => line.toUpperCase().includes(r.key));
           if (foundRub) rubrica = foundRub.full;
           continue;
         }
 
-        // Riga Hashtag Categoria
         const hashMatch = line.match(/^#([A-Za-zÀ-ÿ0-9_]+)/);
         if (hashMatch) {
           const tagLower = hashMatch[1].toLowerCase();
@@ -1518,19 +1511,16 @@
           continue;
         }
 
-        // Riga Firma ✍🏻
         if (line.startsWith('✍')) {
           const cleanedSig = line.replace(/^✍🏻?\s*/, '').trim();
           if (cleanedSig) author = cleanedSig;
           continue;
         }
 
-        // Riga Canale finale
         if (/^🗞\s*@ZeroFlashNews/i.test(line) || /^@ZeroFlashNews$/i.test(line)) {
           continue;
         }
 
-        // Prima riga utile diventa il Titolo (rimuovendo eventuale emoji iniziale)
         if (!title) {
           title = line.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').trim() || line;
           continue;
@@ -1744,6 +1734,7 @@
         grid.innerHTML = `<div class="col-span-full p-10 text-center bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Nessuna notizia trovata per i filtri selezionati.</div>`;
         return;
       }
+
       grid.innerHTML = filtered.map((art, idx) => {
         const totalReacts = REACTION_EMOJIS.reduce((acc, em) => acc + ((art.reactions && art.reactions[em]) ? art.reactions[em].length : 0), 0);
         const totalComments = (art.comments || []).length;
@@ -2420,10 +2411,15 @@
       }
     }
 
+    /**
+     * Importa i post del canale Telegram tramite Bot API e gestisce in modo chiaro
+     * eventuali risposte di errore, incluso "Not Found".
+     */
     async function importPostsFromTelegramChannel() {
       const feedback = document.getElementById('tgSyncFeedback');
       const token = (state.integrations.tgBotToken || '').trim();
       const channel = (state.integrations.tgChannel || '@zeroflashnews').trim();
+
       if (!token) {
         if (feedback) {
           feedback.textContent = 'Inserisci prima il Telegram Bot Token nella scheda Approva Utenti & Messaggi.';
@@ -2440,9 +2436,24 @@
       }
 
       try {
-        const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?allowed_updates=${encodeURIComponent(JSON.stringify(['channel_post', 'edited_channel_post']))}`);
-        const data = await resp.json();
-        if (!data.ok) throw new Error(data.description || 'Errore Telegram Bot API');
+        const updatesUrl = `https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?allowed_updates=${encodeURIComponent(JSON.stringify(['channel_post', 'edited_channel_post']))}`;
+        const resp = await fetch(updatesUrl);
+        const rawBody = await resp.text();
+        let data = null;
+
+        try {
+          data = JSON.parse(rawBody);
+        } catch (_) {
+          throw new Error(rawBody || `Risposta non JSON da Telegram (${resp.status})`);
+        }
+
+        if (!resp.ok || !data || !data.ok) {
+          const apiDescription = (data && data.description) ? data.description : `HTTP ${resp.status}`;
+          if (/not found/i.test(apiDescription) || resp.status === 404) {
+            throw new Error('Not Found — Il Telegram Bot Token non è valido o è stato revocato su @BotFather. Aggiornalo in Approva Utenti & Messaggi.');
+          }
+          throw new Error(apiDescription);
+        }
 
         const importedSet = new Set(state.integrations.tgImportedIds || []);
         let addedCount = 0;
@@ -2512,8 +2523,9 @@
         }
       } catch (err) {
         if (feedback) {
-          feedback.textContent = `Errore importazione Telegram: ${err.message}`;
+          feedback.textContent = `Errore importazione Telegram: ${err.message || 'Errore sconosciuto'}`;
           feedback.className = 'font-mono text-xs text-editorial-red';
+          feedback.classList.remove('hidden');
         }
       }
     }
@@ -2532,7 +2544,6 @@
         return titleText ? `Sintesi editoriale su: ${titleText}.` : '';
       }
 
-      // Spezza in frasi evitando abbreviazioni comuni
       const sentences = cleaned
         .replace(/\b(Sig|Dott|Prof|On|Avv|Ing|Gen|Col|Mag|Cap|Ten|Ecc|Es)\./gi, '$1')
         .split(/(?<=[.!?])\s+/)
@@ -2548,7 +2559,6 @@
         if (candidate.length <= 210) summary = candidate;
       }
 
-      // Evita che sia identico al primo paragrafo intero se è troppo lungo
       if (summary.length > 175) {
         const cut = summary.slice(0, 172);
         const lastSpace = cut.lastIndexOf(' ');
@@ -2621,7 +2631,6 @@
     // 8. INIZIALIZZAZIONE & EVENT LISTENERS
     // =======================================================================
     function bindAllEvents() {
-      // Tema & Note
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
         localStorage.setItem(STORAGE_KEYS.THEME, next);
@@ -2630,7 +2639,6 @@
       document.getElementById('openNotesBtn').addEventListener('click', () => document.getElementById('notesModal').classList.remove('hidden'));
       document.getElementById('closeNotesModalBtn').addEventListener('click', () => document.getElementById('notesModal').classList.add('hidden'));
 
-      // Navbar & Categorie
       document.getElementById('brandResetBtn').addEventListener('click', () => {
         state.activeCategory = 'ALL';
         state.searchQuery = '';
@@ -2673,7 +2681,6 @@
         document.getElementById('mobileMenuPanel').classList.toggle('hidden');
       });
 
-      // Ricerca & Filtri Archivio
       document.getElementById('searchNewsInput').addEventListener('input', e => {
         state.searchQuery = e.target.value || '';
         renderNewsGrid();
@@ -2700,7 +2707,6 @@
         renderNewsGrid();
       });
 
-      // Click Card Articolo & Reazioni
       document.getElementById('newsGrid').addEventListener('click', e => {
         const card = e.target.closest('[data-open-article]');
         if (card) openArticleView(card.getAttribute('data-open-article'));
@@ -2962,7 +2968,7 @@
         btn.addEventListener('click', () => switchDashboardTab(btn.getAttribute('data-dash-tab')));
       });
 
-      // Live Site Edit (100% locale, senza chiamate esterne + conferma)
+      // Live Site Edit
       document.getElementById('direttoreEditSiteBtn').addEventListener('click', () => toggleLiveEditMode(true));
       document.getElementById('dashOpenLiveEditBtn').addEventListener('click', () => {
         document.getElementById('dashboardModal').classList.add('hidden');
@@ -3058,7 +3064,8 @@
         ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
         ta.focus();
       });
-      // Generatore rapido anteprima riformulata (senza copia-incolla integrale)
+
+      // Generatore rapido anteprima riformulata
       document.getElementById('aiGenerateExcerptBtn').addEventListener('click', () => {
         const body = document.getElementById('newsBodyInput').value || '';
         const title = document.getElementById('newsTitleInput').value || '';
