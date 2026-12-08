@@ -2944,16 +2944,19 @@
 
       // Modale Staff Login
       const loginModal = document.getElementById('loginModal');
-      document.getElementById('staffAuthBtn').addEventListener('click', () => {
-        if (state.sessionStaff) {
-          state.sessionStaff = null;
-          saveJSON(STORAGE_KEYS.SESSION_STAFF, null);
-          updateAuthUI();
-          return;
-        }
-        document.getElementById('loginErrorMsg').classList.add('hidden');
-        loginModal.classList.remove('hidden');
-      });
+      document.getElementById('staffAuthBtn').addEventListener('click', async () => {
+  if (state.sessionStaff) {
+    await supabaseClient.auth.signOut();
+    supabaseSession = null;
+    supabaseUser = null;
+    state.sessionStaff = null;
+    updateAuthUI();
+    return;
+  }
+
+  document.getElementById('loginErrorMsg').classList.add('hidden');
+  loginModal.classList.remove('hidden');
+});
       document.getElementById('closeLoginModalBtn').addEventListener('click', () => loginModal.classList.add('hidden'));
 
       document.getElementById('loginForm').addEventListener('submit', async e => {
