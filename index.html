@@ -3358,36 +3358,57 @@
       });
 
       // Cambio Password Personale
-      document.getElementById('changeMyPasswordForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const cur = document.getElementById('secCurrentPass').value;
-        const np = document.getElementById('secNewPass').value;
-        const cp = document.getElementById('secConfirmPass').value;
-        const fb = document.getElementById('secPassFeedback');
+      document.getElementById('changeMyPasswordForm').addEventListener('submit', async e => {
+  e.preventDefault();
 
-        if (!state.sessionStaff || state.sessionStaff.password !== cur) {
-          fb.textContent = 'Password attuale non corretta.';
-          fb.className = 'text-xs font-mono text-editorial-red';
-          fb.classList.remove('hidden');
-          return;
-        }
-        if (np !== cp) {
-          fb.textContent = 'Le due nuove password non coincidono.';
-          fb.className = 'text-xs font-mono text-editorial-red';
-          fb.classList.remove('hidden');
-          return;
-        }
+  const cur = document.getElementById('secCurrentPass').value;
+  const np = document.getElementById('secNewPass').value;
+  const cp = document.getElementById('secConfirmPass').value;
+  const fb = document.getElementById('secPassFeedback');
 
-        const acc = state.staff.find(s => s.id === state.sessionStaff.id);
-        if (acc) acc.password = np;
-        state.sessionStaff.password = np;
-        saveJSON(STORAGE_KEYS.STAFF, state.staff);
-        saveJSON(STORAGE_KEYS.SESSION_STAFF, state.sessionStaff);
-        document.getElementById('changeMyPasswordForm').reset();
-        fb.textContent = '✓ Password aggiornata con successo.';
-        fb.className = 'text-xs font-mono text-emerald-600';
-        fb.classList.remove('hidden');
-      });
+  fb.classList.add('hidden');
+
+  if (np !== cp) {
+    fb.textContent = 'Le due nuove password non coincidono.';
+    fb.className = 'text-xs font-mono text-editorial-red';
+    fb.classList.remove('hidden');
+    return;
+  }
+
+  if (np.length < 6) {
+    fb.textContent = 'La nuova password deve contenere almeno 6 caratteri.';
+    fb.className = 'text-xs font-mono text-editorial-red';
+    fb.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const { error: loginError } = await supabaseClient.auth.signInWithPassword({
+      email: supabaseUser.email,
+      password: cur
+    });
+
+    if (loginError) {
+      throw new Error('Password attuale non corretta.');
+    }
+
+    const { error: updateError } = await supabaseClient.auth.updateUser({
+      password: np
+    });
+
+    if (updateError) throw updateError;
+
+    document.getElementById('changeMyPasswordForm').reset();
+    fb.textContent = '✓ Password aggiornata con successo.';
+    fb.className = 'text-xs font-mono text-emerald-600';
+    fb.classList.remove('hidden');
+
+  } catch (error) {
+    fb.textContent = error.message || 'Errore durante l’aggiornamento della password.';
+    fb.className = 'text-xs font-mono text-editorial-red';
+    fb.classList.remove('hidden');
+  }
+});
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
