@@ -2,6 +2,23 @@
 <html lang="it" class="scroll-smooth">
 <head>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  const SUPABASE_URL = 'https://ldbfkymjduplztnfpigw.supabase.co/rest/v1/';
+  const SUPABASE_KEY = 'sb_publishable_W4UC5Jr9uS4RLbGdVd4D2g_HlXPUkuF';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+    
+    supabaseClient.auth.getSession().then(({ error }) => {
+  console.log(
+    error
+      ? 'ERRORE SUPABASE: ' + error.message
+      : 'SUPABASE COLLEGATO'
+  );
+});
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZERO FLASH — Testata giornalistica della community ZeroCity</title>
