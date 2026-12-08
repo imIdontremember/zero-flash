@@ -1330,7 +1330,7 @@
         const isLockedCat = LOCKED_PHOTO_CATEGORIES.includes(art.category);
         const showDirectCatUpload = isSiteEditMode && isDirettoreUser(currentUser) && isLockedCat;
         return `
-          <article data-open-article="${art.id}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white transition-all flex flex-col cursor-pointer overflow-hidden">
+          <article data-open-article="${art.id}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark ${!imgMeta.src ? 'border-t-[3px] border-t-editorial-red' : ''} hover:border-[#141414] dark:hover:border-white transition-all flex flex-col cursor-pointer overflow-hidden">
             ${imgMeta.src ? `
               <div class="card-grid-pattern relative h-48 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden">
                 <img src="${imgMeta.src}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgMeta.isGoverno ? 'governo-bright' : ''}" />
@@ -1340,41 +1340,21 @@
                   </button>
                 ` : ''}
               </div>
-            ` : `
-              <div class="hero-grid-pattern relative h-48 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark p-5 sm:p-6 flex flex-col justify-between overflow-hidden text-white">
-                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-editorial-red"></div>
-                <div class="flex items-center justify-between gap-2 pl-2">
-                  <span class="px-2 py-0.5 bg-editorial-red text-white font-mono font-bold text-[10px] tracking-[0.16em] uppercase">${escapeHtml(art.category)}</span>
-                  <span class="font-mono text-[10px] tracking-[0.18em] text-white/60 uppercase">FLASH REPORT</span>
-                </div>
-                <div class="pl-2 my-auto">
-                  <div class="font-sans font-black text-2xl sm:text-[1.7rem] tracking-tight leading-none text-white/95 uppercase group-hover:text-editorial-red transition-colors">
-                    ZERO FLASH
-                  </div>
-                  <div class="mt-1.5 font-serif italic text-xs text-white/70 line-clamp-1">
-                    Edizione Ufficiale • Cronache da ZeroCity
-                  </div>
-                </div>
-                <div class="pl-2 pt-2 border-t border-white/10 flex items-center justify-between font-mono text-[10px] text-white/55">
-                  <span>DISPACIO REDAZIONALE</span>
-                  <span>ZEROCITY</span>
-                </div>
-              </div>
-            `}
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            ` : ''}
+            <div class="p-5 sm:p-6 ${!imgMeta.src ? 'sm:p-7' : ''} flex-1 flex flex-col justify-between">
               <div>
-                <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center justify-between gap-2 mb-3">
                   <span class="font-mono font-bold text-[10.5px] tracking-[0.14em] text-editorial-red uppercase">${escapeHtml(art.category)}</span>
                   <span class="font-mono text-[11px] text-[#6B7280]">${escapeHtml(art.date)}</span>
                 </div>
-                <h3 class="font-serif font-bold text-xl leading-snug group-hover:text-editorial-red transition-colors">
+                <h3 class="font-serif font-bold ${!imgMeta.src ? 'text-2xl leading-[1.22]' : 'text-xl leading-snug'} group-hover:text-editorial-red transition-colors">
                   ${escapeHtml(art.title)}
                 </h3>
-                <p class="mt-2.5 text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] line-clamp-3">
+                <p class="mt-3 text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] ${!imgMeta.src ? 'line-clamp-5' : 'line-clamp-3'}">
                   ${escapeHtml(art.excerpt)}
                 </p>
               </div>
-              <div class="mt-5 pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[10.5px] text-[#6B7280]">
+              <div class="mt-6 pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[10.5px] text-[#6B7280]">
                 <span>DI ${escapeHtml(art.author)}</span>
                 <span class="text-editorial-red font-semibold">LEGGI →</span>
               </div>
@@ -1400,23 +1380,8 @@
         imgContainer.className = 'card-grid-pattern relative w-full h-64 sm:h-[420px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden';
         imgContainer.innerHTML = `<img src="${imgMeta.src}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover ${imgMeta.isGoverno ? 'governo-bright' : ''}" />`;
       } else {
-        imgContainer.className = 'hero-grid-pattern relative w-full py-10 sm:py-14 px-6 sm:px-10 border-y border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden text-white';
-        imgContainer.innerHTML = `
-          <div class="absolute left-0 top-0 bottom-0 w-2 bg-editorial-red"></div>
-          <div class="max-w-2xl pl-3 space-y-2.5">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-editorial-red text-white font-mono font-bold text-[10.5px] tracking-[0.18em] uppercase">
-              <span>${escapeHtml(art.category)}</span>
-              <span>•</span>
-              <span>EDIZIONE UFFICIALE</span>
-            </div>
-            <div class="font-sans font-black text-3xl sm:text-4xl tracking-tight uppercase text-white">
-              ZERO FLASH — ZEROCITY
-            </div>
-            <p class="font-serif italic text-sm sm:text-base text-white/75">
-              Dispaccio redazionale verificato a cura della redazione di Zero Flash.
-            </p>
-          </div>
-        `;
+        imgContainer.className = 'hidden';
+        imgContainer.innerHTML = '';
       }
 
       const paragraphs = art.body.split(/\n+/).filter(Boolean);
