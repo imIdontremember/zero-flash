@@ -3,7 +3,7 @@
 <head>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-  const SUPABASE_URL = 'https://ldbfkymjduplztnfpigw.supabase.co/rest/v1/';
+  const SUPABASE_URL = 'https://ldbfkymjduplztnfpigw.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_W4UC5Jr9uS4RLbGdVd4D2g_HlXPUkuF';
 
   const supabaseClient = window.supabase.createClient(
@@ -571,6 +571,11 @@
         La tua candidatura è stata trasmessa alla Direzione. Se accettata, verrà creato il tuo profilo redazionale.
       </div>
 
+      <div id="applyCitizenRequiredBox" class="hidden mb-6 p-5 border-l-4 border-editorial-red bg-red-500/10 text-sm space-y-2">
+        <strong class="font-mono uppercase text-xs text-editorial-red block">Accesso Cittadino Richiesto</strong>
+        <p>Per inviare una candidatura staff devi prima effettuare l'accesso con un profilo cittadino verificato tramite il pulsante <strong>Accedi / Registrati</strong> in alto.</p>
+      </div>
+
       <div id="applyAlreadySubmittedBox" class="hidden mb-6 p-5 border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm space-y-2">
         <strong class="font-mono uppercase text-xs block">Limite Anti-Spam • Candidatura già inviata</strong>
         <p>Hai già inviato una candidatura per la redazione di ZERO FLASH (<span id="existingAppSummary" class="font-mono font-semibold"></span>). Ogni utente può inviare al massimo <strong>1 candidatura</strong>.</p>
@@ -591,8 +596,10 @@
 
         <div id="dynamicQuestionsContainer" class="space-y-5"></div>
 
+        <p id="applyErrorMsg" class="hidden font-mono text-xs text-editorial-red"></p>
+
         <div class="pt-3">
-          <button type="submit" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+          <button type="submit" id="applySubmitBtn" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
             Invia Candidatura alla Direzione
           </button>
         </div>
@@ -712,8 +719,8 @@
 
       <form id="citizenLoginForm" class="mt-4 space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Email o Nome Utente Minecraft</label>
-          <input type="text" id="citLoginIdentifier" required placeholder="Es. tuo@email.it oppure NickMC" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <label class="block font-mono text-[11px] uppercase mb-1">Email</label>
+          <input type="email" id="citLoginIdentifier" required placeholder="Es. tuo@email.it" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1">Password</label>
@@ -738,21 +745,21 @@
           <input type="password" id="citRegPassword" required minlength="6" placeholder="Crea una password sicura" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <p class="font-mono text-[10.5px] text-[#6B7280] leading-relaxed">
-          Riceverai un codice di verifica via email. Dopo la conferma email, il tuo profilo verrà attivato dopo l'approvazione del Direttore.
+          Riceverai un'email di conferma da Supabase Auth. Dopo la verifica email, il tuo profilo verrà attivato dopo l'approvazione del Direttore.
         </p>
         <button type="submit" id="citRegisterSubmitBtn" class="w-full py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Invia Codice di Verifica Email
+          Crea Profilo & Invia Conferma Email
         </button>
       </form>
 
       <form id="citizenVerifyForm" class="hidden mt-4 space-y-4">
         <div class="p-3 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs space-y-1">
-          <p>Abbiamo inviato un codice di verifica a 6 cifre all'indirizzo <strong id="verifyTargetEmailLabel" class="font-mono"></strong>.</p>
-          <p class="text-[11px] text-[#6B7280]">Controlla anche la cartella Spam / Posta indesiderata.</p>
+          <p>Abbiamo inviato un link / codice di verifica all'indirizzo <strong id="verifyTargetEmailLabel" class="font-mono"></strong>.</p>
+          <p class="text-[11px] text-[#6B7280]">Apri il link nella tua email oppure inserisci il codice OTP ricevuto (controlla anche Spam).</p>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Codice di Verifica (6 cifre)</label>
-          <input type="text" id="citVerifyCodeInput" required maxlength="6" placeholder="123456" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-center font-mono text-lg tracking-[0.35em]" />
+          <label class="block font-mono text-[11px] uppercase mb-1">Codice OTP (se presente nell'email)</label>
+          <input type="text" id="citVerifyCodeInput" maxlength="8" placeholder="123456" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-center font-mono text-lg tracking-[0.35em]" />
         </div>
         <div class="flex gap-2">
           <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
@@ -814,7 +821,7 @@
           <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <p id="loginErrorMsg" class="hidden text-xs font-mono text-editorial-red"></p>
-        <button type="submit" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red dark:hover:bg-editorial-red dark:hover:text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red dark:hover:bg-editorial-red dark:hover:text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
           Entra nella Redazione
         </button>
       </form>
@@ -848,7 +855,7 @@
         <button type="button" data-dash-tab="manageNews" class="dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
           Gestisci News
         </button>
-        <button type="button" data-dash-tab="applications" class="dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+        <button type="button" id="applicationsTabBtn" data-dash-tab="applications" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
           Candidature Staff <span id="tabAppCount" class="ml-1 px-1.5 py-0.2 bg-editorial-red text-white rounded-full text-[10px]">0</span>
         </button>
         <button type="button" id="citizensApprovalTabBtn" data-dash-tab="citizens" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
@@ -866,7 +873,7 @@
       <div id="dashTabPublish" class="p-6 sm:p-8">
         <form id="createNewsForm" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-            <span id="draftStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Salvataggio automatico bozza attivo</span>
+            <span id="draftStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Salvataggio automatico bozza locale attivo</span>
             <button type="button" id="clearDraftBtn" class="font-mono text-[10.5px] text-editorial-red hover:underline cursor-pointer">Svuota campi</button>
           </div>
 
@@ -943,7 +950,7 @@
             </div>
             <div id="newNewsPhotoPreview" class="hidden flex items-center gap-3 pt-1">
               <img id="newNewsPhotoPreviewImg" src="" alt="Anteprima foto" class="w-20 h-14 object-cover border border-editorial-borderLight" />
-              <span class="font-mono text-[11px] text-emerald-600">✓ Fotografia pronta per la pubblicazione</span>
+              <span class="font-mono text-[11px] text-emerald-600">✓ Fotografia caricata su Supabase Storage</span>
             </div>
           </div>
 
@@ -959,9 +966,11 @@
             <div id="newsPreviewContent"></div>
           </div>
 
+          <p id="publishNewsFeedback" class="hidden font-mono text-xs"></p>
+
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
             <div class="flex flex-wrap items-center gap-3">
-              <button type="submit" class="px-6 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+              <button type="submit" id="publishNewsSubmitBtn" class="px-6 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
                 Pubblica Notizia Ora
               </button>
               <button type="button" id="previewNewsBtn" class="px-4 py-2.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white font-mono text-xs uppercase cursor-pointer">
@@ -977,7 +986,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
           <p class="text-xs text-[#6B7280]">Modifica, archivia o importa i nuovi post direttamente dal canale Telegram.</p>
           <div class="flex items-center gap-3">
-            <button type="button" id="syncFromTelegramBtn" class="px-3 py-1.5 bg-[#0088cc] hover:bg-[#0077b5] text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
+            <button type="button" id="syncFromTelegramBtn" class="hidden px-3 py-1.5 bg-[#0088cc] hover:bg-[#0077b5] text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
               ✈️ Importa da @zeroflashnews
             </button>
             <span id="manageNewsCount" class="font-mono text-xs font-semibold"></span>
@@ -1007,48 +1016,30 @@
         <div id="applicationsList" class="space-y-4"></div>
       </div>
 
-      <!-- TAB 4: APPROVA UTENTI CITTADINI, EMAILJS, TELEGRAM & MESSAGGI (SOLO DIRETTORE) -->
+      <!-- TAB 4: APPROVA UTENTI CITTADINI, INTEGRAZIONI & MESSAGGI (SOLO DIRETTORE) -->
       <div id="dashTabCitizens" class="hidden p-6 sm:p-8 space-y-6">
         <div class="p-5 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#0D1117] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-red">INTEGRAZIONI EMAILJS & TELEGRAM</span>
-              <h4 class="font-serif font-bold text-lg">Configurazione Verifica Email & Importazione Telegram</h4>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-red">INTEGRAZIONI & NOTIFICHE DIREZIONE</span>
+              <h4 class="font-serif font-bold text-lg">Configurazione Canale Telegram & Email Riservata Direttore</h4>
             </div>
-            <span id="emailJsStatusBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">EmailJS da configurare</span>
+            <span id="emailJsStatusBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Verifica Email: Supabase Auth ✓</span>
           </div>
 
           <form id="emailJsConfigForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
             <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Public Key</label>
-              <input type="text" id="ejsPublicKeyInput" placeholder="Es. user_abc123..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Service ID</label>
-              <input type="text" id="ejsServiceIdInput" placeholder="Es. service_xyz..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Template ID Verifica</label>
-              <input type="text" id="ejsTemplateIdInput" placeholder="Es. template_code..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">Telegram Bot Token (solo importazione da TG)</label>
-              <input type="password" id="tgBotTokenInput" placeholder="123456:ABC-DEF..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
               <label class="block font-mono text-[10px] uppercase mb-1">Canale Telegram (Sorgente)</label>
               <input type="text" id="tgChannelInput" placeholder="@zeroflashnews" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
             </div>
-            <div class="sm:col-span-2 lg:col-span-3">
-              <label class="block font-mono text-[10px] uppercase mb-1">Tua Email Redazione (dove ricevere i messaggi da Contattaci)</label>
+            <div class="sm:col-span-2">
+              <label class="block font-mono text-[10px] uppercase mb-1">Tua Email Redazione Privata (private_director_settings)</label>
               <input type="email" id="directorNotifyEmailInput" placeholder="redazione@zeroflash.it" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
             </div>
-            <div class="sm:col-span-2 flex gap-2">
-              <button type="submit" class="flex-1 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
+            <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[10.5px] text-[#6B7280]">Il token bot Telegram è protetto lato server nella Edge Function <code class="text-editorial-red">telegram-import</code>.</span>
+              <button type="submit" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
                 Salva Configurazione
-              </button>
-              <button type="button" id="testEmailJsBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">
-                Test EmailJS
               </button>
             </div>
           </form>
@@ -1072,8 +1063,12 @@
       <!-- TAB 5: STAFF & ACCOUNT (SOLO DIRETTORE) -->
       <div id="dashTabStaff" class="hidden p-6 sm:p-8 space-y-6">
         <form id="createStaffForm" class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#0D1117] space-y-4">
-          <h4 class="font-serif font-bold text-lg">Crea Nuovo Account Redazionale</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <h4 class="font-serif font-bold text-lg">Crea Nuovo Account Redazionale (Edge Function)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Email Reale Staff *</label>
+              <input type="email" id="newStaffEmail" required placeholder="nome@dominio.it" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            </div>
             <div>
               <label class="block font-mono text-[10px] uppercase mb-1">Username Accesso *</label>
               <input type="text" id="newStaffUsername" required placeholder="Es. Marco_News" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
@@ -1083,14 +1078,13 @@
               <input type="text" id="newStaffMcNick" required placeholder="Es. Marco_ZeroCity" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
             </div>
             <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">Password *</label>
-              <input type="text" id="newStaffPassword" required placeholder="Password..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+              <label class="block font-mono text-[10px] uppercase mb-1">Password Temporanea *</label>
+              <input type="password" id="newStaffPassword" required minlength="6" placeholder="Min. 6 caratteri..." class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
             </div>
             <div>
               <label class="block font-mono text-[10px] uppercase mb-1">Ruolo *</label>
               <select id="newStaffRole" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
                 <optgroup label="👑 DIREZIONE">
-                  <option value="direttore">Direttore</option>
                   <option value="vicedirettore">Vice Direttore</option>
                 </optgroup>
                 <optgroup label="⚖️ COORDINAMENTO">
@@ -1106,7 +1100,8 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase cursor-pointer">
+          <p id="createStaffFeedback" class="hidden font-mono text-xs"></p>
+          <button type="submit" id="createStaffSubmitBtn" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase cursor-pointer">
             + Crea Account Staff
           </button>
         </form>
@@ -1124,14 +1119,14 @@
           </div>
           <div>
             <label class="block font-mono text-[11px] uppercase mb-1">Nuova Password *</label>
-            <input type="password" id="secNewPass" required minlength="4" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+            <input type="password" id="secNewPass" required minlength="6" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
           </div>
           <div>
             <label class="block font-mono text-[11px] uppercase mb-1">Conferma Nuova Password *</label>
-            <input type="password" id="secConfirmPass" required minlength="4" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+            <input type="password" id="secConfirmPass" required minlength="6" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
           </div>
           <p id="secPassFeedback" class="hidden text-xs font-mono"></p>
-          <button type="submit" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
+          <button type="submit" id="secPassSubmitBtn" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
             Aggiorna Password
           </button>
         </form>
@@ -1197,26 +1192,24 @@
 
   <script>
     // =======================================================================
-    // 1. STATO GLOBALE & PERSISTENZA LOCALSTORAGE
+    // 1. STATO GLOBALE & CHIAVI STRETTAMENTE LOCALI (TEMA E BOZZA)
     // =======================================================================
     const STORAGE_KEYS = {
-      NEWS: 'zf_news_v1',
-      STAFF: 'zf_staff_v1',
-      APPS: 'zf_apps_v1',
-      QUESTIONS: 'zf_questions_v1',
-      CITIZENS: 'zf_citizens_v1',
-      MESSAGES: 'zf_messages_v1',
-      SITE: 'zf_site_v1',
-      ORG_MANUAL: 'zf_org_manual_v1',
-      SESSION_STAFF: 'zf_session_staff_v1',
-      SESSION_CITIZEN: 'zf_session_citizen_v1',
       DRAFT_NEWS: 'zf_draft_news_v1',
-      THEME: 'zf_theme_v1',
-      INTEGRATIONS: 'zf_integrations_v1'
+      THEME: 'zf_theme_v1'
     };
 
-    const DEFAULT_STAFF = [];
-    
+    const VALID_STAFF_ROLES = [
+      'direttore',
+      'vicedirettore',
+      'caporedattore',
+      'vicecaporedattore',
+      'caposervizio',
+      'giornalista',
+      'giornalistajunior',
+      'aspirantegiornalista'
+    ];
+
     const DEFAULT_QUESTIONS = [
       { id: 'q1', label: 'Quale ruolo o sezione di ZERO FLASH ti interessa di più?', type: 'text', required: true },
       { id: 'q2', label: 'Racconta le tue esperienze precedenti (roleplay, giornalismo, scrittura o staff) e perché vuoi entrare.', type: 'textarea', required: true },
@@ -1246,37 +1239,7 @@
       logoImg: ''
     };
 
-    const DEFAULT_NEWS = [
-      {
-        id: 'news-1',
-        title: 'Edizione inaugurale di ZERO FLASH: nuova stagione informativa a ZeroCity',
-        category: 'CRONACA',
-        excerpt: 'Prende il via la nuova testata digitale dedicata alla vita istituzionale, economica e sociale della città.',
-        body: 'La redazione di **ZERO FLASH** inaugura la propria piattaforma digitale con l’obiettivo di raccontare con tempestività i lavori del **Parlamento**, le scelte del **Governo**, l’andamento dell’**Economia** e le vicende quotidiane di **ZeroCity**.\n\n> Informazione chiara, verificata e accessibile a tutti i cittadini.\n\nTutti gli articoli sono consultabili anche nell’__Archivio__ con ricerca per data o intervallo temporale.',
-        author: 'Direttore_ZC',
-        date: 'Martedì 8 Dicembre 2026',
-        isoDate: '2026-12-08',
-        image: '',
-        archived: false,
-        reactions: { '👍': [], '❤️': [], '😮': [], '👏': [] },
-        comments: []
-      }
-    ];
-
-    const DEFAULT_INTEGRATIONS = {
-      emailjsPublicKey: '',
-      emailjsServiceId: '',
-      emailjsTemplateId: '',
-      tgBotToken: '',
-      tgChannel: '@zeroflashnews',
-      tgImportedIds: [],
-      directorNotifyEmail: ''
-    };
-
-    /**
-     * Carica e decodifica in sicurezza una chiave da localStorage.
-     */
-    function loadJSON(key, fallback) {
+    function loadLocalJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
@@ -1285,10 +1248,7 @@
       }
     }
 
-    /**
-     * Salva un valore serializzabile in localStorage.
-     */
-    function saveJSON(key, val) {
+    function saveLocalJSON(key, val) {
       try {
         localStorage.setItem(key, JSON.stringify(val));
       } catch (e) {}
@@ -1296,19 +1256,25 @@
 
     let supabaseSession = null;
     let supabaseUser = null;
-    
+    let reactionRealtimeChannel = null;
+
     let state = {
-      news: loadJSON(STORAGE_KEYS.NEWS, DEFAULT_NEWS),
-      staff: loadJSON(STORAGE_KEYS.STAFF, DEFAULT_STAFF),
-      apps: loadJSON(STORAGE_KEYS.APPS, []),
-      questions: loadJSON(STORAGE_KEYS.QUESTIONS, DEFAULT_QUESTIONS),
-      citizens: loadJSON(STORAGE_KEYS.CITIZENS, []),
-      messages: loadJSON(STORAGE_KEYS.MESSAGES, []),
-      site: { ...DEFAULT_SITE, ...loadJSON(STORAGE_KEYS.SITE, {}) },
-      orgManual: loadJSON(STORAGE_KEYS.ORG_MANUAL, []),
-      sessionStaff: loadJSON(STORAGE_KEYS.SESSION_STAFF, null),
-      sessionCitizenId: loadJSON(STORAGE_KEYS.SESSION_CITIZEN, null),
-      integrations: { ...DEFAULT_INTEGRATIONS, ...loadJSON(STORAGE_KEYS.INTEGRATIONS, {}) },
+      news: [],
+      staff: [],
+      apps: [],
+      questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+      citizens: [],
+      messages: [],
+      site: { ...DEFAULT_SITE },
+      orgDirectory: [],
+      orgManual: [],
+      currentProfile: null,
+      sessionStaff: null,
+      sessionCitizen: null,
+      integrations: {
+        tgChannel: '@zeroflashnews',
+        directorNotifyEmail: ''
+      },
       currentView: 'home',
       activeCategory: 'ALL',
       searchQuery: '',
@@ -1317,10 +1283,9 @@
       uploadTarget: null,
       orgPendingFace: '',
       previewMode: 'article',
-      pendingCitizenEmail: null
+      pendingCitizenEmail: null,
+      eventsBound: false
     };
-
-    
 
     const ROLE_LABELS = {
       direttore: 'Direttore',
@@ -1349,6 +1314,29 @@
       }
     ];
 
+    const COORD_AND_DIRECTION_ROLES = ['direttore', 'vicedirettore', 'caporedattore', 'vicecaporedattore'];
+
+    function normalizeStaffRole(role) {
+      return role === 'responsabile' ? 'caposervizio' : (role || '');
+    }
+
+    function isAuthorizedStaffProfile(profile) {
+      if (!profile) return false;
+      const role = normalizeStaffRole(profile.staff_role);
+      return (
+        profile.account_type === 'staff' &&
+        profile.staff_active === true &&
+        profile.approval_status === 'approved' &&
+        VALID_STAFF_ROLES.includes(role)
+      );
+    }
+
+    function canManageAppsAndTelegram(staffMember) {
+      if (!staffMember) return false;
+      const role = normalizeStaffRole(staffMember.role || staffMember.staff_role);
+      return COORD_AND_DIRECTION_ROLES.includes(role);
+    }
+
     const REACTION_EMOJIS = ['👍', '❤️', '😮', '👏'];
 
     const RUBRICA_LIST = [
@@ -1372,7 +1360,7 @@
     ];
 
     // =======================================================================
-    // 2. UTILITY, TEMA, FORMATTAZIONE & PARSER TELEGRAM
+    // 2. UTILITY, TEMA, FORMATTAZIONE & SUPABASE DATA LOADERS
     // =======================================================================
     function escapeHtml(str) {
       return String(str || '')
@@ -1449,132 +1437,376 @@
       }).join('');
     }
 
-    function telegramEntitiesToMarkdown(text, entities) {
-      if (!entities || !entities.length) return text;
-      const chars = Array.from(text);
-      const openMap = new Map();
-      const closeMap = new Map();
+    async function loadSiteSettingsFromSupabase() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('site_settings')
+          .select('content, breaking_visible, hero_img_url, logo_img_url, tg_channel')
+          .eq('id', 'main')
+          .maybeSingle();
 
-      const addTag = (map, idx, tag) => {
-        if (!map.has(idx)) map.set(idx, []);
-        map.get(idx).push(tag);
-      };
-
-      entities.forEach(ent => {
-        const start = ent.offset;
-        const end = ent.offset + ent.length;
-        if (ent.type === 'bold') {
-          addTag(openMap, start, '**');
-          addTag(closeMap, end, '**');
-        } else if (ent.type === 'italic') {
-          addTag(openMap, start, '*');
-          addTag(closeMap, end, '*');
-        } else if (ent.type === 'underline') {
-          addTag(openMap, start, '__');
-          addTag(closeMap, end, '__');
-        } else if (ent.type === 'strikethrough') {
-          addTag(openMap, start, '~~');
-          addTag(closeMap, end, '~~');
-        } else if (ent.type === 'blockquote') {
-          addTag(openMap, start, '> ');
+        if (!error && data) {
+          state.site = {
+            ...DEFAULT_SITE,
+            ...(data.content || {}),
+            breakingVisible: data.breaking_visible !== false,
+            heroImg: data.hero_img_url || '',
+            logoImg: data.logo_img_url || ''
+          };
+          state.integrations.tgChannel = data.tg_channel || '@zeroflashnews';
         }
-      });
-
-      let out = '';
-      for (let i = 0; i <= chars.length; i++) {
-        if (closeMap.has(i)) out += closeMap.get(i).slice().reverse().join('');
-        if (openMap.has(i)) out += openMap.get(i).join('');
-        if (i < chars.length) out += chars[i];
+      } catch (e) {
+        console.warn('Caricamento site_settings:', e.message);
       }
-      return out;
+      applySiteContentAndMedia();
     }
 
-    function parseZeroFlashFormattedPost(rawMarkdown, fallbackAuthor = '@ZeroFlashNews') {
-      const lines = String(rawMarkdown || '').split(/\r?\n/);
-      let rubrica = '📰 NOTIZIE';
-      let category = 'CRONACA';
-      let categoryLabel = '📰 CRONACA';
-      let title = '';
-      let author = fallbackAuthor;
-      const bodyLines = [];
+    async function loadNewsAndInteractionsFromSupabase() {
+      try {
+        const [newsRes, totalsRes, commentsRes] = await Promise.all([
+          supabaseClient
+            .from('news')
+            .select('id, rubrica, title, category, category_label, excerpt, body, author, author_id, published_date_label, iso_date, image_url, archived, created_at')
+            .order('iso_date', { ascending: false })
+            .order('created_at', { ascending: false }),
+          supabaseClient
+            .from('news_reaction_totals')
+            .select('news_id, emoji, reaction_count'),
+          supabaseClient
+            .from('news_comments')
+            .select('id, news_id, user_id, author_display, content, date_label, created_at')
+            .order('created_at', { ascending: true })
+        ]);
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) {
-          bodyLines.push('');
-          continue;
+        if (newsRes.error) {
+          console.warn('Errore caricamento news:', newsRes.error.message);
+          return;
         }
 
-        if (/ZEROFLASH\s*\|/i.test(line)) {
-          const foundRub = RUBRICA_LIST.find(r => line.toUpperCase().includes(r.key));
-          if (foundRub) rubrica = foundRub.full;
-          continue;
-        }
-
-        const hashMatch = line.match(/^#([A-Za-zÀ-ÿ0-9_]+)/);
-        if (hashMatch) {
-          const tagLower = hashMatch[1].toLowerCase();
-          const mapped = CATEGORY_MAP_FROM_TG.find(c => c.tag === tagLower);
-          if (mapped) {
-            category = mapped.siteCat;
-            categoryLabel = mapped.display;
-          } else {
-            categoryLabel = `#${hashMatch[1].toUpperCase()}`;
+        const totalsByNews = new Map();
+        (totalsRes.data || []).forEach(row => {
+          if (!totalsByNews.has(row.news_id)) {
+            totalsByNews.set(row.news_id, { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 });
           }
-          continue;
+          totalsByNews.get(row.news_id)[row.emoji] = Number(row.reaction_count || 0);
+        });
+
+        const commentsByNews = new Map();
+        (commentsRes.data || []).forEach(c => {
+          if (!commentsByNews.has(c.news_id)) commentsByNews.set(c.news_id, []);
+          commentsByNews.get(c.news_id).push({
+            id: c.id,
+            userId: c.user_id,
+            author: c.author_display,
+            text: c.content,
+            date: c.date_label
+          });
+        });
+
+        let myReactionsMap = new Map();
+        if (supabaseUser) {
+          const myReactsRes = await supabaseClient
+            .from('news_reactions')
+            .select('news_id, emoji')
+            .eq('user_id', supabaseUser.id);
+          if (!myReactsRes.error && myReactsRes.data) {
+            myReactsRes.data.forEach(r => myReactionsMap.set(r.news_id, r.emoji));
+          }
         }
 
-        if (line.startsWith('✍')) {
-          const cleanedSig = line.replace(/^✍🏻?\s*/, '').trim();
-          if (cleanedSig) author = cleanedSig;
-          continue;
+        state.news = (newsRes.data || []).map(row => ({
+          id: row.id,
+          rubrica: row.rubrica || '📰 NOTIZIE',
+          title: row.title,
+          category: row.category || 'CRONACA',
+          categoryLabel: row.category_label || row.category,
+          excerpt: row.excerpt,
+          body: row.body,
+          author: row.author,
+          authorId: row.author_id,
+          date: row.published_date_label,
+          isoDate: row.iso_date,
+          image: row.image_url || '',
+          archived: !!row.archived,
+          reactionTotals: totalsByNews.get(row.id) || { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 },
+          myReaction: myReactionsMap.get(row.id) || null,
+          comments: commentsByNews.get(row.id) || []
+        }));
+
+        renderNewsGrid();
+        if (state.currentView === 'article' && state.activeArticleId) {
+          const activeArt = state.news.find(n => n.id === state.activeArticleId);
+          if (activeArt) renderArticleInteractions(activeArt);
+        }
+      } catch (e) {
+        console.warn('Errore caricamento notizie:', e.message);
+      }
+    }
+
+    async function loadQuestionsFromSupabase() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('application_questions')
+          .select('id, prompt, input_type, is_required, sort_order')
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          state.questions = data.map(q => ({
+            id: q.id,
+            label: q.prompt,
+            type: q.input_type || 'textarea',
+            required: q.is_required !== false
+          }));
+        }
+      } catch (e) {
+        console.warn('Errore caricamento domande candidatura:', e.message);
+      }
+    }
+
+    async function loadEditorialDirectoryFromSupabase() {
+      try {
+        const { data, error } = await supabaseClient.rpc('get_public_editorial_directory');
+        if (!error && Array.isArray(data)) {
+          state.orgDirectory = data.map(m => ({
+            id: m.member_key,
+            mcNick: m.mc_nick,
+            role: normalizeStaffRole(m.staff_role),
+            subtitle: m.staff_subtitle || (ROLE_LABELS[normalizeStaffRole(m.staff_role)] || 'Redazione'),
+            customFace: m.custom_face_url || '',
+            source: m.source || 'staff'
+          }));
         }
 
-        if (/^🗞\s*@ZeroFlashNews/i.test(line) || /^@ZeroFlashNews$/i.test(line)) {
-          continue;
+        if (state.sessionStaff && state.sessionStaff.role === 'direttore') {
+          const manualRes = await supabaseClient
+            .from('org_manual_members')
+            .select('id, mc_nick, role, subtitle, custom_face_url')
+            .order('created_at', { ascending: true });
+          if (!manualRes.error && Array.isArray(manualRes.data)) {
+            state.orgManual = manualRes.data.map(m => ({
+              id: m.id,
+              mcNick: m.mc_nick,
+              role: normalizeStaffRole(m.role),
+              subtitle: m.subtitle || '',
+              customFace: m.custom_face_url || ''
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn('Errore caricamento organigramma:', e.message);
+      }
+    }
+
+    async function loadDirectorPrivateData() {
+      if (!state.sessionStaff) return;
+      const isDirector = state.sessionStaff.role === 'direttore';
+      const canManage = canManageAppsAndTelegram(state.sessionStaff);
+
+      try {
+        if (canManage) {
+          const appsRes = await supabaseClient
+            .from('staff_applications')
+            .select('id, citizen_user_id, mc_nick, discord, answers, status, allow_retake, is_superseded, submitted_date_label, created_at')
+            .eq('is_superseded', false)
+            .order('created_at', { ascending: false });
+          if (!appsRes.error && Array.isArray(appsRes.data)) {
+            state.apps = appsRes.data.map(a => ({
+              id: a.id,
+              citizenId: a.citizen_user_id,
+              mcNick: a.mc_nick,
+              discord: a.discord,
+              answers: Array.isArray(a.answers) ? a.answers : [],
+              status: a.status,
+              allowRetake: !!a.allow_retake,
+              date: a.submitted_date_label
+            }));
+          }
         }
 
-        if (!title) {
-          title = line.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').trim() || line;
-          continue;
-        }
+        if (isDirector) {
+          const [citsRes, msgsRes, staffRes, privDirRes] = await Promise.all([
+            supabaseClient
+              .from('profiles')
+              .select('id, email, mc_nick, email_verified, approval_status, created_at')
+              .eq('account_type', 'citizen')
+              .order('created_at', { ascending: false }),
+            supabaseClient
+              .from('contact_messages')
+              .select('id, sender_name, sender_reply, subject, body, date_label, is_read, created_at')
+              .order('created_at', { ascending: false }),
+            supabaseClient
+              .from('profiles')
+              .select('id, email, username, mc_nick, staff_role, staff_subtitle, staff_active, approval_status, created_at')
+              .eq('account_type', 'staff')
+              .order('created_at', { ascending: true }),
+            supabaseClient
+              .from('private_director_settings')
+              .select('director_notify_email')
+              .eq('id', 'main')
+              .maybeSingle()
+          ]);
 
-        bodyLines.push(lines[i]);
+          if (!citsRes.error && Array.isArray(citsRes.data)) {
+            state.citizens = citsRes.data.map(c => ({
+              id: c.id,
+              email: c.email,
+              mcNick: c.mc_nick,
+              emailVerified: !!c.email_verified,
+              approvalStatus: c.approval_status || 'pending'
+            }));
+          }
+
+          if (!msgsRes.error && Array.isArray(msgsRes.data)) {
+            state.messages = msgsRes.data.map(m => ({
+              id: m.id,
+              senderName: m.sender_name,
+              senderReply: m.sender_reply,
+              subject: m.subject,
+              body: m.body,
+              date: m.date_label,
+              read: !!m.is_read
+            }));
+          }
+
+          if (!staffRes.error && Array.isArray(staffRes.data)) {
+            state.staff = staffRes.data.map(s => ({
+              id: s.id,
+              email: s.email,
+              username: s.username || s.mc_nick,
+              mcNick: s.mc_nick,
+              role: normalizeStaffRole(s.staff_role),
+              subtitle: s.staff_subtitle || (ROLE_LABELS[normalizeStaffRole(s.staff_role)] || 'Redazione'),
+              active: s.staff_active !== false
+            }));
+          }
+
+          if (!privDirRes.error && privDirRes.data) {
+            state.integrations.directorNotifyEmail = privDirRes.data.director_notify_email || '';
+          }
+        }
+      } catch (e) {
+        console.warn('Errore caricamento dati riservati direzione:', e.message);
       }
 
-      const fullBody = bodyLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-      const paragraphs = fullBody.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-      const excerpt = paragraphs[0] ? paragraphs[0].replace(/[*_~`>]/g, '') : title;
+      updatePendingBadges();
+    }
 
-      return {
-        rubrica,
-        category,
-        categoryLabel,
-        title: title || 'Aggiornamento ZERO FLASH',
-        excerpt,
-        body: fullBody || excerpt,
-        author
-      };
+    function setupRealtimeReactionsSubscription() {
+      if (reactionRealtimeChannel) return;
+      reactionRealtimeChannel = supabaseClient
+        .channel('zf-reaction-totals')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'news_reaction_totals' },
+          payload => {
+            const row = payload.new || payload.old;
+            if (!row || !row.news_id) return;
+            const art = state.news.find(n => n.id === row.news_id);
+            if (!art) return;
+            if (!art.reactionTotals) art.reactionTotals = { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 };
+            if (payload.eventType === 'DELETE') {
+              art.reactionTotals[row.emoji] = 0;
+            } else {
+              art.reactionTotals[row.emoji] = Number(row.reaction_count || 0);
+            }
+            renderNewsGrid();
+            if (state.currentView === 'article' && state.activeArticleId === art.id) {
+              renderArticleInteractions(art);
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function uploadImageToSupabaseStorage(file, bucketName, folderPrefix) {
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+      const filePath = `${folderPrefix}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: uploadErr } = await supabaseClient.storage
+        .from(bucketName)
+        .upload(filePath, file, { upsert: false, contentType: file.type || 'image/png' });
+
+      if (uploadErr) {
+        throw new Error(uploadErr.message);
+      }
+
+      const { data: pubData } = supabaseClient.storage.from(bucketName).getPublicUrl(filePath);
+      return pubData.publicUrl;
     }
 
     // =======================================================================
-    // 3. AUTENTICAZIONE UI & BADGE
+    // 3. SINCRONIZZAZIONE SESSIONE SUPABASE AUTH & PROFILI
     // =======================================================================
+    async function syncAuthSessionState(session) {
+      supabaseSession = session || null;
+      supabaseUser = session?.user || null;
+      state.currentProfile = null;
+      state.sessionStaff = null;
+      state.sessionCitizen = null;
+
+      if (supabaseUser) {
+        const { data: profile, error } = await supabaseClient
+          .from('profiles')
+          .select('id, email, username, mc_nick, account_type, staff_role, staff_subtitle, staff_active, custom_face_url, email_verified, approval_status')
+          .eq('id', supabaseUser.id)
+          .maybeSingle();
+
+        if (!error && profile) {
+          state.currentProfile = profile;
+          if (isAuthorizedStaffProfile(profile)) {
+            const normalizedRole = normalizeStaffRole(profile.staff_role);
+            state.sessionStaff = {
+              id: profile.id,
+              email: profile.email,
+              username: profile.username || profile.mc_nick,
+              mcNick: profile.mc_nick,
+              role: normalizedRole,
+              subtitle: profile.staff_subtitle || (ROLE_LABELS[normalizedRole] || 'Redazione'),
+              active: true
+            };
+          } else if (profile.account_type === 'citizen') {
+            state.sessionCitizen = {
+              id: profile.id,
+              email: profile.email,
+              mcNick: profile.mc_nick,
+              emailVerified: !!profile.email_verified || !!supabaseUser.email_confirmed_at,
+              approvalStatus: profile.approval_status || 'pending'
+            };
+          }
+        }
+      }
+
+      updateAuthUI();
+      await loadNewsAndInteractionsFromSupabase();
+      if (state.sessionStaff) {
+        await loadDirectorPrivateData();
+        updateAuthUI();
+      } else {
+        state.apps = [];
+        state.citizens = [];
+        state.messages = [];
+        state.staff = [];
+        updatePendingBadges();
+      }
+    }
+
     function getCurrentCitizen() {
-      if (!state.sessionCitizenId) return null;
-      return state.citizens.find(c => c.id === state.sessionCitizenId) || null;
+      return state.sessionCitizen || null;
     }
 
     function getCurrentActorId() {
-      if (state.sessionStaff) return 'staff:' + state.sessionStaff.id;
+      if (state.sessionStaff && supabaseUser) return supabaseUser.id;
       const cit = getCurrentCitizen();
-      if (cit && cit.approvalStatus === 'approved') return 'cit:' + cit.id;
+      if (cit && cit.approvalStatus === 'approved' && cit.emailVerified && supabaseUser) return supabaseUser.id;
       return null;
     }
 
     function updatePendingBadges() {
-      const pendingApps = state.apps.filter(a => a.status === 'pending').length;
-      const pendingCits = state.citizens.filter(c => c.emailVerified && c.approvalStatus === 'pending').length;
+      const canManage = canManageAppsAndTelegram(state.sessionStaff);
+      const pendingApps = canManage ? state.apps.filter(a => a.status === 'pending').length : 0;
+      const pendingCits = (state.sessionStaff && state.sessionStaff.role === 'direttore')
+        ? state.citizens.filter(c => c.emailVerified && c.approvalStatus === 'pending').length
+        : 0;
       const totalPending = pendingApps + pendingCits;
 
       const pill = document.getElementById('pendingCountPill');
@@ -1592,6 +1824,7 @@
       const staff = state.sessionStaff;
       const citizen = getCurrentCitizen();
       const isDirector = !!(staff && staff.role === 'direttore');
+      const canManage = canManageAppsAndTelegram(staff);
 
       document.getElementById('direttoreEditSiteBtn').classList.toggle('hidden', !isDirector);
       document.getElementById('direttoreEditSiteBtn').classList.toggle('inline-flex', isDirector);
@@ -1599,6 +1832,8 @@
       document.getElementById('changeHeroImgBtn').classList.toggle('hidden', !isDirector);
       document.getElementById('changeHeroImgBtn').classList.toggle('inline-flex', isDirector);
       document.getElementById('direttoreRedazioneTools').classList.toggle('hidden', !isDirector);
+      document.getElementById('applicationsTabBtn').classList.toggle('hidden', !canManage);
+      document.getElementById('syncFromTelegramBtn').classList.toggle('hidden', !canManage);
 
       document.getElementById('openDashboardBtn').classList.toggle('hidden', !staff);
       document.getElementById('openDashboardBtn').classList.toggle('inline-flex', !!staff);
@@ -1749,7 +1984,8 @@
       }
 
       grid.innerHTML = filtered.map((art, idx) => {
-        const totalReacts = REACTION_EMOJIS.reduce((acc, em) => acc + ((art.reactions && art.reactions[em]) ? art.reactions[em].length : 0), 0);
+        const totals = art.reactionTotals || { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 };
+        const totalReacts = REACTION_EMOJIS.reduce((acc, em) => acc + Number(totals[em] || 0), 0);
         const totalComments = (art.comments || []).length;
         const staggerDelay = Math.min(idx * 45, 360);
         return `
@@ -1824,20 +2060,20 @@
       const totalLabel = document.getElementById('artReactionsTotalLabel');
       const authHint = document.getElementById('artReactionAuthHint');
 
-      if (!article.reactions) article.reactions = { '👍': [], '❤️': [], '😮': [], '👏': [] };
+      if (!article.reactionTotals) article.reactionTotals = { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 };
       let total = 0;
 
       if (reactionsBar) {
         reactionsBar.innerHTML = REACTION_EMOJIS.map(em => {
-          const list = article.reactions[em] || [];
-          total += list.length;
-          const active = actorId && list.includes(actorId);
+          const count = Number(article.reactionTotals[em] || 0);
+          total += count;
+          const active = actorId && article.myReaction === em;
           return `
             <button type="button" data-react-emoji="${em}" ${!actorId ? 'disabled' : ''} class="px-3.5 py-2 border ${
               active ? 'border-editorial-red bg-editorial-red/15 text-editorial-red font-bold' : 'border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-[#161B26]'
             } font-mono text-xs flex items-center gap-2 ${actorId ? 'hover:border-editorial-red cursor-pointer' : 'opacity-60 cursor-not-allowed'}">
               <span>${em}</span>
-              <span>${list.length}</span>
+              <span>${count}</span>
             </button>
           `;
         }).join('');
@@ -1856,7 +2092,7 @@
 
       const composerBox = document.getElementById('artCommentComposerBox');
       if (composerBox) {
-        const alreadyCommented = actorId && comments.some(c => c.actorId === actorId);
+        const alreadyCommented = actorId && comments.some(c => c.userId === actorId);
         if (!actorId) {
           composerBox.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Effettua l'accesso con un profilo approvato per partecipare alla discussione.</p>`;
         } else if (alreadyCommented) {
@@ -1865,26 +2101,48 @@
           composerBox.innerHTML = `
             <form id="artAddCommentForm" class="flex flex-col sm:flex-row gap-2.5">
               <input type="text" id="artCommentInput" required maxlength="400" placeholder="Scrivi un commento rispettoso (max 1 per articolo)..." class="flex-1 px-3.5 py-2.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
-              <button type="submit" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">Pubblica</button>
+              <button type="submit" id="artCommentSubmitBtn" class="px-5 py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">Pubblica</button>
             </form>
           `;
           const cForm = document.getElementById('artAddCommentForm');
           if (cForm) {
-            cForm.addEventListener('submit', e => {
+            cForm.addEventListener('submit', async e => {
               e.preventDefault();
               const txt = document.getElementById('artCommentInput').value.trim();
               if (!txt || !actorId) return;
+              const subBtn = document.getElementById('artCommentSubmitBtn');
+              if (subBtn) subBtn.disabled = true;
+
               const authorName = state.sessionStaff
                 ? `${state.sessionStaff.mcNick || state.sessionStaff.username} (Redazione)`
                 : (getCurrentCitizen()?.mcNick || 'Cittadino');
+              const dateLabel = new Date().toLocaleDateString('it-IT');
+
+              const { data: inserted, error } = await supabaseClient
+                .from('news_comments')
+                .insert({
+                  news_id: article.id,
+                  user_id: actorId,
+                  author_display: authorName,
+                  content: txt,
+                  date_label: dateLabel
+                })
+                .select('id, user_id, author_display, content, date_label')
+                .single();
+
+              if (subBtn) subBtn.disabled = false;
+              if (error) {
+                console.warn('Errore pubblicazione commento:', error.message);
+                return;
+              }
+
               article.comments.push({
-                id: 'cmt-' + Date.now(),
-                actorId,
-                author: authorName,
-                text: txt,
-                date: new Date().toLocaleDateString('it-IT')
+                id: inserted.id,
+                userId: inserted.user_id,
+                author: inserted.author_display,
+                text: inserted.content,
+                date: inserted.date_label
               });
-              saveJSON(STORAGE_KEYS.NEWS, state.news);
               renderArticleInteractions(article);
               renderNewsGrid();
             });
@@ -1911,37 +2169,13 @@
     }
 
     // =======================================================================
-    // 5. ORGANIGRAMMA REDAZIONE (GERARCHIA UFFICIALE)
+    // 5. ORGANIGRAMMA REDAZIONE (GERARCHIA UFFICIALE DA SUPABASE)
     // =======================================================================
-    function getMergedOrgMembers() {
-      const normalizeRole = (r) => (r === 'responsabile' ? 'caposervizio' : (r || 'giornalista'));
-      const map = new Map();
-      state.staff.forEach(s => {
-        if (s.active === false) return;
-        const key = (s.mcNick || s.username).toLowerCase();
-        const role = normalizeRole(s.role);
-        map.set(key, {
-          id: 'staff-' + s.id,
-          mcNick: s.mcNick || s.username,
-          role,
-          subtitle: s.subtitle || (ROLE_LABELS[role] || 'Redazione'),
-          customFace: s.customFace || '',
-          source: 'staff'
-        });
-      });
-      state.orgManual.forEach(m => {
-        const key = (m.mcNick || '').toLowerCase();
-        if (!key) return;
-        const role = normalizeRole(m.role);
-        map.set(key, { ...m, role, source: 'manual' });
-      });
-      return Array.from(map.values());
-    }
-
-    function renderRedazioneView() {
+    async function renderRedazioneView() {
+      await loadEditorialDirectoryFromSupabase();
       const container = document.getElementById('redazioneOrganigrammaContainer');
       const totalEl = document.getElementById('redazioneTotalCount');
-      const members = getMergedOrgMembers();
+      const members = state.orgDirectory;
       if (totalEl) totalEl.textContent = `${members.length} ${members.length === 1 ? 'membro' : 'membri'}`;
 
       if (container) {
@@ -1989,39 +2223,56 @@
 
       const dirList = document.getElementById('direttoreOrgControlList');
       if (dirList && state.sessionStaff && state.sessionStaff.role === 'direttore') {
-        dirList.innerHTML = members.map(m => `
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
-            <span><strong class="font-mono">${escapeHtml(m.mcNick)}</strong> • ${escapeHtml(ROLE_LABELS[m.role] || m.role)} (${escapeHtml(m.subtitle || '')})</span>
-            ${m.source === 'manual' ? `<button type="button" data-del-org="${escapeHtml(m.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Account Staff</span>`}
-          </div>
-        `).join('');
+        const manualMap = new Map(state.orgManual.map(m => [m.mcNick.toLowerCase(), m.id]));
+        dirList.innerHTML = members.map(m => {
+          const manualId = manualMap.get(m.mcNick.toLowerCase());
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
+              <span><strong class="font-mono">${escapeHtml(m.mcNick)}</strong> • ${escapeHtml(ROLE_LABELS[m.role] || m.role)} (${escapeHtml(m.subtitle || '')})</span>
+              ${manualId ? `<button type="button" data-del-org="${escapeHtml(manualId)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Account Staff</span>`}
+            </div>
+          `;
+        }).join('');
         dirList.querySelectorAll('[data-del-org]').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const id = btn.getAttribute('data-del-org');
-            state.orgManual = state.orgManual.filter(x => x.id !== id);
-            saveJSON(STORAGE_KEYS.ORG_MANUAL, state.orgManual);
-            renderRedazioneView();
+            const { error } = await supabaseClient.from('org_manual_members').delete().eq('id', id);
+            if (!error) {
+              await renderRedazioneView();
+            }
           });
         });
       }
     }
 
     // =======================================================================
-    // 6. AREA REDAZIONE, CANDIDATURE, CITTADINI, EMAILJS & TELEGRAM IMPORT
+    // 6. AREA REDAZIONE, CANDIDATURE, CITTADINI, STAFF & TELEGRAM IMPORT
     // =======================================================================
-    function openDashboardModal(initialTab = 'publish') {
+    async function openDashboardModal(initialTab = 'publish') {
       if (!state.sessionStaff) return;
       const isDirector = state.sessionStaff.role === 'direttore';
+      const canManage = canManageAppsAndTelegram(state.sessionStaff);
+      const safeTab = (initialTab === 'applications' && !canManage)
+        ? 'publish'
+        : (((initialTab === 'citizens' || initialTab === 'staff') && !isDirector) ? 'publish' : initialTab);
+
       document.getElementById('dashWelcomeTitle').textContent = `Area Personale • ${state.sessionStaff.username}`;
+      document.getElementById('applicationsTabBtn').classList.toggle('hidden', !canManage);
       document.getElementById('citizensApprovalTabBtn').classList.toggle('hidden', !isDirector);
       document.getElementById('staffManagerTabBtn').classList.toggle('hidden', !isDirector);
       document.getElementById('directorQuestionsEditor').classList.toggle('hidden', !isDirector);
 
-      switchDashboardTab(initialTab);
+      await loadDirectorPrivateData();
+      switchDashboardTab(safeTab);
       document.getElementById('dashboardModal').classList.remove('hidden');
     }
 
     function switchDashboardTab(tabName) {
+      const isDirector = !!(state.sessionStaff && state.sessionStaff.role === 'direttore');
+      const canManage = canManageAppsAndTelegram(state.sessionStaff);
+      if (tabName === 'applications' && !canManage) tabName = 'publish';
+      if ((tabName === 'citizens' || tabName === 'staff') && !isDirector) tabName = 'publish';
+
       document.querySelectorAll('.dash-tab-btn').forEach(btn => {
         const active = btn.getAttribute('data-dash-tab') === tabName;
         btn.classList.toggle('border-editorial-red', active);
@@ -2053,6 +2304,7 @@
     function renderManageNewsList() {
       const list = document.getElementById('manageNewsList');
       const countEl = document.getElementById('manageNewsCount');
+      document.getElementById('syncFromTelegramBtn').classList.toggle('hidden', !canManageAppsAndTelegram(state.sessionStaff));
       if (countEl) countEl.textContent = `${state.news.length} articoli`;
       if (!list) return;
 
@@ -2081,13 +2333,20 @@
       `).join('');
 
       list.querySelectorAll('[data-arch-news]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const art = state.news.find(x => x.id === btn.getAttribute('data-arch-news'));
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-arch-news');
+          const art = state.news.find(x => x.id === id);
           if (!art) return;
-          art.archived = !art.archived;
-          saveJSON(STORAGE_KEYS.NEWS, state.news);
-          renderManageNewsList();
-          renderNewsGrid();
+          const nextArch = !art.archived;
+          const { error } = await supabaseClient
+            .from('news')
+            .update({ archived: nextArch, updated_at: new Date().toISOString() })
+            .eq('id', id);
+          if (!error) {
+            art.archived = nextArch;
+            renderManageNewsList();
+            renderNewsGrid();
+          }
         });
       });
 
@@ -2096,12 +2355,14 @@
       });
 
       list.querySelectorAll('[data-del-news]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-del-news');
-          state.news = state.news.filter(x => x.id !== id);
-          saveJSON(STORAGE_KEYS.NEWS, state.news);
-          renderManageNewsList();
-          renderNewsGrid();
+          const { error } = await supabaseClient.from('news').delete().eq('id', id);
+          if (!error) {
+            state.news = state.news.filter(x => x.id !== id);
+            renderManageNewsList();
+            renderNewsGrid();
+          }
         });
       });
     }
@@ -2117,10 +2378,11 @@
       document.getElementById('editArticleModal').classList.remove('hidden');
     }
 
-    function renderApplicationFormView() {
+    async function renderApplicationFormView() {
       const container = document.getElementById('dynamicQuestionsContainer');
       const form = document.getElementById('publicApplicationForm');
       const alreadyBox = document.getElementById('applyAlreadySubmittedBox');
+      const citizenReqBox = document.getElementById('applyCitizenRequiredBox');
       const summaryEl = document.getElementById('existingAppSummary');
 
       if (container) {
@@ -2135,19 +2397,40 @@
         `).join('');
       }
 
-      const citizen = getCurrentCitizen();
-      const myApp = citizen ? state.apps.find(a => a.citizenId === citizen.id) : null;
-      if (myApp && !myApp.allowRetake) {
+      if (!supabaseUser || !state.currentProfile) {
+        if (citizenReqBox) citizenReqBox.classList.remove('hidden');
+        if (alreadyBox) alreadyBox.classList.add('hidden');
+        if (form) form.classList.add('hidden');
+        return;
+      }
+
+      if (citizenReqBox) citizenReqBox.classList.add('hidden');
+
+      const { data: myApps } = await supabaseClient
+        .from('staff_applications')
+        .select('id, mc_nick, status, allow_retake, is_superseded')
+        .eq('citizen_user_id', supabaseUser.id)
+        .eq('is_superseded', false)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      const myApp = myApps && myApps[0] ? myApps[0] : null;
+      if (myApp && !myApp.allow_retake) {
         if (alreadyBox) alreadyBox.classList.remove('hidden');
-        if (summaryEl) summaryEl.textContent = `${myApp.mcNick} • ${myApp.status}`;
+        if (summaryEl) summaryEl.textContent = `${myApp.mc_nick} • ${myApp.status}`;
         if (form) form.classList.add('hidden');
       } else {
         if (alreadyBox) alreadyBox.classList.add('hidden');
         if (form) form.classList.remove('hidden');
+        const nickField = document.getElementById('appMcNick');
+        if (nickField && !nickField.value && state.currentProfile.mc_nick) {
+          nickField.value = state.currentProfile.mc_nick;
+        }
       }
     }
 
     function renderApplicationsTab() {
+      if (!canManageAppsAndTelegram(state.sessionStaff)) return;
       const isDirector = state.sessionStaff && state.sessionStaff.role === 'direttore';
       const qList = document.getElementById('directorQuestionsList');
       if (qList && isDirector) {
@@ -2158,10 +2441,13 @@
           </div>
         `).join('');
         qList.querySelectorAll('[data-del-q]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.questions = state.questions.filter(q => q.id !== btn.getAttribute('data-del-q'));
-            saveJSON(STORAGE_KEYS.QUESTIONS, state.questions);
-            renderApplicationsTab();
+          btn.addEventListener('click', async () => {
+            const qId = btn.getAttribute('data-del-q');
+            const { error } = await supabaseClient.from('application_questions').delete().eq('id', qId);
+            if (!error) {
+              state.questions = state.questions.filter(q => q.id !== qId);
+              renderApplicationsTab();
+            }
           });
         });
       }
@@ -2189,7 +2475,7 @@
           </div>
           ${isDirector ? `
             <div class="flex flex-wrap gap-2 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
-              <button type="button" data-app-action="accept" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Accetta & Crea Account</button>
+              <button type="button" data-app-action="accept" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Accetta Candidatura</button>
               <button type="button" data-app-action="reject" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Rifiuta</button>
               <button type="button" data-app-action="retake" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[10px] uppercase cursor-pointer">Abilita a Rifare</button>
               <button type="button" data-app-action="delete" data-app-id="${escapeHtml(app.id)}" class="px-3 py-1 font-mono text-[10px] text-[#6B7280] hover:text-editorial-red uppercase cursor-pointer">Elimina</button>
@@ -2199,37 +2485,46 @@
       `).join('');
 
       appList.querySelectorAll('[data-app-action]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const action = btn.getAttribute('data-app-action');
           const id = btn.getAttribute('data-app-id');
           const app = state.apps.find(a => a.id === id);
           if (!app) return;
 
           if (action === 'accept') {
-            app.status = 'accepted';
-            const exists = state.staff.some(s => s.username.toLowerCase() === app.mcNick.toLowerCase());
-            if (!exists) {
-              state.staff.push({
-                id: 'st-' + Date.now(),
-                username: app.mcNick,
-                mcNick: app.mcNick,
-                password: 'password123',
-                role: 'giornalista',
-                subtitle: 'Giornalista',
-                active: true
-              });
-              saveJSON(STORAGE_KEYS.STAFF, state.staff);
+            const { error } = await supabaseClient
+              .from('staff_applications')
+              .update({ status: 'accepted', updated_at: new Date().toISOString() })
+              .eq('id', id);
+            if (!error) {
+              app.status = 'accepted';
+              const staffNickInp = document.getElementById('newStaffMcNick');
+              const staffUserInp = document.getElementById('newStaffUsername');
+              if (staffNickInp) staffNickInp.value = app.mcNick;
+              if (staffUserInp) staffUserInp.value = app.mcNick;
+              switchDashboardTab('staff');
+              return;
             }
           } else if (action === 'reject') {
-            app.status = 'rejected';
+            const { error } = await supabaseClient
+              .from('staff_applications')
+              .update({ status: 'rejected', allow_retake: false, updated_at: new Date().toISOString() })
+              .eq('id', id);
+            if (!error) app.status = 'rejected';
           } else if (action === 'retake') {
-            app.allowRetake = true;
-            app.status = 'pending';
+            const { error } = await supabaseClient
+              .from('staff_applications')
+              .update({ allow_retake: true, updated_at: new Date().toISOString() })
+              .eq('id', id);
+            if (!error) app.allowRetake = true;
           } else if (action === 'delete') {
-            state.apps = state.apps.filter(a => a.id !== id);
+            const { error } = await supabaseClient
+              .from('staff_applications')
+              .delete()
+              .eq('id', id);
+            if (!error) state.apps = state.apps.filter(a => a.id !== id);
           }
 
-          saveJSON(STORAGE_KEYS.APPS, state.apps);
           updatePendingBadges();
           renderApplicationsTab();
         });
@@ -2237,22 +2532,8 @@
     }
 
     function renderCitizensAndIntegrationsTab() {
-      const ints = state.integrations;
-      document.getElementById('ejsPublicKeyInput').value = ints.emailjsPublicKey || '';
-      document.getElementById('ejsServiceIdInput').value = ints.emailjsServiceId || '';
-      document.getElementById('ejsTemplateIdInput').value = ints.emailjsTemplateId || '';
-      document.getElementById('tgBotTokenInput').value = ints.tgBotToken || '';
-      document.getElementById('tgChannelInput').value = ints.tgChannel || '@zeroflashnews';
-      document.getElementById('directorNotifyEmailInput').value = ints.directorNotifyEmail || '';
-
-      const statusBadge = document.getElementById('emailJsStatusBadge');
-      const configured = !!(ints.emailjsPublicKey && ints.emailjsServiceId && ints.emailjsTemplateId);
-      if (statusBadge) {
-        statusBadge.textContent = configured ? 'EmailJS Configurato ✓' : 'EmailJS da configurare';
-        statusBadge.className = configured
-          ? 'font-mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-          : 'font-mono text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300';
-      }
+      document.getElementById('tgChannelInput').value = state.integrations.tgChannel || '@zeroflashnews';
+      document.getElementById('directorNotifyEmailInput').value = state.integrations.directorNotifyEmail || '';
 
       const citList = document.getElementById('citizensApprovalList');
       if (citList) {
@@ -2275,50 +2556,46 @@
                   ${!c.emailVerified ? `<button type="button" data-cit-act="verifyEmail" data-cit-id="${escapeHtml(c.id)}" class="px-2.5 py-1 border border-emerald-600 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] uppercase cursor-pointer">Verifica Email</button>` : ''}
                   ${c.approvalStatus !== 'approved' ? `<button type="button" data-cit-act="approve" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Approva</button>` : ''}
                   ${c.approvalStatus !== 'blocked' ? `<button type="button" data-cit-act="block" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-amber-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Blocca</button>` : ''}
-                  <button type="button" data-cit-act="delete" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer">Elimina</button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
                 <input type="text" data-cit-edit-nick="${escapeHtml(c.id)}" value="${escapeHtml(c.mcNick)}" placeholder="Nick Minecraft" class="px-2.5 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
                 <input type="email" data-cit-edit-email="${escapeHtml(c.id)}" value="${escapeHtml(c.email)}" placeholder="Email" class="px-2.5 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-                <input type="text" data-cit-edit-pass="${escapeHtml(c.id)}" placeholder="Nuova password (opz.)" class="px-2.5 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
                 <button type="button" data-cit-act="saveEdit" data-cit-id="${escapeHtml(c.id)}" class="px-3 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[10px] font-bold uppercase cursor-pointer">Salva Modifiche</button>
               </div>
             </div>
           `).join('');
           citList.querySelectorAll('[data-cit-act]').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
               const id = btn.getAttribute('data-cit-id');
               const act = btn.getAttribute('data-cit-act');
-              if (act === 'delete') {
-                state.citizens = state.citizens.filter(x => x.id !== id);
-                if (state.sessionCitizenId === id) {
-                  state.sessionCitizenId = null;
-                  saveJSON(STORAGE_KEYS.SESSION_CITIZEN, null);
-                  updateAuthUI();
-                }
-                saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
-                updatePendingBadges();
-                renderCitizensAndIntegrationsTab();
-                return;
-              }
               const cit = state.citizens.find(x => x.id === id);
               if (!cit) return;
-              if (act === 'approve') cit.approvalStatus = 'approved';
-              if (act === 'block') cit.approvalStatus = 'blocked';
-              if (act === 'verifyEmail') cit.emailVerified = true;
+
+              const updates = { updated_at: new Date().toISOString() };
+              if (act === 'approve') updates.approval_status = 'approved';
+              if (act === 'block') updates.approval_status = 'blocked';
+              if (act === 'verifyEmail') updates.email_verified = true;
               if (act === 'saveEdit') {
                 const newNick = (citList.querySelector(`[data-cit-edit-nick="${id}"]`)?.value || '').trim();
                 const newEmail = (citList.querySelector(`[data-cit-edit-email="${id}"]`)?.value || '').trim();
-                const newPass = (citList.querySelector(`[data-cit-edit-pass="${id}"]`)?.value || '').trim();
-                if (newNick) cit.mcNick = newNick;
-                if (newEmail) cit.email = newEmail;
-                if (newPass.length >= 4) cit.password = newPass;
-                updateAuthUI();
+                if (newNick) updates.mc_nick = newNick;
+                if (newEmail) updates.email = newEmail;
               }
-              saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
-              updatePendingBadges();
-              renderCitizensAndIntegrationsTab();
+
+              const { error } = await supabaseClient
+                .from('profiles')
+                .update(updates)
+                .eq('id', id);
+
+              if (!error) {
+                if (updates.approval_status) cit.approvalStatus = updates.approval_status;
+                if (updates.email_verified) cit.emailVerified = true;
+                if (updates.mc_nick) cit.mcNick = updates.mc_nick;
+                if (updates.email) cit.email = updates.email;
+                updatePendingBadges();
+                renderCitizensAndIntegrationsTab();
+              }
             });
           });
         }
@@ -2350,193 +2627,77 @@
       box.innerHTML = state.staff.map(s => `
         <div class="p-3.5 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
-            <strong class="font-mono">${escapeHtml(s.username)}</strong> (MC: <span class="font-mono">${escapeHtml(s.mcNick)}</span>) • Ruolo: <strong>${escapeHtml(ROLE_LABELS[s.role] || s.role)}</strong>
+            <strong class="font-mono">${escapeHtml(s.username)}</strong> (MC: <span class="font-mono">${escapeHtml(s.mcNick)}</span>) • Ruolo: <strong>${escapeHtml(ROLE_LABELS[s.role] || s.role)}</strong> • Stato: <span class="font-mono ${s.active !== false ? 'text-emerald-600' : 'text-editorial-red'}">${s.active !== false ? 'Attivo' : 'Disattivo'}</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" data-staff-pass-input="${escapeHtml(s.id)}" placeholder="Nuova password..." class="px-2.5 py-1 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-[11px] font-mono w-36" />
-            <button type="button" data-save-staff-pass="${escapeHtml(s.id)}" class="px-2.5 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[10px] font-bold uppercase cursor-pointer">Salva Pass</button>
-            ${s.id !== 'st-dir' ? `<button type="button" data-del-staff="${escapeHtml(s.id)}" class="font-mono text-[10px] text-editorial-red hover:underline cursor-pointer">Rimuovi</button>` : `<span class="font-mono text-[10px] text-[#6B7280]">Direttore</span>`}
+            ${s.role !== 'direttore' ? `
+              <button type="button" data-toggle-staff-active="${escapeHtml(s.id)}" data-current-active="${s.active !== false ? '1' : '0'}" class="px-2.5 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
+                ${s.active !== false ? 'Disattiva' : 'Riattiva'}
+              </button>
+            ` : `<span class="font-mono text-[10px] text-[#6B7280]">Direttore</span>`}
           </div>
         </div>
       `).join('');
 
-      box.querySelectorAll('[data-save-staff-pass]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-save-staff-pass');
-          const inp = box.querySelector(`[data-staff-pass-input="${id}"]`);
-          const newPass = (inp?.value || '').trim();
-          if (newPass.length < 4) return;
-          const acc = state.staff.find(x => x.id === id);
-          if (!acc) return;
-          acc.password = newPass;
-          if (state.sessionStaff && state.sessionStaff.id === id) {
-            state.sessionStaff.password = newPass;
-            saveJSON(STORAGE_KEYS.SESSION_STAFF, state.sessionStaff);
+      box.querySelectorAll('[data-toggle-staff-active]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-toggle-staff-active');
+          const curActive = btn.getAttribute('data-current-active') === '1';
+          const { error } = await supabaseClient
+            .from('profiles')
+            .update({ staff_active: !curActive, updated_at: new Date().toISOString() })
+            .eq('id', id);
+          if (!error) {
+            const acc = state.staff.find(x => x.id === id);
+            if (acc) acc.active = !curActive;
+            renderStaffManagerTab();
+            renderRedazioneView();
           }
-          saveJSON(STORAGE_KEYS.STAFF, state.staff);
-          inp.value = '';
-          btn.textContent = 'Salvata ✓';
-          setTimeout(() => { btn.textContent = 'Salva Pass'; }, 1800);
         });
       });
-
-      box.querySelectorAll('[data-del-staff]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.staff = state.staff.filter(x => x.id !== btn.getAttribute('data-del-staff'));
-          saveJSON(STORAGE_KEYS.STAFF, state.staff);
-          renderStaffManagerTab();
-          renderRedazioneView();
-        });
-      });
-    }
-
-    async function sendEmailJsVerification(toEmail, toName, code) {
-      const { emailjsPublicKey, emailjsServiceId, emailjsTemplateId } = state.integrations;
-      if (!emailjsPublicKey || !emailjsServiceId || !emailjsTemplateId) {
-        return { ok: false, error: 'EmailJS non configurato dal Direttore (Area Redazione -> Approva Utenti & Messaggi).' };
-      }
-      try {
-        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            service_id: emailjsServiceId,
-            template_id: emailjsTemplateId,
-            user_id: emailjsPublicKey,
-            template_params: {
-              to_email: toEmail,
-              email: toEmail,
-              user_email: toEmail,
-              to_name: toName,
-              name: toName,
-              code: code,
-              passcode: code
-            }
-          })
-        });
-        if (!res.ok) {
-          const txt = await res.text();
-          return { ok: false, error: `Errore EmailJS (${res.status}): ${txt}` };
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, error: err.message || 'Errore di rete durante l’invio email.' };
-      }
     }
 
     /**
-     * Importa i post del canale Telegram tramite Bot API e gestisce in modo chiaro
-     * eventuali risposte di errore, incluso "Not Found".
+     * Importa i post del canale Telegram tramite la Edge Function server-side `telegram-import`
+     * senza esporre alcun bot token nel codice frontend.
      */
     async function importPostsFromTelegramChannel() {
+      if (!canManageAppsAndTelegram(state.sessionStaff)) return;
       const feedback = document.getElementById('tgSyncFeedback');
-      const token = (state.integrations.tgBotToken || '').trim();
       const channel = (state.integrations.tgChannel || '@zeroflashnews').trim();
 
-      if (!token) {
-        if (feedback) {
-          feedback.textContent = 'Inserisci prima il Telegram Bot Token nella scheda Approva Utenti & Messaggi.';
-          feedback.className = 'font-mono text-xs text-editorial-red';
-          feedback.classList.remove('hidden');
-        }
-        return;
-      }
-
       if (feedback) {
-        feedback.textContent = `Connessione a Telegram per ${channel}...`;
+        feedback.textContent = `Connessione sicura alla Edge Function telegram-import per ${channel}...`;
         feedback.className = 'font-mono text-xs text-[#6B7280]';
         feedback.classList.remove('hidden');
       }
 
       try {
-        const updatesUrl = `https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?allowed_updates=${encodeURIComponent(JSON.stringify(['channel_post', 'edited_channel_post']))}`;
-        const resp = await fetch(updatesUrl);
-        const rawBody = await resp.text();
-        let data = null;
+        const { data, error } = await supabaseClient.functions.invoke('telegram-import', {
+          body: { channel }
+        });
 
-        try {
-          data = JSON.parse(rawBody);
-        } catch (_) {
-          throw new Error(rawBody || `Risposta non JSON da Telegram (${resp.status})`);
+        if (error) {
+          throw new Error(error.message || 'Errore invocazione Edge Function telegram-import.');
         }
 
-        if (!resp.ok || !data || !data.ok) {
-          const apiDescription = (data && data.description) ? data.description : `HTTP ${resp.status}`;
-          if (/not found/i.test(apiDescription) || resp.status === 404) {
-            throw new Error('Not Found — Il Telegram Bot Token non è valido o è stato revocato su @BotFather. Aggiornalo in Approva Utenti & Messaggi.');
-          }
-          throw new Error(apiDescription);
+        if (data && data.error) {
+          throw new Error(data.error);
         }
 
-        const importedSet = new Set(state.integrations.tgImportedIds || []);
-        let addedCount = 0;
-
-        for (const upd of (data.result || [])) {
-          const post = upd.channel_post || upd.edited_channel_post;
-          if (!post) continue;
-          const chatUsername = post.chat && post.chat.username ? `@${post.chat.username.toLowerCase()}` : '';
-          if (channel && chatUsername && chatUsername !== channel.toLowerCase()) continue;
-
-          const uniqueKey = `${post.chat?.id || 'ch'}:${post.message_id}`;
-          if (importedSet.has(uniqueKey)) continue;
-
-          const rawText = post.text || post.caption || '';
-          const entities = post.entities || post.caption_entities || [];
-          const formattedMarkdown = telegramEntitiesToMarkdown(rawText, entities).trim();
-          if (!formattedMarkdown) continue;
-
-          const parsed = parseZeroFlashFormattedPost(formattedMarkdown, channel || '@ZeroFlashNews');
-          const dt = post.date ? new Date(post.date * 1000) : new Date();
-          const isoDate = dt.toISOString().slice(0, 10);
-
-          let photoUrl = '';
-          if (Array.isArray(post.photo) && post.photo.length) {
-            const bestPhoto = post.photo[post.photo.length - 1];
-            const fRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getFile?file_id=${encodeURIComponent(bestPhoto.file_id)}`);
-            const fData = await fRes.json();
-            if (fData.ok && fData.result?.file_path) {
-              photoUrl = `https://api.telegram.org/file/bot${encodeURIComponent(token)}/${fData.result.file_path}`;
-            }
-          }
-
-          state.news.unshift({
-            id: 'tg-' + post.message_id + '-' + Date.now(),
-            rubrica: parsed.rubrica,
-            title: parsed.title,
-            category: parsed.category,
-            categoryLabel: parsed.categoryLabel,
-            excerpt: parsed.excerpt,
-            body: parsed.body,
-            author: parsed.author,
-            date: dt.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-            isoDate,
-            image: photoUrl,
-            archived: false,
-            reactions: { '👍': [], '❤️': [], '😮': [], '👏': [] },
-            comments: []
-          });
-
-          importedSet.add(uniqueKey);
-          addedCount++;
-        }
-
-        state.integrations.tgImportedIds = Array.from(importedSet);
-        saveJSON(STORAGE_KEYS.INTEGRATIONS, state.integrations);
-        if (addedCount > 0) {
-          saveJSON(STORAGE_KEYS.NEWS, state.news);
-          renderManageNewsList();
-          renderNewsGrid();
-        }
+        const addedCount = Number(data?.importedCount || 0);
+        await loadNewsAndInteractionsFromSupabase();
+        renderManageNewsList();
 
         if (feedback) {
           feedback.textContent = addedCount > 0
-            ? `✓ Importati ${addedCount} nuovi post da ${channel} mantenendo grassetto, corsivo, sottolineato, barrato e citazioni.`
-            : `Nessun nuovo post da importare da ${channel}. (Assicurati che il bot sia amministratore del canale).`;
+            ? `✓ Importati ${addedCount} nuovi post da ${channel} su Supabase.`
+            : (data?.message || `Nessun nuovo post da importare da ${channel}.`);
           feedback.className = 'font-mono text-xs text-emerald-600';
         }
       } catch (err) {
         if (feedback) {
-          feedback.textContent = `Errore importazione Telegram: ${err.message || 'Errore sconosciuto'}`;
+          feedback.textContent = `Errore importazione Telegram: ${err.message || 'Verifica che la Edge Function telegram-import e il secret TELEGRAM_BOT_TOKEN siano configurati.'}`;
           feedback.className = 'font-mono text-xs text-editorial-red';
           feedback.classList.remove('hidden');
         }
@@ -2581,14 +2742,9 @@
       return summary;
     }
 
-    function toggleLiveEditMode(forceState, skipConfirm = false) {
+    function toggleLiveEditMode(forceState) {
       if (!state.sessionStaff || state.sessionStaff.role !== 'direttore') return;
       const nextState = typeof forceState === 'boolean' ? forceState : !state.liveEditActive;
-
-      if (nextState && !state.liveEditActive && !skipConfirm) {
-        const confirmed = window.confirm('Vuoi attivare la modalità Modifica Sito per cambiare testi, titoli, bacheche e immagini direttamente sulle pagine?');
-        if (!confirmed) return;
-      }
 
       state.liveEditActive = nextState;
       document.body.classList.toggle('site-edit-active', state.liveEditActive);
@@ -2641,27 +2797,43 @@
     }
 
     // =======================================================================
-    // 8. INIZIALIZZAZIONE & EVENT LISTENERS
+    // 8. INIZIALIZZAZIONE & EVENT LISTENERS (SENZA DUPLICAZIONI)
     // =======================================================================
     function bindAllEvents() {
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      if (state.eventsBound) return;
+      state.eventsBound = true;
+
+      const bindClick = (id, handler) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', handler);
+      };
+
+      bindClick('themeToggleBtn', () => {
         const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
         localStorage.setItem(STORAGE_KEYS.THEME, next);
         applyTheme();
       });
-      document.getElementById('openNotesBtn').addEventListener('click', () => document.getElementById('notesModal').classList.remove('hidden'));
-      document.getElementById('closeNotesModalBtn').addEventListener('click', () => document.getElementById('notesModal').classList.add('hidden'));
+      bindClick('openNotesBtn', () => {
+        const modal = document.getElementById('notesModal');
+        if (modal) modal.classList.remove('hidden');
+      });
+      bindClick('closeNotesModalBtn', () => {
+        const modal = document.getElementById('notesModal');
+        if (modal) modal.classList.add('hidden');
+      });
 
-      document.getElementById('brandResetBtn').addEventListener('click', () => {
+      bindClick('brandResetBtn', () => {
         state.activeCategory = 'ALL';
         state.searchQuery = '';
-        document.getElementById('searchNewsInput').value = '';
+        const searchInput = document.getElementById('searchNewsInput');
+        if (searchInput) searchInput.value = '';
         switchView('home');
       });
 
       document.querySelectorAll('[data-nav-target]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('mobileMenuPanel').classList.add('hidden');
+          const mobilePanel = document.getElementById('mobileMenuPanel');
+          if (mobilePanel) mobilePanel.classList.add('hidden');
           const target = btn.getAttribute('data-nav-target');
           if (target === 'home') state.activeCategory = 'ALL';
           switchView(target);
@@ -2670,86 +2842,136 @@
 
       const catBtn = document.getElementById('categoriesDropdownBtn');
       const catMenu = document.getElementById('categoriesDropdownMenu');
-      catBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        catMenu.classList.toggle('hidden');
-      });
-      document.addEventListener('click', () => catMenu.classList.add('hidden'));
+      if (catBtn && catMenu) {
+        catBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          catMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => catMenu.classList.add('hidden'));
+      }
 
       document.querySelectorAll('[data-filter-category]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeCategory = btn.getAttribute('data-filter-category') || 'ALL';
-          catMenu.classList.add('hidden');
-          document.getElementById('mobileMenuPanel').classList.add('hidden');
+          if (catMenu) catMenu.classList.add('hidden');
+          const mobilePanel = document.getElementById('mobileMenuPanel');
+          if (mobilePanel) mobilePanel.classList.add('hidden');
           switchView('home');
         });
       });
 
-      document.getElementById('activeFilterBadge').addEventListener('click', () => {
+      bindClick('activeFilterBadge', () => {
         state.activeCategory = 'ALL';
         renderNewsGrid();
       });
 
-      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-        document.getElementById('mobileMenuPanel').classList.toggle('hidden');
+      bindClick('mobileMenuBtn', () => {
+        const mobilePanel = document.getElementById('mobileMenuPanel');
+        if (mobilePanel) mobilePanel.classList.toggle('hidden');
       });
 
-      document.getElementById('searchNewsInput').addEventListener('input', e => {
-        state.searchQuery = e.target.value || '';
-        renderNewsGrid();
-      });
+      const searchNewsInput = document.getElementById('searchNewsInput');
+      if (searchNewsInput) {
+        searchNewsInput.addEventListener('input', e => {
+          state.searchQuery = e.target.value || '';
+          renderNewsGrid();
+        });
+      }
 
       const periodMode = document.getElementById('archivePeriodMode');
-      periodMode.addEventListener('change', () => {
-        const v = periodMode.value;
-        document.getElementById('archiveSingleDayWrap').classList.toggle('hidden', v !== 'day' && v !== 'week');
-        document.getElementById('archiveSingleDayLabel').textContent = v === 'week' ? 'Inizio Settimana (7 gg)' : 'Seleziona Giorno';
-        document.getElementById('archiveMonthWrap').classList.toggle('hidden', v !== 'month');
-        document.getElementById('archiveRangeWrap').classList.toggle('hidden', v !== 'range');
-        renderNewsGrid();
-      });
+      if (periodMode) {
+        periodMode.addEventListener('change', () => {
+          const v = periodMode.value;
+          const singleDayWrap = document.getElementById('archiveSingleDayWrap');
+          const singleDayLabel = document.getElementById('archiveSingleDayLabel');
+          const monthWrap = document.getElementById('archiveMonthWrap');
+          const rangeWrap = document.getElementById('archiveRangeWrap');
+          if (singleDayWrap) singleDayWrap.classList.toggle('hidden', v !== 'day' && v !== 'week');
+          if (singleDayLabel) singleDayLabel.textContent = v === 'week' ? 'Inizio Settimana (7 gg)' : 'Seleziona Giorno';
+          if (monthWrap) monthWrap.classList.toggle('hidden', v !== 'month');
+          if (rangeWrap) rangeWrap.classList.toggle('hidden', v !== 'range');
+          renderNewsGrid();
+        });
+      }
       ['archiveDayInput', 'archiveMonthInput', 'archiveFromDateInput', 'archiveToDateInput', 'archiveOnlyArchivedCheck'].forEach(id => {
-        document.getElementById(id).addEventListener('change', renderNewsGrid);
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', renderNewsGrid);
       });
-      document.getElementById('resetArchiveFiltersBtn').addEventListener('click', () => {
-        periodMode.value = 'all';
-        document.getElementById('archiveSingleDayWrap').classList.add('hidden');
-        document.getElementById('archiveMonthWrap').classList.add('hidden');
-        document.getElementById('archiveRangeWrap').classList.add('hidden');
-        document.getElementById('archiveOnlyArchivedCheck').checked = false;
+      bindClick('resetArchiveFiltersBtn', () => {
+        if (periodMode) periodMode.value = 'all';
+        ['archiveSingleDayWrap', 'archiveMonthWrap', 'archiveRangeWrap'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        const onlyArchCheck = document.getElementById('archiveOnlyArchivedCheck');
+        if (onlyArchCheck) onlyArchCheck.checked = false;
         renderNewsGrid();
       });
 
-      document.getElementById('newsGrid').addEventListener('click', e => {
-        const card = e.target.closest('[data-open-article]');
-        if (card) openArticleView(card.getAttribute('data-open-article'));
-      });
-      document.getElementById('backToHomeFromArticleBtn').addEventListener('click', () => switchView('home'));
-      document.getElementById('quickEditArticleBtn').addEventListener('click', () => {
+      const newsGrid = document.getElementById('newsGrid');
+      if (newsGrid) {
+        newsGrid.addEventListener('click', e => {
+          const card = e.target.closest('[data-open-article]');
+          if (card) openArticleView(card.getAttribute('data-open-article'));
+        });
+      }
+      bindClick('backToHomeFromArticleBtn', () => switchView('home'));
+      bindClick('quickEditArticleBtn', () => {
         if (state.activeArticleId) openEditArticleModal(state.activeArticleId);
       });
 
-      document.getElementById('artReactionsBar').addEventListener('click', e => {
-        const btn = e.target.closest('[data-react-emoji]');
-        if (!btn || !state.activeArticleId) return;
-        const actorId = getCurrentActorId();
-        if (!actorId) return;
-        const article = state.news.find(n => n.id === state.activeArticleId);
-        if (!article) return;
+      // Reazioni atomiche su Supabase (news_reactions -> trigger news_reaction_totals)
+      const reactionsBar = document.getElementById('artReactionsBar');
+      if (reactionsBar) {
+        reactionsBar.addEventListener('click', async e => {
+          const btn = e.target.closest('[data-react-emoji]');
+          if (!btn || !state.activeArticleId) return;
+          const actorId = getCurrentActorId();
+          if (!actorId) return;
+          const article = state.news.find(n => n.id === state.activeArticleId);
+          if (!article) return;
 
-        const emoji = btn.getAttribute('data-react-emoji');
-        const alreadySame = (article.reactions[emoji] || []).includes(actorId);
-        for (const k of REACTION_EMOJIS) {
-          article.reactions[k] = (article.reactions[k] || []).filter(id => id !== actorId);
-        }
-        if (!alreadySame) article.reactions[emoji].push(actorId);
+          const emoji = btn.getAttribute('data-react-emoji');
+          const alreadySame = article.myReaction === emoji;
 
-        saveJSON(STORAGE_KEYS.NEWS, state.news);
-        renderArticleInteractions(article);
-        renderNewsGrid();
-      });
+          if (alreadySame) {
+            const { error } = await supabaseClient
+              .from('news_reactions')
+              .delete()
+              .eq('news_id', article.id)
+              .eq('user_id', actorId);
+            if (!error) {
+              article.reactionTotals[emoji] = Math.max(0, Number(article.reactionTotals[emoji] || 0) - 1);
+              article.myReaction = null;
+            }
+          } else if (article.myReaction) {
+            const prevEmoji = article.myReaction;
+            const { error } = await supabaseClient
+              .from('news_reactions')
+              .update({ emoji })
+              .eq('news_id', article.id)
+              .eq('user_id', actorId);
+            if (!error) {
+              article.reactionTotals[prevEmoji] = Math.max(0, Number(article.reactionTotals[prevEmoji] || 0) - 1);
+              article.reactionTotals[emoji] = Number(article.reactionTotals[emoji] || 0) + 1;
+              article.myReaction = emoji;
+            }
+          } else {
+            const { error } = await supabaseClient
+              .from('news_reactions')
+              .insert({ news_id: article.id, user_id: actorId, emoji });
+            if (!error) {
+              article.reactionTotals[emoji] = Number(article.reactionTotals[emoji] || 0) + 1;
+              article.myReaction = emoji;
+            }
+          }
 
-      // Modale Cittadino
+          renderArticleInteractions(article);
+          renderNewsGrid();
+        });
+      }
+
+      // Modale Cittadino (Supabase Auth + profiles)
       const citModal = document.getElementById('citizenAuthModal');
       function refreshCitizenModalView() {
         const citizen = getCurrentCitizen();
@@ -2759,380 +2981,466 @@
         const verForm = document.getElementById('citizenVerifyForm');
         const profCard = document.getElementById('citizenProfileCard');
 
-        loginForm.classList.add('hidden');
-        regForm.classList.add('hidden');
-        verForm.classList.add('hidden');
-        profCard.classList.add('hidden');
+        [loginForm, regForm, verForm, profCard].forEach(el => {
+          if (el) el.classList.add('hidden');
+        });
 
         if (citizen) {
-          tabsRow.classList.add('hidden');
-          profCard.classList.remove('hidden');
-          document.getElementById('citProfileAvatar').src = getMcAvatarUrl(citizen.mcNick);
-          document.getElementById('citProfileNick').textContent = citizen.mcNick;
-          document.getElementById('citProfileEmail').textContent = citizen.email;
+          if (tabsRow) tabsRow.classList.add('hidden');
+          if (profCard) profCard.classList.remove('hidden');
+          const avatar = document.getElementById('citProfileAvatar');
+          const nick = document.getElementById('citProfileNick');
+          const email = document.getElementById('citProfileEmail');
+          if (avatar) avatar.src = getMcAvatarUrl(citizen.mcNick);
+          if (nick) nick.textContent = citizen.mcNick;
+          if (email) email.textContent = citizen.email;
           const badge = document.getElementById('citProfileStatusBadge');
           const desc = document.getElementById('citProfileStatusDesc');
           if (citizen.approvalStatus === 'approved') {
-            badge.innerHTML = `<span class="px-2 py-0.5 bg-emerald-600 text-white font-mono text-[10px] uppercase">Account Approvato</span>`;
-            desc.textContent = 'Puoi lasciare reazioni e commenti sugli articoli e inviare la tua candidatura per lo staff.';
+            if (badge) badge.innerHTML = `<span class="px-2 py-0.5 bg-emerald-600 text-white font-mono text-[10px] uppercase">Account Approvato</span>`;
+            if (desc) desc.textContent = 'Puoi lasciare reazioni e commenti sugli articoli e inviare la tua candidatura per lo staff.';
           } else if (citizen.approvalStatus === 'blocked') {
-            badge.innerHTML = `<span class="px-2 py-0.5 bg-editorial-red text-white font-mono text-[10px] uppercase">Account Bloccato</span>`;
-            desc.textContent = 'Il tuo profilo è attualmente bloccato dalla Direzione.';
+            if (badge) badge.innerHTML = `<span class="px-2 py-0.5 bg-editorial-red text-white font-mono text-[10px] uppercase">Account Bloccato</span>`;
+            if (desc) desc.textContent = 'Il tuo profilo è attualmente bloccato dalla Direzione.';
           } else {
-            badge.innerHTML = `<span class="px-2 py-0.5 bg-amber-500 text-white font-mono text-[10px] uppercase">In Attesa di Approvazione</span>`;
-            desc.textContent = 'Email confermata! Il tuo profilo sarà attivo per commenti e reazioni dopo l’approvazione del Direttore.';
+            if (badge) badge.innerHTML = `<span class="px-2 py-0.5 bg-amber-500 text-white font-mono text-[10px] uppercase">In Attesa di Approvazione</span>`;
+            if (desc) desc.textContent = 'Email confermata! Il tuo profilo sarà attivo per commenti e reazioni dopo l’approvazione del Direttore.';
           }
           return;
         }
 
-        tabsRow.classList.remove('hidden');
+        if (tabsRow) tabsRow.classList.remove('hidden');
         if (state.pendingCitizenEmail) {
-          verForm.classList.remove('hidden');
-          document.getElementById('verifyTargetEmailLabel').textContent = state.pendingCitizenEmail;
+          if (verForm) verForm.classList.remove('hidden');
+          const verifyTarget = document.getElementById('verifyTargetEmailLabel');
+          if (verifyTarget) verifyTarget.textContent = state.pendingCitizenEmail;
         } else {
-          loginForm.classList.remove('hidden');
+          if (loginForm) loginForm.classList.remove('hidden');
         }
       }
 
       function showCitizenFeedback(msg, isErr = false) {
         const b = document.getElementById('citizenFeedbackBanner');
+        if (!b) return;
         b.textContent = msg;
         b.className = `mt-4 p-3 text-xs border-l-4 ${isErr ? 'border-editorial-red bg-red-500/10 text-editorial-red' : 'border-emerald-600 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}`;
         b.classList.remove('hidden');
       }
 
-      document.getElementById('citizenAuthBtn').addEventListener('click', () => {
-        document.getElementById('citizenFeedbackBanner').classList.add('hidden');
+      bindClick('citizenAuthBtn', () => {
+        const fb = document.getElementById('citizenFeedbackBanner');
+        if (fb) fb.classList.add('hidden');
         refreshCitizenModalView();
-        citModal.classList.remove('hidden');
+        if (citModal) citModal.classList.remove('hidden');
       });
-      document.getElementById('closeCitizenModalBtn').addEventListener('click', () => citModal.classList.add('hidden'));
-
-      document.getElementById('tabCitizenLoginBtn').addEventListener('click', () => {
-        document.getElementById('tabCitizenLoginBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
-        document.getElementById('tabCitizenRegisterBtn').className = 'py-2 font-mono text-xs font-bold uppercase text-[#6B7280] hover:text-editorial-red cursor-pointer';
-        document.getElementById('citizenLoginForm').classList.remove('hidden');
-        document.getElementById('citizenRegisterForm').classList.add('hidden');
-        document.getElementById('citizenVerifyForm').classList.add('hidden');
+      bindClick('closeCitizenModalBtn', () => {
+        if (citModal) citModal.classList.add('hidden');
       });
 
-      document.getElementById('tabCitizenRegisterBtn').addEventListener('click', () => {
-        document.getElementById('tabCitizenRegisterBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
-        document.getElementById('tabCitizenLoginBtn').className = 'py-2 font-mono text-xs font-bold uppercase text-[#6B7280] hover:text-editorial-red cursor-pointer';
-        document.getElementById('citizenRegisterForm').classList.remove('hidden');
-        document.getElementById('citizenLoginForm').classList.add('hidden');
-        document.getElementById('citizenVerifyForm').classList.add('hidden');
+      bindClick('tabCitizenLoginBtn', () => {
+        const tLogin = document.getElementById('tabCitizenLoginBtn');
+        const tReg = document.getElementById('tabCitizenRegisterBtn');
+        if (tLogin) tLogin.className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
+        if (tReg) tReg.className = 'py-2 font-mono text-xs font-bold uppercase text-[#6B7280] hover:text-editorial-red cursor-pointer';
+        document.getElementById('citizenLoginForm')?.classList.remove('hidden');
+        document.getElementById('citizenRegisterForm')?.classList.add('hidden');
+        document.getElementById('citizenVerifyForm')?.classList.add('hidden');
       });
 
-      document.getElementById('citizenLoginForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const idVal = document.getElementById('citLoginIdentifier').value.trim().toLowerCase();
-        const passVal = document.getElementById('citLoginPassword').value;
-        const found = state.citizens.find(c => (c.email.toLowerCase() === idVal || c.mcNick.toLowerCase() === idVal) && c.password === passVal);
-        if (!found) {
-          showCitizenFeedback('Credenziali non valide.', true);
-          return;
-        }
-        if (!found.emailVerified) {
-          state.pendingCitizenEmail = found.email;
+      bindClick('tabCitizenRegisterBtn', () => {
+        const tLogin = document.getElementById('tabCitizenLoginBtn');
+        const tReg = document.getElementById('tabCitizenRegisterBtn');
+        if (tReg) tReg.className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
+        if (tLogin) tLogin.className = 'py-2 font-mono text-xs font-bold uppercase text-[#6B7280] hover:text-editorial-red cursor-pointer';
+        document.getElementById('citizenRegisterForm')?.classList.remove('hidden');
+        document.getElementById('citizenLoginForm')?.classList.add('hidden');
+        document.getElementById('citizenVerifyForm')?.classList.add('hidden');
+      });
+
+      const citLoginForm = document.getElementById('citizenLoginForm');
+      if (citLoginForm) {
+        citLoginForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const emailVal = document.getElementById('citLoginIdentifier').value.trim().toLowerCase();
+          const passVal = document.getElementById('citLoginPassword').value;
+
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: emailVal,
+            password: passVal
+          });
+
+          if (error || !data?.session) {
+            if (error && /email not confirmed/i.test(error.message)) {
+              state.pendingCitizenEmail = emailVal;
+              refreshCitizenModalView();
+              showCitizenFeedback('Conferma prima il tuo indirizzo email.', true);
+              return;
+            }
+            showCitizenFeedback(error?.message || 'Credenziali non valide.', true);
+            return;
+          }
+
+          await syncAuthSessionState(data.session);
           refreshCitizenModalView();
-          showCitizenFeedback('Completa prima la verifica del codice inviato via email.', true);
-          return;
-        }
-        state.sessionCitizenId = found.id;
-        saveJSON(STORAGE_KEYS.SESSION_CITIZEN, found.id);
-        updateAuthUI();
+          if (state.activeArticleId) {
+            const art = state.news.find(n => n.id === state.activeArticleId);
+            if (art) renderArticleInteractions(art);
+          }
+        });
+      }
+
+      const citRegisterForm = document.getElementById('citizenRegisterForm');
+      if (citRegisterForm) {
+        citRegisterForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const email = document.getElementById('citRegEmail').value.trim().toLowerCase();
+          const mcNick = document.getElementById('citRegMcNick').value.trim();
+          const password = document.getElementById('citRegPassword').value;
+
+          const btn = document.getElementById('citRegisterSubmitBtn');
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Registrazione in corso...';
+          }
+
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                account_type: 'citizen',
+                mc_nick: mcNick
+              }
+            }
+          });
+
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Crea Profilo & Invia Conferma Email';
+          }
+
+          if (error) {
+            showCitizenFeedback(error.message || 'Errore durante la registrazione.', true);
+            return;
+          }
+
+          if (data?.session) {
+            await syncAuthSessionState(data.session);
+            refreshCitizenModalView();
+            showCitizenFeedback('Registrazione completata! Profilo in attesa di approvazione del Direttore.');
+          } else {
+            state.pendingCitizenEmail = email;
+            refreshCitizenModalView();
+            showCitizenFeedback('Email di conferma inviata! Controlla la tua casella di posta.');
+          }
+        });
+      }
+
+      const citVerifyForm = document.getElementById('citizenVerifyForm');
+      if (citVerifyForm) {
+        citVerifyForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const token = document.getElementById('citVerifyCodeInput').value.trim();
+          if (!state.pendingCitizenEmail || !token) {
+            showCitizenFeedback('Inserisci il codice OTP ricevuto via email.', true);
+            return;
+          }
+          const { data, error } = await supabaseClient.auth.verifyOtp({
+            email: state.pendingCitizenEmail,
+            token,
+            type: 'signup'
+          });
+          if (error) {
+            showCitizenFeedback(error.message || 'Codice di verifica non valido.', true);
+            return;
+          }
+          state.pendingCitizenEmail = null;
+          if (data?.session) {
+            await syncAuthSessionState(data.session);
+          }
+          refreshCitizenModalView();
+          showCitizenFeedback('Email verificata! Profilo in attesa di approvazione del Direttore.');
+        });
+      }
+
+      bindClick('resendVerifyCodeBtn', async () => {
+        if (!state.pendingCitizenEmail) return;
+        const { error } = await supabaseClient.auth.resend({
+          type: 'signup',
+          email: state.pendingCitizenEmail
+        });
+        showCitizenFeedback(error ? error.message : 'Nuova email di conferma inviata.', !!error);
+      });
+
+      bindClick('citizenLogoutBtn', async () => {
+        await supabaseClient.auth.signOut();
+        await syncAuthSessionState(null);
         refreshCitizenModalView();
-        if (state.activeArticleId) {
-          const art = state.news.find(n => n.id === state.activeArticleId);
-          if (art) renderArticleInteractions(art);
-        }
       });
 
-      document.getElementById('citizenRegisterForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const email = document.getElementById('citRegEmail').value.trim().toLowerCase();
-        const mcNick = document.getElementById('citRegMcNick').value.trim();
-        const password = document.getElementById('citRegPassword').value;
+      const citChangePassForm = document.getElementById('citizenChangePassForm');
+      if (citChangePassForm) {
+        citChangePassForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const cit = getCurrentCitizen();
+          if (!cit) return;
+          const cur = document.getElementById('citCurPassInput').value;
+          const np = document.getElementById('citNewPassInput').value;
 
-        if (state.citizens.some(c => c.email.toLowerCase() === email || c.mcNick.toLowerCase() === mcNick.toLowerCase())) {
-          showCitizenFeedback('Email o Nickname Minecraft già registrato.', true);
-          return;
-        }
+          const { error: reauthErr } = await supabaseClient.auth.signInWithPassword({
+            email: cit.email,
+            password: cur
+          });
+          if (reauthErr) {
+            showCitizenFeedback('Password attuale non corretta.', true);
+            return;
+          }
 
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        const btn = document.getElementById('citRegisterSubmitBtn');
-        btn.disabled = true;
-        btn.textContent = 'Invio email in corso...';
+          const { error: updErr } = await supabaseClient.auth.updateUser({ password: np });
+          if (updErr) {
+            showCitizenFeedback(updErr.message || 'Errore aggiornamento password.', true);
+            return;
+          }
 
-        const sendRes = await sendEmailJsVerification(email, mcNick, code);
-        btn.disabled = false;
-        btn.textContent = 'Invia Codice di Verifica Email';
+          citChangePassForm.reset();
+          showCitizenFeedback('✓ Password del profilo aggiornata con successo.');
+        });
+      }
 
-        if (!sendRes.ok) {
-          showCitizenFeedback(sendRes.error, true);
-          return;
-        }
-
-        const newCit = {
-          id: 'cit-' + Date.now(),
-          email,
-          mcNick,
-          password,
-          verifyCode: code,
-          emailVerified: false,
-          approvalStatus: 'pending'
-        };
-        state.citizens.push(newCit);
-        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
-        state.pendingCitizenEmail = email;
-        refreshCitizenModalView();
-        showCitizenFeedback('Codice inviato alla tua casella email.');
-      });
-
-      document.getElementById('citizenVerifyForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const codeInput = document.getElementById('citVerifyCodeInput').value.trim();
-        const cit = state.citizens.find(c => c.email === state.pendingCitizenEmail);
-        if (!cit || cit.verifyCode !== codeInput) {
-          showCitizenFeedback('Codice di verifica non valido.', true);
-          return;
-        }
-        cit.emailVerified = true;
-        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
-        state.pendingCitizenEmail = null;
-        state.sessionCitizenId = cit.id;
-        saveJSON(STORAGE_KEYS.SESSION_CITIZEN, cit.id);
-        updatePendingBadges();
-        updateAuthUI();
-        refreshCitizenModalView();
-        showCitizenFeedback('Email verificata! Profilo in attesa di approvazione del Direttore.');
-      });
-
-      document.getElementById('resendVerifyCodeBtn').addEventListener('click', async () => {
-        const cit = state.citizens.find(c => c.email === state.pendingCitizenEmail);
-        if (!cit) return;
-        const newCode = String(Math.floor(100000 + Math.random() * 900000));
-        cit.verifyCode = newCode;
-        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
-        const res = await sendEmailJsVerification(cit.email, cit.mcNick, newCode);
-        showCitizenFeedback(res.ok ? 'Nuovo codice inviato via email.' : res.error, !res.ok);
-      });
-
-      document.getElementById('citizenLogoutBtn').addEventListener('click', () => {
-        state.sessionCitizenId = null;
-        saveJSON(STORAGE_KEYS.SESSION_CITIZEN, null);
-        updateAuthUI();
-        refreshCitizenModalView();
-      });
-
-      document.getElementById('citizenChangePassForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const cit = getCurrentCitizen();
-        if (!cit) return;
-        const cur = document.getElementById('citCurPassInput').value;
-        const np = document.getElementById('citNewPassInput').value;
-        if (cit.password !== cur) {
-          showCitizenFeedback('Password attuale non corretta.', true);
-          return;
-        }
-        cit.password = np;
-        saveJSON(STORAGE_KEYS.CITIZENS, state.citizens);
-        document.getElementById('citizenChangePassForm').reset();
-        showCitizenFeedback('✓ Password del profilo aggiornata con successo.');
-      });
-
-      // Modale Staff Login
+      // Modale Staff Login tramite Edge Function `staff-login`
       const loginModal = document.getElementById('loginModal');
-      document.getElementById('staffAuthBtn').addEventListener('click', async () => {
-  if (state.sessionStaff) {
-    await supabaseClient.auth.signOut();
-    supabaseSession = null;
-    supabaseUser = null;
-    state.sessionStaff = null;
-    updateAuthUI();
-    return;
-  }
+      bindClick('staffAuthBtn', async () => {
+        if (state.sessionStaff) {
+          await supabaseClient.auth.signOut();
+          await syncAuthSessionState(null);
+          return;
+        }
+        document.getElementById('loginErrorMsg')?.classList.add('hidden');
+        if (loginModal) loginModal.classList.remove('hidden');
+      });
+      bindClick('closeLoginModalBtn', () => {
+        if (loginModal) loginModal.classList.add('hidden');
+      });
 
-  document.getElementById('loginErrorMsg').classList.add('hidden');
-  loginModal.classList.remove('hidden');
-});
-      document.getElementById('closeLoginModalBtn').addEventListener('click', () => loginModal.classList.add('hidden'));
+      const loginForm = document.getElementById('loginForm');
+      if (loginForm) {
+        loginForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const username = document.getElementById('loginUsername').value.trim();
+          const password = document.getElementById('loginPassword').value;
+          const errEl = document.getElementById('loginErrorMsg');
+          const subBtn = document.getElementById('loginSubmitBtn');
 
-      document.getElementById('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
+          if (errEl) errEl.classList.add('hidden');
+          if (subBtn) {
+            subBtn.disabled = true;
+            subBtn.textContent = 'Accesso in corso...';
+          }
 
-  const u = document.getElementById('loginUsername').value.trim();
-  const p = document.getElementById('loginPassword').value;
+          try {
+            const { data, error } = await supabaseClient.functions.invoke('staff-login', {
+              body: { username, password }
+            });
 
-  const err = document.getElementById('loginErrorMsg');
-  err.classList.add('hidden');
+            if (error || !data || !data.session) {
+              throw new Error(data?.error || error?.message || 'Credenziali non valide o account non autorizzato.');
+            }
 
-  try {
-    const { data, error } = await supabaseClient.functions.invoke('staff-login', {
-      body: { username: u, password: p }
-    });
+            const { error: setSessErr } = await supabaseClient.auth.setSession(data.session);
+            if (setSessErr) {
+              throw new Error(setSessErr.message);
+            }
 
-    if (error || !data?.session) {
-      throw new Error('Username o password non corretti.');
-    }
+            await syncAuthSessionState(data.session);
+            if (!state.sessionStaff) {
+              await supabaseClient.auth.signOut();
+              await syncAuthSessionState(null);
+              throw new Error('Account privo dei permessi staff attivi richiesti.');
+            }
 
-    const { error: sessionError } = await supabaseClient.auth.setSession(data.session);
+            loginForm.reset();
+            if (loginModal) loginModal.classList.add('hidden');
+            await openDashboardModal('publish');
+          } catch (err) {
+            if (errEl) {
+              errEl.textContent = err.message || 'Errore di accesso alla redazione.';
+              errEl.classList.remove('hidden');
+            }
+          } finally {
+            if (subBtn) {
+              subBtn.disabled = false;
+              subBtn.textContent = 'Entra nella Redazione';
+            }
+          }
+        });
+      }
 
-    if (sessionError) throw sessionError;
-
-    const { data: profile, error: profileError } = await supabaseClient
-      .from('profiles')
-      .select('id, username, mc_nick, staff_role, staff_subtitle, staff_active, approval_status')
-      .eq('id', data.user.id)
-      .single();
-
-    if (profileError || !profile || !profile.staff_active || profile.approval_status !== 'approved') {
-      await supabaseClient.auth.signOut();
-      throw new Error('Account staff non autorizzato.');
-    }
-
-    supabaseSession = data.session;
-    supabaseUser = data.user;
-
-    state.sessionStaff = {
-      id: profile.id,
-      username: profile.username,
-      mcNick: profile.mc_nick,
-      role: profile.staff_role,
-      subtitle: profile.staff_subtitle,
-      active: profile.staff_active
-    };
-
-    loginModal.classList.add('hidden');
-    updateAuthUI();
-    openDashboardModal('publish');
-
-  } catch (error) {
-    err.textContent = error.message || 'Errore durante l’accesso.';
-    err.classList.remove('hidden');
-  }
-});
-
-      document.getElementById('openDashboardBtn').addEventListener('click', () => openDashboardModal('publish'));
-      document.getElementById('closeDashboardBtn').addEventListener('click', () => document.getElementById('dashboardModal').classList.add('hidden'));
+      bindClick('openDashboardBtn', () => openDashboardModal('publish'));
+      bindClick('closeDashboardBtn', () => {
+        document.getElementById('dashboardModal')?.classList.add('hidden');
+      });
 
       document.querySelectorAll('.dash-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchDashboardTab(btn.getAttribute('data-dash-tab')));
       });
 
-      // Live Site Edit
-      document.getElementById('direttoreEditSiteBtn').addEventListener('click', () => toggleLiveEditMode(true));
-      document.getElementById('dashOpenLiveEditBtn').addEventListener('click', () => {
-        document.getElementById('dashboardModal').classList.add('hidden');
+      // Live Site Edit salvato su `site_settings`
+      bindClick('direttoreEditSiteBtn', () => toggleLiveEditMode(true));
+      bindClick('dashOpenLiveEditBtn', () => {
+        document.getElementById('dashboardModal')?.classList.add('hidden');
         toggleLiveEditMode(true);
       });
-      document.getElementById('toggleBreakingBannerBtn').addEventListener('click', () => {
-        state.site.breakingVisible = state.site.breakingVisible === false ? true : false;
-        saveJSON(STORAGE_KEYS.SITE, state.site);
-        applySiteContentAndMedia();
-      });
-      document.getElementById('saveAndExitEditBtn').addEventListener('click', () => {
-        const confirmed = window.confirm('Confermi di voler salvare tutte le modifiche apportate al sito?');
-        if (!confirmed) return;
-        document.querySelectorAll('[data-editable-key]').forEach(el => {
-          const k = el.getAttribute('data-editable-key');
-          if (k) state.site[k] = el.textContent.trim();
-        });
-        saveJSON(STORAGE_KEYS.SITE, state.site);
-        toggleLiveEditMode(false, true);
-        applySiteContentAndMedia();
-      });
-
-      // Uploader Immagini
-      const fileInput = document.getElementById('hiddenImageUploader');
-      document.getElementById('uploadNewsFileBtn').addEventListener('click', () => {
-        state.uploadTarget = 'news';
-        fileInput.click();
-      });
-      document.getElementById('changeHeroImgBtn').addEventListener('click', () => {
-        state.uploadTarget = 'hero';
-        fileInput.click();
-      });
-      document.getElementById('logoBoxContainer').addEventListener('click', () => {
-        if (state.liveEditActive && state.sessionStaff?.role === 'direttore') {
-          state.uploadTarget = 'logo';
-          fileInput.click();
+      bindClick('toggleBreakingBannerBtn', async () => {
+        const nextVal = state.site.breakingVisible === false ? true : false;
+        const { error } = await supabaseClient
+          .from('site_settings')
+          .upsert({ id: 'main', breaking_visible: nextVal, updated_at: new Date().toISOString() });
+        if (!error) {
+          state.site.breakingVisible = nextVal;
+          applySiteContentAndMedia();
         }
       });
-      document.getElementById('orgUploadCustomFaceBtn').addEventListener('click', () => {
-        state.uploadTarget = 'orgFace';
-        fileInput.click();
-      });
-
-      fileInput.addEventListener('change', () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result;
-          if (state.uploadTarget === 'news') {
-            document.getElementById('newsImageInput').value = dataUrl;
-            document.getElementById('newNewsPhotoPreviewImg').src = dataUrl;
-            document.getElementById('newNewsPhotoPreview').classList.remove('hidden');
-          } else if (state.uploadTarget === 'hero') {
-            state.site.heroImg = dataUrl;
-            saveJSON(STORAGE_KEYS.SITE, state.site);
-            applySiteContentAndMedia();
-          } else if (state.uploadTarget === 'logo') {
-            state.site.logoImg = dataUrl;
-            saveJSON(STORAGE_KEYS.SITE, state.site);
-            applySiteContentAndMedia();
-          } else if (state.uploadTarget === 'orgFace') {
-            state.orgPendingFace = dataUrl;
-            document.getElementById('orgPendingFacePreview').classList.remove('hidden');
+      bindClick('saveAndExitEditBtn', async () => {
+        const editableMap = {};
+        document.querySelectorAll('[data-editable-key]').forEach(el => {
+          const k = el.getAttribute('data-editable-key');
+          if (k) {
+            const val = el.textContent.trim();
+            state.site[k] = val;
+            editableMap[k] = val;
           }
-          fileInput.value = '';
-        };
-        reader.readAsDataURL(file);
+        });
+
+        const { error } = await supabaseClient
+          .from('site_settings')
+          .upsert({
+            id: 'main',
+            content: editableMap,
+            breaking_visible: state.site.breakingVisible !== false,
+            hero_img_url: state.site.heroImg || '',
+            logo_img_url: state.site.logoImg || '',
+            tg_channel: state.integrations.tgChannel || '@zeroflashnews',
+            updated_at: new Date().toISOString()
+          });
+
+        if (!error) {
+          toggleLiveEditMode(false);
+          applySiteContentAndMedia();
+        }
       });
 
-      document.getElementById('clearNewsPhotoBtn').addEventListener('click', () => {
-        document.getElementById('newsImageInput').value = '';
-        document.getElementById('newNewsPhotoPreview').classList.add('hidden');
+      // Uploader Immagini su Supabase Storage
+      const fileInput = document.getElementById('hiddenImageUploader');
+      bindClick('uploadNewsFileBtn', () => {
+        state.uploadTarget = 'news';
+        if (fileInput) fileInput.click();
+      });
+      bindClick('changeHeroImgBtn', () => {
+        state.uploadTarget = 'hero';
+        if (fileInput) fileInput.click();
+      });
+      bindClick('logoBoxContainer', () => {
+        if (state.liveEditActive && state.sessionStaff?.role === 'direttore') {
+          state.uploadTarget = 'logo';
+          if (fileInput) fileInput.click();
+        }
+      });
+      bindClick('orgUploadCustomFaceBtn', () => {
+        state.uploadTarget = 'orgFace';
+        if (fileInput) fileInput.click();
+      });
+
+      if (fileInput) {
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          try {
+            if (state.uploadTarget === 'news') {
+              const publicUrl = await uploadImageToSupabaseStorage(file, 'news-images', 'articles');
+              const imgInp = document.getElementById('newsImageInput');
+              const prevImg = document.getElementById('newNewsPhotoPreviewImg');
+              if (imgInp) imgInp.value = publicUrl;
+              if (prevImg) prevImg.src = publicUrl;
+              document.getElementById('newNewsPhotoPreview')?.classList.remove('hidden');
+            } else if (state.uploadTarget === 'hero') {
+              const publicUrl = await uploadImageToSupabaseStorage(file, 'site-media', 'hero');
+              const { error } = await supabaseClient
+                .from('site_settings')
+                .upsert({ id: 'main', hero_img_url: publicUrl, updated_at: new Date().toISOString() });
+              if (!error) {
+                state.site.heroImg = publicUrl;
+                applySiteContentAndMedia();
+              }
+            } else if (state.uploadTarget === 'logo') {
+              const publicUrl = await uploadImageToSupabaseStorage(file, 'site-media', 'logo');
+              const { error } = await supabaseClient
+                .from('site_settings')
+                .upsert({ id: 'main', logo_img_url: publicUrl, updated_at: new Date().toISOString() });
+              if (!error) {
+                state.site.logoImg = publicUrl;
+                applySiteContentAndMedia();
+              }
+            } else if (state.uploadTarget === 'orgFace') {
+              const publicUrl = await uploadImageToSupabaseStorage(file, 'site-media', 'avatars');
+              state.orgPendingFace = publicUrl;
+              document.getElementById('orgPendingFacePreview')?.classList.remove('hidden');
+            }
+          } catch (err) {
+            console.warn('Errore upload immagine su Storage:', err.message);
+          } finally {
+            fileInput.value = '';
+          }
+        });
+      }
+
+      bindClick('clearNewsPhotoBtn', () => {
+        const imgInp = document.getElementById('newsImageInput');
+        if (imgInp) imgInp.value = '';
+        document.getElementById('newNewsPhotoPreview')?.classList.add('hidden');
       });
 
       // Toolbar Formattazione Testo
-      document.getElementById('richFormatToolbar').addEventListener('click', e => {
-        const btn = e.target.closest('[data-fmt]');
-        if (!btn) return;
-        const fmt = btn.getAttribute('data-fmt');
-        const ta = document.getElementById('newsBodyInput');
-        const start = ta.selectionStart || 0;
-        const end = ta.selectionEnd || 0;
-        const selected = ta.value.slice(start, end);
+      const richToolbar = document.getElementById('richFormatToolbar');
+      if (richToolbar) {
+        richToolbar.addEventListener('click', e => {
+          const btn = e.target.closest('[data-fmt]');
+          if (!btn) return;
+          const fmt = btn.getAttribute('data-fmt');
+          const ta = document.getElementById('newsBodyInput');
+          if (!ta) return;
+          const start = ta.selectionStart || 0;
+          const end = ta.selectionEnd || 0;
+          const selected = ta.value.slice(start, end);
 
-        let wrapped = selected;
-        if (fmt === 'bold') wrapped = `**${selected || 'testo in grassetto'}**`;
-        else if (fmt === 'italic') wrapped = `*${selected || 'testo in corsivo'}*`;
-        else if (fmt === 'underline') wrapped = `__${selected || 'testo sottolineato'}__`;
-        else if (fmt === 'strike') wrapped = `~~${selected || 'testo barrato'}~~`;
-        else if (fmt === 'quote') wrapped = `> ${selected || 'Citazione'}`;
+          let wrapped = selected;
+          if (fmt === 'bold') wrapped = `**${selected || 'testo in grassetto'}**`;
+          else if (fmt === 'italic') wrapped = `*${selected || 'testo in corsivo'}*`;
+          else if (fmt === 'underline') wrapped = `__${selected || 'testo sottolineato'}__`;
+          else if (fmt === 'strike') wrapped = `~~${selected || 'testo barrato'}~~`;
+          else if (fmt === 'quote') wrapped = `> ${selected || 'Citazione'}`;
 
-        ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
-        ta.focus();
-      });
+          ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+          ta.focus();
+        });
+      }
 
-      // Generatore rapido anteprima riformulata
-      document.getElementById('aiGenerateExcerptBtn').addEventListener('click', () => {
-        const body = document.getElementById('newsBodyInput').value || '';
-        const title = document.getElementById('newsTitleInput').value || '';
+      bindClick('aiGenerateExcerptBtn', () => {
+        const body = document.getElementById('newsBodyInput')?.value || '';
+        const title = document.getElementById('newsTitleInput')?.value || '';
         if (!body.trim()) return;
         const excerptField = document.getElementById('newsExcerptInput');
-        excerptField.value = buildLocalSmartExcerpt(body, title);
+        if (excerptField) excerptField.value = buildLocalSmartExcerpt(body, title);
         const status = document.getElementById('aiExcerptStatusMsg');
-        status.textContent = '✓ Anteprima sintetica generata dal contenuto della notizia.';
-        status.classList.remove('hidden');
+        if (status) {
+          status.textContent = '✓ Anteprima sintetica generata dal contenuto della notizia.';
+          status.classList.remove('hidden');
+        }
       });
 
-      // Anteprima Live
-      document.getElementById('previewNewsBtn').addEventListener('click', renderNewsLivePreview);
-      document.getElementById('closePreviewBtn').addEventListener('click', () => document.getElementById('newsPreviewBox').classList.add('hidden'));
+      bindClick('previewNewsBtn', renderNewsLivePreview);
+      bindClick('closePreviewBtn', () => {
+        document.getElementById('newsPreviewBox')?.classList.add('hidden');
+      });
       document.querySelectorAll('.prev-mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.previewMode = btn.getAttribute('data-preview-mode') || 'article';
@@ -3140,316 +3448,465 @@
         });
       });
 
-      // Bozza & Pubblicazione News
-      const draftSaved = loadJSON(STORAGE_KEYS.DRAFT_NEWS, null);
+      // Bozza locale non sensibile + Pubblicazione News su Supabase
+      const draftSaved = loadLocalJSON(STORAGE_KEYS.DRAFT_NEWS, null);
       if (draftSaved) {
-        if (draftSaved.title) document.getElementById('newsTitleInput').value = draftSaved.title;
-        if (draftSaved.category) document.getElementById('newsCategoryInput').value = draftSaved.category;
-        if (draftSaved.body) document.getElementById('newsBodyInput').value = draftSaved.body;
-        if (draftSaved.excerpt) document.getElementById('newsExcerptInput').value = draftSaved.excerpt;
+        if (draftSaved.title && document.getElementById('newsTitleInput')) document.getElementById('newsTitleInput').value = draftSaved.title;
+        if (draftSaved.category && document.getElementById('newsCategoryInput')) document.getElementById('newsCategoryInput').value = draftSaved.category;
+        if (draftSaved.body && document.getElementById('newsBodyInput')) document.getElementById('newsBodyInput').value = draftSaved.body;
+        if (draftSaved.excerpt && document.getElementById('newsExcerptInput')) document.getElementById('newsExcerptInput').value = draftSaved.excerpt;
       }
 
       ['newsTitleInput', 'newsCategoryInput', 'newsBodyInput', 'newsExcerptInput'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => {
-          saveJSON(STORAGE_KEYS.DRAFT_NEWS, {
-            title: document.getElementById('newsTitleInput').value,
-            category: document.getElementById('newsCategoryInput').value,
-            body: document.getElementById('newsBodyInput').value,
-            excerpt: document.getElementById('newsExcerptInput').value
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            saveLocalJSON(STORAGE_KEYS.DRAFT_NEWS, {
+              title: document.getElementById('newsTitleInput')?.value || '',
+              category: document.getElementById('newsCategoryInput')?.value || 'CRONACA',
+              body: document.getElementById('newsBodyInput')?.value || '',
+              excerpt: document.getElementById('newsExcerptInput')?.value || ''
+            });
+            const draftLbl = document.getElementById('draftStatusLabel');
+            if (draftLbl) draftLbl.textContent = 'Bozza locale salvata';
           });
-          document.getElementById('draftStatusLabel').textContent = 'Bozza salvata automaticamente';
-        });
-      });
-
-      document.getElementById('clearDraftBtn').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEYS.DRAFT_NEWS);
-        document.getElementById('createNewsForm').reset();
-        document.getElementById('newNewsPhotoPreview').classList.add('hidden');
-        document.getElementById('newsPreviewBox').classList.add('hidden');
-      });
-
-      document.getElementById('createNewsForm').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!state.sessionStaff) return;
-
-        const now = new Date();
-        const selectedCat = document.getElementById('newsCategoryInput').value;
-        const selectedRubrica = document.getElementById('newsRubricaInput').value;
-        const catMeta = CATEGORY_MAP_FROM_TG.find(c => c.siteCat === selectedCat);
-        const newArticle = {
-          id: 'news-' + Date.now(),
-          rubrica: selectedRubrica,
-          title: document.getElementById('newsTitleInput').value.trim(),
-          category: selectedCat,
-          categoryLabel: catMeta ? catMeta.display : selectedCat,
-          excerpt: document.getElementById('newsExcerptInput').value.trim(),
-          body: document.getElementById('newsBodyInput').value.trim(),
-          author: state.sessionStaff.mcNick || state.sessionStaff.username,
-          date: now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-          isoDate: now.toISOString().slice(0, 10),
-          image: document.getElementById('newsImageInput').value.trim(),
-          archived: false,
-          reactions: { '👍': [], '❤️': [], '😮': [], '👏': [] },
-          comments: []
-        };
-
-        state.news.unshift(newArticle);
-        saveJSON(STORAGE_KEYS.NEWS, state.news);
-        localStorage.removeItem(STORAGE_KEYS.DRAFT_NEWS);
-        document.getElementById('createNewsForm').reset();
-        document.getElementById('newNewsPhotoPreview').classList.add('hidden');
-        document.getElementById('newsPreviewBox').classList.add('hidden');
-        document.getElementById('dashboardModal').classList.add('hidden');
-        switchView('home');
-      });
-
-      // Modifica Articolo
-      document.getElementById('closeEditArticleModalBtn').addEventListener('click', () => document.getElementById('editArticleModal').classList.add('hidden'));
-      document.getElementById('cancelEditArtBtn').addEventListener('click', () => document.getElementById('editArticleModal').classList.add('hidden'));
-      document.getElementById('editArticleForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const id = document.getElementById('editArtId').value;
-        const art = state.news.find(x => x.id === id);
-        if (!art) return;
-        art.title = document.getElementById('editArtTitle').value.trim();
-        art.category = document.getElementById('editArtCategory').value;
-        art.excerpt = document.getElementById('editArtExcerpt').value.trim();
-        art.body = document.getElementById('editArtBody').value.trim();
-        saveJSON(STORAGE_KEYS.NEWS, state.news);
-        document.getElementById('editArticleModal').classList.add('hidden');
-        renderManageNewsList();
-        renderNewsGrid();
-        if (state.activeArticleId === id) openArticleView(id);
-      });
-
-      // Importazione da Telegram
-      document.getElementById('syncFromTelegramBtn').addEventListener('click', importPostsFromTelegramChannel);
-
-      // Domande & Candidature
-      document.getElementById('addQuestionBtn').addEventListener('click', () => {
-        const txt = document.getElementById('newQuestionInput').value.trim();
-        const type = document.getElementById('newQuestionType').value;
-        if (!txt) return;
-        state.questions.push({ id: 'q-' + Date.now(), label: txt, type, required: true });
-        saveJSON(STORAGE_KEYS.QUESTIONS, state.questions);
-        document.getElementById('newQuestionInput').value = '';
-        renderApplicationsTab();
-      });
-
-      document.getElementById('publicApplicationForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const mcNick = document.getElementById('appMcNick').value.trim();
-        const discord = document.getElementById('appDiscord').value.trim();
-        const citizen = getCurrentCitizen();
-
-        const answers = state.questions.map(q => {
-          const inp = document.querySelector(`[data-q-id="${q.id}"]`);
-          return { question: q.label, answer: inp ? inp.value.trim() : '' };
-        });
-
-        state.apps.unshift({
-          id: 'app-' + Date.now(),
-          citizenId: citizen ? citizen.id : null,
-          mcNick,
-          discord,
-          answers,
-          status: 'pending',
-          allowRetake: false,
-          date: new Date().toLocaleDateString('it-IT')
-        });
-        saveJSON(STORAGE_KEYS.APPS, state.apps);
-        updatePendingBadges();
-        document.getElementById('publicApplicationForm').reset();
-        document.getElementById('applySuccessBox').classList.remove('hidden');
-        renderApplicationFormView();
-      });
-
-      // Contattaci
-      document.getElementById('publicContactForm').addEventListener('submit', e => {
-        e.preventDefault();
-        state.messages.unshift({
-          id: 'msg-' + Date.now(),
-          senderName: document.getElementById('contactSenderName').value.trim(),
-          senderReply: document.getElementById('contactSenderReply').value.trim(),
-          subject: document.getElementById('contactSubject').value.trim(),
-          body: document.getElementById('contactBody').value.trim(),
-          date: new Date().toLocaleDateString('it-IT'),
-          read: false
-        });
-        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-        updatePendingBadges();
-        document.getElementById('publicContactForm').reset();
-        document.getElementById('contactSuccessBox').classList.remove('hidden');
-      });
-
-      // Configurazione EmailJS & Telegram
-      document.getElementById('emailJsConfigForm').addEventListener('submit', e => {
-        e.preventDefault();
-        state.integrations = {
-          ...state.integrations,
-          emailjsPublicKey: document.getElementById('ejsPublicKeyInput').value.trim(),
-          emailjsServiceId: document.getElementById('ejsServiceIdInput').value.trim(),
-          emailjsTemplateId: document.getElementById('ejsTemplateIdInput').value.trim(),
-          tgBotToken: document.getElementById('tgBotTokenInput').value.trim(),
-          tgChannel: document.getElementById('tgChannelInput').value.trim() || '@zeroflashnews',
-          directorNotifyEmail: document.getElementById('directorNotifyEmailInput').value.trim()
-        };
-        saveJSON(STORAGE_KEYS.INTEGRATIONS, state.integrations);
-        renderCitizensAndIntegrationsTab();
-        const resEl = document.getElementById('emailJsTestResult');
-        resEl.textContent = '✓ Configurazione salvata.';
-        resEl.className = 'font-mono text-[11px] text-emerald-600';
-        resEl.classList.remove('hidden');
-      });
-
-      document.getElementById('testEmailJsBtn').addEventListener('click', async () => {
-        const resEl = document.getElementById('emailJsTestResult');
-        const target = state.integrations.directorNotifyEmail || state.sessionStaff?.username || 'test@example.com';
-        if (!target.includes('@')) {
-          resEl.textContent = 'Inserisci prima una email valida nel campo "Tua Email Redazione" e clicca Salva Configurazione.';
-          resEl.className = 'font-mono text-[11px] text-editorial-red';
-          resEl.classList.remove('hidden');
-          return;
         }
-        resEl.textContent = 'Invio email di test in corso...';
-        resEl.className = 'font-mono text-[11px] text-[#6B7280]';
-        resEl.classList.remove('hidden');
-        const out = await sendEmailJsVerification(target, 'Direttore ZERO FLASH', '000000');
-        resEl.textContent = out.ok ? `✓ Email di test inviata a ${target}` : out.error;
-        resEl.className = `font-mono text-[11px] ${out.ok ? 'text-emerald-600' : 'text-editorial-red'}`;
       });
 
-      // Organigramma & Staff
-      document.getElementById('addOrgMemberForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const mcNick = document.getElementById('orgMcNickInput').value.trim();
-        if (!mcNick) return;
-        state.orgManual.push({
-          id: 'org-' + Date.now(),
-          mcNick,
-          role: document.getElementById('orgRoleInput').value,
-          subtitle: document.getElementById('orgSubtitleInput').value.trim(),
-          customFace: state.orgPendingFace || ''
+      bindClick('clearDraftBtn', () => {
+        localStorage.removeItem(STORAGE_KEYS.DRAFT_NEWS);
+        document.getElementById('createNewsForm')?.reset();
+        document.getElementById('newNewsPhotoPreview')?.classList.add('hidden');
+        document.getElementById('newsPreviewBox')?.classList.add('hidden');
+      });
+
+      const createNewsForm = document.getElementById('createNewsForm');
+      if (createNewsForm) {
+        createNewsForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          if (!state.sessionStaff || !supabaseUser) return;
+
+          const subBtn = document.getElementById('publishNewsSubmitBtn');
+          const fb = document.getElementById('publishNewsFeedback');
+          if (fb) fb.classList.add('hidden');
+          if (subBtn) {
+            subBtn.disabled = true;
+            subBtn.textContent = 'Pubblicazione in corso...';
+          }
+
+          try {
+            const now = new Date();
+            const selectedCat = document.getElementById('newsCategoryInput')?.value || 'CRONACA';
+            const selectedRubrica = document.getElementById('newsRubricaInput')?.value || '📰 NOTIZIE';
+            const catMeta = CATEGORY_MAP_FROM_TG.find(c => c.siteCat === selectedCat);
+            const dateLabel = now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const isoDate = now.toISOString().slice(0, 10);
+
+            const { error } = await supabaseClient
+              .from('news')
+              .insert({
+                rubrica: selectedRubrica,
+                title: (document.getElementById('newsTitleInput')?.value || '').trim(),
+                category: selectedCat,
+                category_label: catMeta ? catMeta.display : selectedCat,
+                excerpt: (document.getElementById('newsExcerptInput')?.value || '').trim(),
+                body: (document.getElementById('newsBodyInput')?.value || '').trim(),
+                author: state.sessionStaff.mcNick || state.sessionStaff.username,
+                author_id: supabaseUser.id,
+                published_date_label: dateLabel,
+                iso_date: isoDate,
+                image_url: (document.getElementById('newsImageInput')?.value || '').trim(),
+                archived: false,
+                source: 'editorial'
+              });
+
+            if (error) {
+              throw new Error(error.message);
+            }
+
+            localStorage.removeItem(STORAGE_KEYS.DRAFT_NEWS);
+            createNewsForm.reset();
+            document.getElementById('newNewsPhotoPreview')?.classList.add('hidden');
+            document.getElementById('newsPreviewBox')?.classList.add('hidden');
+            document.getElementById('dashboardModal')?.classList.add('hidden');
+            await loadNewsAndInteractionsFromSupabase();
+            switchView('home');
+          } catch (err) {
+            if (fb) {
+              fb.textContent = `Errore pubblicazione: ${err.message}`;
+              fb.className = 'font-mono text-xs text-editorial-red';
+              fb.classList.remove('hidden');
+            }
+          } finally {
+            if (subBtn) {
+              subBtn.disabled = false;
+              subBtn.textContent = 'Pubblica Notizia Ora';
+            }
+          }
         });
-        saveJSON(STORAGE_KEYS.ORG_MANUAL, state.orgManual);
-        state.orgPendingFace = '';
-        document.getElementById('orgPendingFacePreview').classList.add('hidden');
-        document.getElementById('addOrgMemberForm').reset();
-        renderRedazioneView();
-      });
+      }
 
-      document.getElementById('repairSyncOrgBtn').addEventListener('click', renderRedazioneView);
+      // Modifica Articolo su Supabase
+      bindClick('closeEditArticleModalBtn', () => document.getElementById('editArticleModal')?.classList.add('hidden'));
+      bindClick('cancelEditArtBtn', () => document.getElementById('editArticleModal')?.classList.add('hidden'));
+      const editArticleForm = document.getElementById('editArticleForm');
+      if (editArticleForm) {
+        editArticleForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const id = document.getElementById('editArtId')?.value || '';
+          const art = state.news.find(x => x.id === id);
+          if (!art) return;
 
-      document.getElementById('createStaffForm').addEventListener('submit', e => {
-        e.preventDefault();
-        state.staff.push({
-          id: 'st-' + Date.now(),
-          username: document.getElementById('newStaffUsername').value.trim(),
-          mcNick: document.getElementById('newStaffMcNick').value.trim(),
-          password: document.getElementById('newStaffPassword').value,
-          role: document.getElementById('newStaffRole').value,
-          subtitle: ROLE_LABELS[document.getElementById('newStaffRole').value] || 'Redazione',
-          active: true
+          const newTitle = (document.getElementById('editArtTitle')?.value || '').trim();
+          const newCat = document.getElementById('editArtCategory')?.value || art.category;
+          const catMeta = CATEGORY_MAP_FROM_TG.find(c => c.siteCat === newCat);
+          const newCatLabel = catMeta ? catMeta.display : newCat;
+          const newExcerpt = (document.getElementById('editArtExcerpt')?.value || '').trim();
+          const newBody = (document.getElementById('editArtBody')?.value || '').trim();
+
+          const { error } = await supabaseClient
+            .from('news')
+            .update({
+              title: newTitle,
+              category: newCat,
+              category_label: newCatLabel,
+              excerpt: newExcerpt,
+              body: newBody,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', id);
+
+          if (!error) {
+            art.title = newTitle;
+            art.category = newCat;
+            art.categoryLabel = newCatLabel;
+            art.excerpt = newExcerpt;
+            art.body = newBody;
+            document.getElementById('editArticleModal')?.classList.add('hidden');
+            renderManageNewsList();
+            renderNewsGrid();
+            if (state.activeArticleId === id) openArticleView(id);
+          }
         });
-        saveJSON(STORAGE_KEYS.STAFF, state.staff);
-        document.getElementById('createStaffForm').reset();
-        renderStaffManagerTab();
-        renderRedazioneView();
+      }
+
+      // Importazione da Telegram via Edge Function
+      bindClick('syncFromTelegramBtn', importPostsFromTelegramChannel);
+
+      // Domande & Candidature Staff via RPC atomica `submit_staff_application`
+      bindClick('addQuestionBtn', async () => {
+        const qInp = document.getElementById('newQuestionInput');
+        const txt = (qInp?.value || '').trim();
+        const type = document.getElementById('newQuestionType')?.value || 'textarea';
+        if (!txt) return;
+
+        const { data, error } = await supabaseClient
+          .from('application_questions')
+          .insert({
+            prompt: txt,
+            input_type: type,
+            is_required: true,
+            sort_order: state.questions.length + 1
+          })
+          .select('id, prompt, input_type, is_required')
+          .single();
+
+        if (!error && data) {
+          state.questions.push({
+            id: data.id,
+            label: data.prompt,
+            type: data.input_type,
+            required: data.is_required
+          });
+          if (qInp) qInp.value = '';
+          renderApplicationsTab();
+        }
       });
 
-      // Cambio Password Personale
-      document.getElementById('changeMyPasswordForm').addEventListener('submit', async e => {
-  e.preventDefault();
+      const publicAppForm = document.getElementById('publicApplicationForm');
+      if (publicAppForm) {
+        publicAppForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const mcNick = (document.getElementById('appMcNick')?.value || '').trim();
+          const discord = (document.getElementById('appDiscord')?.value || '').trim();
+          const errEl = document.getElementById('applyErrorMsg');
+          const subBtn = document.getElementById('applySubmitBtn');
 
-  const cur = document.getElementById('secCurrentPass').value;
-  const np = document.getElementById('secNewPass').value;
-  const cp = document.getElementById('secConfirmPass').value;
-  const fb = document.getElementById('secPassFeedback');
+          if (errEl) errEl.classList.add('hidden');
+          if (subBtn) {
+            subBtn.disabled = true;
+            subBtn.textContent = 'Invio in corso...';
+          }
 
-  fb.classList.add('hidden');
+          try {
+            const answers = state.questions.map(q => {
+              const inp = document.querySelector(`[data-q-id="${q.id}"]`);
+              return { question: q.label, answer: inp ? inp.value.trim() : '' };
+            });
 
-  if (np !== cp) {
-    fb.textContent = 'Le due nuove password non coincidono.';
-    fb.className = 'text-xs font-mono text-editorial-red';
-    fb.classList.remove('hidden');
-    return;
-  }
+            const { error } = await supabaseClient.rpc('submit_staff_application', {
+              p_mc_nick: mcNick,
+              p_discord: discord,
+              p_answers: answers
+            });
 
-  if (np.length < 6) {
-    fb.textContent = 'La nuova password deve contenere almeno 6 caratteri.';
-    fb.className = 'text-xs font-mono text-editorial-red';
-    fb.classList.remove('hidden');
-    return;
-  }
+            if (error) {
+              throw new Error(error.message);
+            }
 
-  try {
-    const { error: loginError } = await supabaseClient.auth.signInWithPassword({
-      email: supabaseUser.email,
-      password: cur
-    });
+            publicAppForm.reset();
+            document.getElementById('applySuccessBox')?.classList.remove('hidden');
+            await renderApplicationFormView();
+          } catch (err) {
+            if (errEl) {
+              errEl.textContent = err.message || 'Errore durante l’invio della candidatura.';
+              errEl.classList.remove('hidden');
+            }
+          } finally {
+            if (subBtn) {
+              subBtn.disabled = false;
+              subBtn.textContent = 'Invia Candidatura alla Direzione';
+            }
+          }
+        });
+      }
 
-    if (loginError) {
-      throw new Error('Password attuale non corretta.');
-    }
+      // Contattaci -> `contact_messages`
+      const publicContactForm = document.getElementById('publicContactForm');
+      if (publicContactForm) {
+        publicContactForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const { error } = await supabaseClient
+            .from('contact_messages')
+            .insert({
+              sender_name: (document.getElementById('contactSenderName')?.value || '').trim(),
+              sender_reply: (document.getElementById('contactSenderReply')?.value || '').trim(),
+              subject: (document.getElementById('contactSubject')?.value || '').trim(),
+              body: (document.getElementById('contactBody')?.value || '').trim(),
+              date_label: new Date().toLocaleDateString('it-IT')
+            });
 
-    const { error: updateError } = await supabaseClient.auth.updateUser({
-      password: np
-    });
+          if (!error) {
+            publicContactForm.reset();
+            document.getElementById('contactSuccessBox')?.classList.remove('hidden');
+          }
+        });
+      }
 
-    if (updateError) throw updateError;
+      // Configurazione Canale Telegram (`site_settings`) & Email Privata Direttore (`private_director_settings`)
+      const ejsConfigForm = document.getElementById('emailJsConfigForm');
+      if (ejsConfigForm) {
+        ejsConfigForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const tgChannel = (document.getElementById('tgChannelInput')?.value || '').trim() || '@zeroflashnews';
+          const directorEmail = (document.getElementById('directorNotifyEmailInput')?.value || '').trim();
+          const resEl = document.getElementById('emailJsTestResult');
 
-    document.getElementById('changeMyPasswordForm').reset();
-    fb.textContent = '✓ Password aggiornata con successo.';
-    fb.className = 'text-xs font-mono text-emerald-600';
-    fb.classList.remove('hidden');
+          const [siteUpd, privUpd] = await Promise.all([
+            supabaseClient
+              .from('site_settings')
+              .upsert({ id: 'main', tg_channel: tgChannel, updated_at: new Date().toISOString() }),
+            supabaseClient
+              .from('private_director_settings')
+              .upsert({ id: 'main', director_notify_email: directorEmail, updated_at: new Date().toISOString() })
+          ]);
 
-  } catch (error) {
-    fb.textContent = error.message || 'Errore durante l’aggiornamento della password.';
-    fb.className = 'text-xs font-mono text-editorial-red';
-    fb.classList.remove('hidden');
-  }
-});
+          if (siteUpd.error || privUpd.error) {
+            if (resEl) {
+              resEl.textContent = `Errore salvataggio: ${siteUpd.error?.message || privUpd.error?.message}`;
+              resEl.className = 'font-mono text-[11px] text-editorial-red';
+              resEl.classList.remove('hidden');
+            }
+            return;
+          }
+
+          state.integrations.tgChannel = tgChannel;
+          state.integrations.directorNotifyEmail = directorEmail;
+          if (resEl) {
+            resEl.textContent = '✓ Configurazione salvata su Supabase (email salvata in private_director_settings).';
+            resEl.className = 'font-mono text-[11px] text-emerald-600';
+            resEl.classList.remove('hidden');
+          }
+        });
+      }
+
+      // Organigramma & Creazione Account Staff tramite Edge Function `create-staff-account`
+      const addOrgForm = document.getElementById('addOrgMemberForm');
+      if (addOrgForm) {
+        addOrgForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const mcNick = (document.getElementById('orgMcNickInput')?.value || '').trim();
+          if (!mcNick) return;
+          const { error } = await supabaseClient
+            .from('org_manual_members')
+            .insert({
+              mc_nick: mcNick,
+              role: document.getElementById('orgRoleInput')?.value || 'giornalista',
+              subtitle: (document.getElementById('orgSubtitleInput')?.value || '').trim(),
+              custom_face_url: state.orgPendingFace || ''
+            });
+
+          if (!error) {
+            state.orgPendingFace = '';
+            document.getElementById('orgPendingFacePreview')?.classList.add('hidden');
+            addOrgForm.reset();
+            await renderRedazioneView();
+          }
+        });
+      }
+
+      bindClick('repairSyncOrgBtn', renderRedazioneView);
+
+      const createStaffForm = document.getElementById('createStaffForm');
+      if (createStaffForm) {
+        createStaffForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const email = (document.getElementById('newStaffEmail')?.value || '').trim().toLowerCase();
+          const username = (document.getElementById('newStaffUsername')?.value || '').trim();
+          const mcNick = (document.getElementById('newStaffMcNick')?.value || '').trim();
+          const password = document.getElementById('newStaffPassword')?.value || '';
+          const role = document.getElementById('newStaffRole')?.value || 'giornalista';
+          const fb = document.getElementById('createStaffFeedback');
+          const subBtn = document.getElementById('createStaffSubmitBtn');
+
+          if (fb) fb.classList.add('hidden');
+          if (!email || !username || !mcNick || password.length < 6) return;
+
+          if (role === 'direttore') {
+            if (fb) {
+              fb.textContent = 'Non è consentito creare un secondo Direttore.';
+              fb.className = 'font-mono text-xs text-editorial-red';
+              fb.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (subBtn) {
+            subBtn.disabled = true;
+            subBtn.textContent = 'Creazione account...';
+          }
+
+          try {
+            const { data, error } = await supabaseClient.functions.invoke('create-staff-account', {
+              body: {
+                email,
+                username,
+                mc_nick: mcNick,
+                password,
+                role,
+                subtitle: ROLE_LABELS[role] || 'Redazione'
+              }
+            });
+
+            if (error || data?.error) {
+              throw new Error(data?.error || error?.message || 'Errore creazione account staff.');
+            }
+
+            createStaffForm.reset();
+            if (fb) {
+              fb.textContent = `✓ Account staff "${username}" creato con successo.`;
+              fb.className = 'font-mono text-xs text-emerald-600';
+              fb.classList.remove('hidden');
+            }
+            await loadDirectorPrivateData();
+            renderStaffManagerTab();
+            await renderRedazioneView();
+          } catch (err) {
+            if (fb) {
+              fb.textContent = `Errore: ${err.message}`;
+              fb.className = 'font-mono text-xs text-editorial-red';
+              fb.classList.remove('hidden');
+            }
+          } finally {
+            if (subBtn) {
+              subBtn.disabled = false;
+              subBtn.textContent = '+ Crea Account Staff';
+            }
+          }
+        });
+      }
+
+      // Cambio Password Personale Staff con verifica password attuale + Supabase Auth updateUser
+      const changePassForm = document.getElementById('changeMyPasswordForm');
+      if (changePassForm) {
+        changePassForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const cur = document.getElementById('secCurrentPass')?.value || '';
+          const np = document.getElementById('secNewPass')?.value || '';
+          const cp = document.getElementById('secConfirmPass')?.value || '';
+          const fb = document.getElementById('secPassFeedback');
+          const subBtn = document.getElementById('secPassSubmitBtn');
+
+          if (!state.sessionStaff || !supabaseUser?.email) {
+            if (fb) {
+              fb.textContent = 'Sessione staff non attiva.';
+              fb.className = 'text-xs font-mono text-editorial-red';
+              fb.classList.remove('hidden');
+            }
+            return;
+          }
+          if (np !== cp) {
+            if (fb) {
+              fb.textContent = 'Le due nuove password non coincidono.';
+              fb.className = 'text-xs font-mono text-editorial-red';
+              fb.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (subBtn) subBtn.disabled = true;
+
+          try {
+            const { error: verifyErr } = await supabaseClient.auth.signInWithPassword({
+              email: supabaseUser.email,
+              password: cur
+            });
+            if (verifyErr) {
+              throw new Error('Password attuale non corretta.');
+            }
+
+            const { error: updErr } = await supabaseClient.auth.updateUser({ password: np });
+            if (updErr) {
+              throw new Error(updErr.message || 'Impossibile aggiornare la password.');
+            }
+
+            changePassForm.reset();
+            if (fb) {
+              fb.textContent = '✓ Password aggiornata con successo.';
+              fb.className = 'text-xs font-mono text-emerald-600';
+              fb.classList.remove('hidden');
+            }
+          } catch (err) {
+            if (fb) {
+              fb.textContent = err.message || 'Errore aggiornamento password.';
+              fb.className = 'text-xs font-mono text-editorial-red';
+              fb.classList.remove('hidden');
+            }
+          } finally {
+            if (subBtn) subBtn.disabled = false;
+          }
+        });
+      }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-  applyTheme();
-  applySiteContentAndMedia();
+      applyTheme();
+      bindAllEvents();
+      setupRealtimeReactionsSubscription();
 
-  const { data: sessionData } = await supabaseClient.auth.getSession();
+      await Promise.all([
+        loadSiteSettingsFromSupabase(),
+        loadQuestionsFromSupabase(),
+        loadEditorialDirectoryFromSupabase()
+      ]);
 
-  if (sessionData.session) {
-    supabaseSession = sessionData.session;
-    supabaseUser = sessionData.session.user;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      await syncAuthSessionState(session);
 
-    const { data: profile, error } = await supabaseClient
-      .from('profiles')
-      .select('id, username, mc_nick, staff_role, staff_subtitle, staff_active, approval_status')
-      .eq('id', supabaseUser.id)
-      .single();
-
-    if (!error && profile && profile.staff_active && profile.approval_status === 'approved') {
-      state.sessionStaff = {
-        id: profile.id,
-        username: profile.username,
-        mcNick: profile.mc_nick,
-        role: profile.staff_role,
-        subtitle: profile.staff_subtitle,
-        active: profile.staff_active
-      };
-    } else {
-      await supabaseClient.auth.signOut();
-      supabaseSession = null;
-      supabaseUser = null;
-      state.sessionStaff = null;
-    }
-  } else {
-    state.sessionStaff = null;
-  }
-
-  updateAuthUI();
-  bindAllEvents();
-  renderNewsGrid();
-});
+      supabaseClient.auth.onAuthStateChange(async (_event, newSession) => {
+        await syncAuthSessionState(newSession);
+      });
+    });
   </script>
 </body>
 </html>
