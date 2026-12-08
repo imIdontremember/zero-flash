@@ -1301,13 +1301,7 @@
       pendingCitizenEmail: null
     };
 
-    // Migra automaticamente l'account direttore predefinito se presente con vecchie credenziali
-    const legacyDir = state.staff.find(s => s.id === 'st-dir' && s.username === 'Direttore' && s.password === 'password123');
-    if (legacyDir) {
-      legacyDir.username = '_imIdontremember';
-      legacyDir.password = 'dirzeroflash2026';
-      saveJSON(STORAGE_KEYS.STAFF, state.staff);
-    }
+    
 
     const ROLE_LABELS = {
       direttore: 'Direttore',
