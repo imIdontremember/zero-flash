@@ -1700,7 +1700,7 @@
     function setupRealtimeReactionsSubscription() {
       if (reactionRealtimeChannel) return;
       reactionRealtimeChannel = supabaseClient
-        .channel('zf-reaction-totals')
+        .channel('zf-live-sync')
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'news_reaction_totals' },
@@ -1719,6 +1719,28 @@
             if (state.currentView === 'article' && state.activeArticleId === art.id) {
               renderArticleInteractions(art);
             }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'news' },
+          async () => {
+            await loadNewsAndInteractionsFromSupabase();
+            if (state.currentView === 'article' && state.activeArticleId) {
+              const stillExists = state.news.find(n => n.id === state.activeArticleId);
+              if (stillExists) {
+                openArticleView(stillExists.id);
+              } else {
+                switchView('home');
+              }
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'news_comments' },
+          async () => {
+            await loadNewsAndInteractionsFromSupabase();
           }
         )
         .subscribe();
