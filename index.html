@@ -137,8 +137,8 @@
 
   <!-- 2. HERO BANNER -->
   <section class="hero-grid-pattern relative w-full text-white overflow-hidden">
-    <img id="heroUploadedImg" src="2026-12-06_15.30.37.jpg" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none" />
-    <div class="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#0D1117]/45 to-transparent pointer-events-none"></div>
+    <img id="heroUploadedImg" src="2026-12-06_15.30.37.png" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
+    <div class="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#0D1117]/40 to-transparent pointer-events-none"></div>
 
     <div class="relative max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-10 sm:pb-14 min-h-[320px] sm:min-h-[400px] flex flex-col justify-between">
       <div class="flex justify-end">
@@ -1084,7 +1084,7 @@
         footerDraftNote: 'Edizione Ufficiale — Informazione della community ZeroCity.'
       },
       media: {
-        heroImg: '2026-12-06_15.30.37.jpg',
+        heroImg: '2026-12-06_15.30.37.png',
         logoImg: 'Logo Minecraft Zero Flash News.png',
         parlamentoImg: 'photo_2026-12-08_01-12-07.jpg',
         governoImg: '2026-12-08_01.20.20.jpg'
@@ -1111,11 +1111,15 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
+          const mergedMedia = { ...DEFAULT_STATE.media, ...(parsed.media || {}) };
+          if (mergedMedia.heroImg === '2026-12-06_15.30.37.jpg') {
+            mergedMedia.heroImg = '2026-12-06_15.30.37.png';
+          }
           return syncUsersWithOrganigramma({
             ...DEFAULT_STATE,
             ...parsed,
             siteContent: { ...DEFAULT_STATE.siteContent, ...(parsed.siteContent || {}) },
-            media: { ...DEFAULT_STATE.media, ...(parsed.media || {}) }
+            media: mergedMedia
           });
         }
       } catch (e) {
@@ -1205,7 +1209,7 @@
         `Ultim'ora: ${appState.siteContent.breakingVisible ? 'ON' : 'OFF'}`;
 
       const heroImg = document.getElementById('heroUploadedImg');
-      heroImg.src = appState.media.heroImg || '2026-12-06_15.30.37.jpg';
+      heroImg.src = appState.media.heroImg || '2026-12-06_15.30.37.png';
       heroImg.onerror = () => heroImg.classList.add('hidden');
       heroImg.onload = () => heroImg.classList.remove('hidden');
 
@@ -1327,21 +1331,36 @@
         const showDirectCatUpload = isSiteEditMode && isDirettoreUser(currentUser) && isLockedCat;
         return `
           <article data-open-article="${art.id}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white transition-all flex flex-col cursor-pointer overflow-hidden">
-            <div class="card-grid-pattern relative h-48 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden">
-              ${imgMeta.src ? `
+            ${imgMeta.src ? `
+              <div class="card-grid-pattern relative h-48 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden">
                 <img src="${imgMeta.src}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgMeta.isGoverno ? 'governo-bright' : ''}" />
-              ` : `
-                <div class="text-center px-4">
-                  <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#6B7280] block">${escapeHtml(art.category)}</span>
-                  <span class="font-serif italic text-xs text-[#9CA3AF] mt-1 block">ZERO FLASH • ZEROCITY</span>
+                ${showDirectCatUpload ? `
+                  <button type="button" data-upload-target="cat-${art.category}" class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase shadow-md cursor-pointer">
+                    📷 Cambia Foto ${escapeHtml(art.category)}
+                  </button>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="hero-grid-pattern relative h-48 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark p-5 sm:p-6 flex flex-col justify-between overflow-hidden text-white">
+                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-editorial-red"></div>
+                <div class="flex items-center justify-between gap-2 pl-2">
+                  <span class="px-2 py-0.5 bg-editorial-red text-white font-mono font-bold text-[10px] tracking-[0.16em] uppercase">${escapeHtml(art.category)}</span>
+                  <span class="font-mono text-[10px] tracking-[0.18em] text-white/60 uppercase">FLASH REPORT</span>
                 </div>
-              `}
-              ${showDirectCatUpload ? `
-                <button type="button" data-upload-target="cat-${art.category}" class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase shadow-md cursor-pointer">
-                  📷 Cambia Foto ${escapeHtml(art.category)}
-                </button>
-              ` : ''}
-            </div>
+                <div class="pl-2 my-auto">
+                  <div class="font-sans font-black text-2xl sm:text-[1.7rem] tracking-tight leading-none text-white/95 uppercase group-hover:text-editorial-red transition-colors">
+                    ZERO FLASH
+                  </div>
+                  <div class="mt-1.5 font-serif italic text-xs text-white/70 line-clamp-1">
+                    Edizione Ufficiale • Cronache da ZeroCity
+                  </div>
+                </div>
+                <div class="pl-2 pt-2 border-t border-white/10 flex items-center justify-between font-mono text-[10px] text-white/55">
+                  <span>DISPACIO REDAZIONALE</span>
+                  <span>ZEROCITY</span>
+                </div>
+              </div>
+            `}
             <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -1378,12 +1397,24 @@
       const imgContainer = document.getElementById('artViewImageContainer');
       const imgMeta = getArticleImageMeta(art);
       if (imgMeta.src) {
+        imgContainer.className = 'card-grid-pattern relative w-full h-64 sm:h-[420px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden';
         imgContainer.innerHTML = `<img src="${imgMeta.src}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover ${imgMeta.isGoverno ? 'governo-bright' : ''}" />`;
       } else {
+        imgContainer.className = 'hero-grid-pattern relative w-full py-10 sm:py-14 px-6 sm:px-10 border-y border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden text-white';
         imgContainer.innerHTML = `
-          <div class="text-center p-6">
-            <span class="font-mono text-xs uppercase tracking-[0.25em] text-[#6B7280] block">${escapeHtml(art.category)}</span>
-            <span class="font-serif italic text-sm text-[#9CA3AF] mt-1 block">ZERO FLASH — Edizione Ufficiale</span>
+          <div class="absolute left-0 top-0 bottom-0 w-2 bg-editorial-red"></div>
+          <div class="max-w-2xl pl-3 space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-editorial-red text-white font-mono font-bold text-[10.5px] tracking-[0.18em] uppercase">
+              <span>${escapeHtml(art.category)}</span>
+              <span>•</span>
+              <span>EDIZIONE UFFICIALE</span>
+            </div>
+            <div class="font-sans font-black text-3xl sm:text-4xl tracking-tight uppercase text-white">
+              ZERO FLASH — ZEROCITY
+            </div>
+            <p class="font-serif italic text-sm sm:text-base text-white/75">
+              Dispaccio redazionale verificato a cura della redazione di Zero Flash.
+            </p>
           </div>
         `;
       }
