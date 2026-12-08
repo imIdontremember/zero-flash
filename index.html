@@ -2956,23 +2956,60 @@
       });
       document.getElementById('closeLoginModalBtn').addEventListener('click', () => loginModal.classList.add('hidden'));
 
-      document.getElementById('loginForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const u = document.getElementById('loginUsername').value.trim();
-        const p = document.getElementById('loginPassword').value;
-        const found = state.staff.find(s => s.username.toLowerCase() === u.toLowerCase() && s.password === p && s.active !== false);
-        if (!found) {
-          const err = document.getElementById('loginErrorMsg');
-          err.textContent = 'Username o password non corretti.';
-          err.classList.remove('hidden');
-          return;
-        }
-        state.sessionStaff = found;
-        saveJSON(STORAGE_KEYS.SESSION_STAFF, found);
-        loginModal.classList.add('hidden');
-        updateAuthUI();
-        openDashboardModal('publish');
-      });
+      document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const u = document.getElementById('loginUsername').value.trim();
+  const p = document.getElementById('loginPassword').value;
+
+  const err = document.getElementById('loginErrorMsg');
+  err.classList.add('hidden');
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('staff-login', {
+      body: { username: u, password: p }
+    });
+
+    if (error || !data?.session) {
+      throw new Error('Username o password non corretti.');
+    }
+
+    const { error: sessionError } = await supabaseClient.auth.setSession(data.session);
+
+    if (sessionError) throw sessionError;
+
+    const { data: profile, error: profileError } = await supabaseClient
+      .from('profiles')
+      .select('id, username, mc_nick, staff_role, staff_subtitle, staff_active, approval_status')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError || !profile || !profile.staff_active || profile.approval_status !== 'approved') {
+      await supabaseClient.auth.signOut();
+      throw new Error('Account staff non autorizzato.');
+    }
+
+    supabaseSession = data.session;
+    supabaseUser = data.user;
+
+    state.sessionStaff = {
+      id: profile.id,
+      username: profile.username,
+      mcNick: profile.mc_nick,
+      role: profile.staff_role,
+      subtitle: profile.staff_subtitle,
+      active: profile.staff_active
+    };
+
+    loginModal.classList.add('hidden');
+    updateAuthUI();
+    openDashboardModal('publish');
+
+  } catch (error) {
+    err.textContent = error.message || 'Errore durante l’accesso.';
+    err.classList.remove('hidden');
+  }
+});
 
       document.getElementById('openDashboardBtn').addEventListener('click', () => openDashboardModal('publish'));
       document.getElementById('closeDashboardBtn').addEventListener('click', () => document.getElementById('dashboardModal').classList.add('hidden'));
