@@ -119,6 +119,10 @@
           <span id="pendingCountPill" class="hidden px-1.5 py-0.2 rounded-full bg-editorial-red text-white text-[10px]">0</span>
         </button>
 
+        <button id="citizenAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-editorial-red/10 border border-editorial-red/40 text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] font-semibold cursor-pointer">
+          <span id="citizenAuthBtnLabel">Accedi / Registrati</span>
+        </button>
+
         <button id="staffAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/90 dark:bg-[#141922] hover:border-editorial-red font-mono text-[11px] cursor-pointer">
           <span id="staffAuthBtnLabel">Accesso Redazione</span>
         </button>
@@ -313,6 +317,33 @@
 
       <div id="artViewImageContainer" class="card-grid-pattern relative w-full h-64 sm:h-[420px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden"></div>
       <div id="artViewBody" class="p-6 sm:p-10 space-y-5 text-[16px] leading-[1.8]"></div>
+
+      <!-- SEZIONE INTERAZIONE LETTORI: REAZIONI (MAX 1) & COMMENTI (MAX 1) -->
+      <div class="border-t border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 bg-editorial-cream/40 dark:bg-[#12161F]/70 space-y-8">
+        <!-- Reazioni (max 1 per utente) -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-editorial-red">REAZIONI DEI LETTORI (MAX 1 PER UTENTE)</span>
+            <span id="artReactionsTotalLabel" class="font-mono text-[11px] text-[#6B7280]">0 reazioni</span>
+          </div>
+          <div id="artReactionsBar" class="flex flex-wrap gap-2.5"></div>
+          <p id="artReactionAuthHint" class="mt-2 font-mono text-[11px] text-[#6B7280]"></p>
+        </div>
+
+        <!-- Commenti (max 1 per utente) -->
+        <div class="pt-6 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-editorial-red">COMMENTI CITTADINI (MAX 1 PER UTENTE)</span>
+              <h3 class="font-serif font-bold text-2xl mt-0.5">Discussione sull'articolo</h3>
+            </div>
+            <span id="artCommentsCountLabel" class="font-mono text-xs text-[#6B7280]">0 commenti</span>
+          </div>
+
+          <div id="artCommentComposerBox"></div>
+          <div id="artCommentsList" class="space-y-3.5"></div>
+        </div>
+      </div>
     </article>
   </section>
 
@@ -445,6 +476,11 @@
         La tua candidatura è stata trasmessa alla Direzione. Se accettata, verrà creato il tuo profilo redazionale.
       </div>
 
+      <div id="applyAlreadySubmittedBox" class="hidden mb-6 p-4 border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200 text-sm">
+        <strong class="font-mono uppercase text-xs block mb-1">Hai già inviato una candidatura</strong>
+        Per evitare spam è consentita una sola candidatura per utente. Se hai commesso un errore, chiedi al Direttore di sbloccarti per rifarla.
+      </div>
+
       <form id="staffApplicationForm" class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
@@ -460,7 +496,7 @@
         <div id="dynamicApplicationQuestionsContainer" class="space-y-5 pt-2"></div>
 
         <div class="pt-3 flex items-center justify-between flex-wrap gap-4 border-t border-editorial-borderLight dark:border-editorial-borderDark">
-          <span class="font-mono text-[11px] text-[#6B7280]">* Campi obbligatori</span>
+          <span class="font-mono text-[11px] text-[#6B7280]">* Campi obbligatori • Massimo 1 candidatura per utente</span>
           <button type="submit" class="px-6 py-3 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase tracking-widest cursor-pointer">
             Invia Candidatura
           </button>
@@ -504,6 +540,9 @@
       </button>
       <button type="button" data-dash-tab="applications" class="dash-tab-btn hidden px-4 py-2 font-mono text-xs uppercase tracking-wider border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard cursor-pointer">
         📋 Candidature Staff <span id="tabAppsCount" class="ml-1 px-1.5 bg-neutral-700 text-white text-[10px]">0</span>
+      </button>
+      <button type="button" data-dash-tab="citizenUsers" class="dash-tab-btn hidden px-4 py-2 font-mono text-xs uppercase tracking-wider border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard cursor-pointer">
+        👤 Approva Utenti <span id="tabCitizensCount" class="ml-1 px-1.5 bg-editorial-red text-white text-[10px]">0</span>
       </button>
       <button type="button" data-dash-tab="teamManage" class="dash-tab-btn hidden px-4 py-2 font-mono text-xs uppercase tracking-wider border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard cursor-pointer">
         🛡 Gestione Staff & Permessi
@@ -693,6 +732,48 @@
       </div>
     </div>
 
+    <!-- TAB 3B: APPROVAZIONE PROFILI UTENTI & CONFIG EMAIL (SOLO DIRETTORE) -->
+    <div id="tabPanel-citizenUsers" class="dash-panel hidden space-y-8">
+      <div class="bg-white dark:bg-editorial-darkCard border-2 border-editorial-red/50 p-6 sm:p-8">
+        <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-5">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red font-bold">ESCLUSIVA DIRETTORE • VERIFICA EMAIL REALE (OPZIONALE)</span>
+          <h3 class="font-serif font-bold text-2xl mt-0.5">Invio Automatico Codice Email (EmailJS)</h3>
+          <p class="text-xs text-[#6B7280] mt-1">
+            Su GitHub Pages (sito statico) il codice di verifica email funziona subito in modalità simulazione istantanea. Se vuoi che il codice venga recapitato davvero nella casella email degli utenti, crea un account gratuito su <strong>emailjs.com</strong> con la tua email e inserisci qui i 3 codici.
+          </p>
+        </div>
+        <form id="emailJsConfigForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-mono text-[10.5px] uppercase mb-1">EmailJS Public Key</label>
+            <input type="text" id="ejsPublicKeyInput" placeholder="Es. user_xxxxxxxxx" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10.5px] uppercase mb-1">Service ID</label>
+            <input type="text" id="ejsServiceIdInput" placeholder="Es. service_xxxxxxx" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10.5px] uppercase mb-1">Template ID (variabili: to_email, to_name, code)</label>
+            <input type="text" id="ejsTemplateIdInput" placeholder="Es. template_xxxxxxx" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+          </div>
+          <div class="sm:col-span-3 flex items-center justify-between pt-1">
+            <span id="ejsStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Modalità attuale: Codice su schermo (Nessun EmailJS configurato)</span>
+            <button type="submit" class="px-4 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase cursor-pointer">
+              Salva Configurazione Email
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-8">
+        <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark pb-4 mb-6">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red font-bold">MODERAZIONE ISCRIZIONI CITTADINI</span>
+          <h3 class="font-serif font-bold text-2xl mt-0.5">Profili Utenti Registrati</h3>
+          <p class="text-xs text-[#6B7280] mt-1">Solo gli utenti con email verificata e approvati da te possono reagire e commentare le notizie.</p>
+        </div>
+        <div id="citizenUsersListContainer" class="space-y-3.5"></div>
+      </div>
+    </div>
+
     <!-- TAB 4: GESTIONE STAFF & PERMESSI (SOLO DIRETTORE) -->
     <div id="tabPanel-teamManage" class="dash-panel hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -822,6 +903,126 @@
             Accedi all'Area Redazione
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE PROFILO CITTADINO / LETTORE (LOGIN, REGISTRAZIONE CON CODICE EMAIL & PROFILO) -->
+  <div id="citizenModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white dark:bg-[#161B24] border border-editorial-borderLight dark:border-editorial-borderDark shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-[#0D1117] text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-editorial-red block">PROFILO CITTADINO ZEROCITY</span>
+          <h3 id="citizenModalHeaderTitle" class="font-serif font-bold text-xl mt-0.5">Accedi o Registrati</h3>
+        </div>
+        <button id="closeCitizenModalBtn" type="button" class="w-8 h-8 rounded-full border border-white/25 flex items-center justify-center text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <!-- Switch Login / Registrazione (visibile solo se non loggato) -->
+        <div id="citizenAuthTabsRow" class="grid grid-cols-2 border border-editorial-borderLight dark:border-editorial-borderDark">
+          <button type="button" id="showCitizenLoginTabBtn" class="py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer">
+            Accedi
+          </button>
+          <button type="button" id="showCitizenRegisterTabBtn" class="py-2 font-mono text-xs font-bold uppercase bg-editorial-cream dark:bg-[#12161F] cursor-pointer">
+            Registrati
+          </button>
+        </div>
+
+        <div id="citizenFeedbackBanner" class="hidden p-3 border-l-4 text-xs font-mono"></div>
+
+        <!-- FORM LOGIN CITTADINO -->
+        <form id="citizenLoginForm" class="space-y-3.5">
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Email o Nick Minecraft *</label>
+            <input type="text" id="citLoginIdentifier" required placeholder="es. mario@email.it oppure Mario_MC" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Password *</label>
+            <input type="password" id="citLoginPassword" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-widest cursor-pointer">
+            Entra nel tuo Profilo
+          </button>
+        </form>
+
+        <!-- FORM REGISTRAZIONE CITTADINO (STEP 1) -->
+        <form id="citizenRegisterForm" class="hidden space-y-3.5">
+          <!-- Campo honeypot anti-bot -->
+          <input type="text" id="citHoneypot" tabindex="-1" autocomplete="off" class="hidden" />
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Email *</label>
+            <input type="email" id="citRegEmail" required placeholder="tuaemail@esempio.it" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Nome Utente Minecraft *</label>
+            <input type="text" id="citRegMcNick" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Es. Steve_MC" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Password *</label>
+            <input type="password" id="citRegPassword" required minlength="5" placeholder="Minimo 5 caratteri" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+          </div>
+          <p class="font-mono text-[10.5px] text-[#6B7280]">
+            1 account per giocatore/email. Dopo la conferma del codice email, il Direttore approverà il profilo.
+          </p>
+          <button type="submit" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase tracking-widest cursor-pointer">
+            Invia Codice di Verifica Email
+          </button>
+        </form>
+
+        <!-- STEP 2: CONFERMA CODICE EMAIL -->
+        <form id="citizenVerifyCodeForm" class="hidden space-y-3.5">
+          <div id="citSimulatedCodeHint" class="p-3 bg-amber-500/15 border border-amber-500/40 font-mono text-xs"></div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase mb-1">Codice di verifica a 6 cifre *</label>
+            <input type="text" id="citVerifyCodeInput" required maxlength="6" placeholder="123456" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-center text-lg tracking-[0.35em] font-mono font-bold" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="citResendCodeBtn" class="px-3 py-2 border font-mono text-[10px] uppercase cursor-pointer">Reinvia Codice</button>
+            <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
+              Conferma Email
+            </button>
+          </div>
+        </form>
+
+        <!-- SCHEDA PROFILO CITTADINO LOGGATO -->
+        <div id="citizenProfileCard" class="hidden space-y-4">
+          <div class="flex items-center gap-3.5 p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#12161F]">
+            <img id="citProfileAvatarImg" src="" alt="" class="w-14 h-14 rounded-lg bg-[#1F2937] object-cover" />
+            <div class="min-w-0 flex-1">
+              <div id="citProfileMcNick" class="font-bold text-lg truncate"></div>
+              <div id="citProfileEmail" class="font-mono text-xs text-[#6B7280] truncate"></div>
+              <span id="citProfileStatusBadge" class="inline-block mt-1.5 px-2 py-0.5 font-mono text-[10px] font-bold uppercase"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+            <div class="p-2.5 border border-editorial-borderLight dark:border-editorial-borderDark">
+              <div id="citStatReactions" class="font-bold text-base text-editorial-red">0</div>
+              <div class="text-[10px] text-[#6B7280]">REAZIONI</div>
+            </div>
+            <div class="p-2.5 border border-editorial-borderLight dark:border-editorial-borderDark">
+              <div id="citStatComments" class="font-bold text-base text-editorial-red">0</div>
+              <div class="text-[10px] text-[#6B7280]">COMMENTI</div>
+            </div>
+            <div class="p-2.5 border border-editorial-borderLight dark:border-editorial-borderDark">
+              <div id="citStatApp" class="font-bold text-base text-editorial-red">0/1</div>
+              <div class="text-[10px] text-[#6B7280]">CANDIDATURA</div>
+            </div>
+          </div>
+
+          <form id="citizenChangePwdForm" class="pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-2.5">
+            <label class="block font-mono text-[10.5px] uppercase">Cambia Password Profilo</label>
+            <div class="flex gap-2">
+              <input type="text" id="citNewPwdInput" required minlength="5" placeholder="Nuova password..." class="flex-1 px-3 py-2 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+              <button type="submit" class="px-3.5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">Aggiorna</button>
+            </div>
+          </form>
+
+          <button id="citizenLogoutBtn" type="button" class="w-full py-2.5 bg-editorial-red text-white font-mono text-xs font-bold uppercase tracking-widest cursor-pointer">
+            Esci dal Profilo
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -971,6 +1172,8 @@
   <script>
     const STORAGE_KEY = 'zeroflash_v4_clean';
     const SESSION_KEY = 'zeroflash_v4_session_uid';
+    const CITIZEN_SESSION_KEY = 'zeroflash_v4_citizen_uid';
+    const APPLY_LOCK_KEY = 'zeroflash_v4_applied_lock';
     const CATEGORIES = ['PARLAMENTO', 'GOVERNO', 'ECONOMIA', 'AZIENDE', 'ELEZIONI', 'GIUSTIZIA', 'CRONACA'];
     const LOCKED_PHOTO_CATEGORIES = ['PARLAMENTO', 'GOVERNO'];
     const ROLE_HIERARCHY = ['direttore', 'vicedirettore', 'responsabile', 'giornalista'];
@@ -1081,12 +1284,21 @@
           customImage: ''
         }
       ],
+      citizens: [],
+      articleReactions: {},
+      articleComments: {},
+      emailJsConfig: {
+        publicKey: '',
+        serviceId: '',
+        templateId: ''
+      },
       applicationQuestions: [
         { id: 'q_1', label: 'Quanti anni hai e qual è la tua disponibilità oraria settimanale?' },
         { id: 'q_2', label: 'Hai già avuto esperienze come giornalista o staff in altre community?' },
         { id: 'q_3', label: 'Quale categoria vorresti seguire maggiormente (Parlamento, Governo, Cronaca, ecc.) e perché?' }
       ],
       applications: [],
+      allowedRetakeApplicants: [],
       siteContent: {
         topDate: 'Martedì 8 Dicembre 2026',
         mastheadTitle: 'ZERO FLASH',
@@ -1118,6 +1330,10 @@
     function syncUsersWithOrganigramma(stateObj) {
       if (!Array.isArray(stateObj.users)) stateObj.users = [];
       if (!Array.isArray(stateObj.extraRedazioneMembers)) stateObj.extraRedazioneMembers = [];
+      if (!Array.isArray(stateObj.citizens)) stateObj.citizens = [];
+      if (!stateObj.articleReactions || typeof stateObj.articleReactions !== 'object') stateObj.articleReactions = {};
+      if (!stateObj.articleComments || typeof stateObj.articleComments !== 'object') stateObj.articleComments = {};
+      if (!stateObj.emailJsConfig) stateObj.emailJsConfig = { publicKey: '', serviceId: '', templateId: '' };
       stateObj.users.forEach(u => {
         if (!u.mcNick) u.mcNick = u.displayName || u.username;
         if (u.subtitle === undefined) u.subtitle = ROLE_LABELS[u.role] || 'Staff';
@@ -1142,6 +1358,8 @@
           return syncUsersWithOrganigramma({
             ...DEFAULT_STATE,
             ...parsed,
+            applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+            allowedRetakeApplicants: Array.isArray(parsed.allowedRetakeApplicants) ? parsed.allowedRetakeApplicants : [],
             siteContent: { ...DEFAULT_STATE.siteContent, ...(parsed.siteContent || {}) },
             media: mergedMedia
           });
@@ -1154,6 +1372,8 @@
 
     let appState = loadState();
     let currentUser = restoreSavedSession();
+    let currentCitizen = restoreSavedCitizenSession();
+    let pendingVerifyCitizenId = null;
     let currentView = 'home';
     let currentFilter = 'ALL';
     let currentSearch = '';
@@ -1181,6 +1401,52 @@
       } catch (e) {
         return null;
       }
+    }
+
+    function persistCitizenSession(citObj) {
+      try {
+        if (citObj && citObj.id) {
+          localStorage.setItem(CITIZEN_SESSION_KEY, citObj.id);
+        } else {
+          localStorage.removeItem(CITIZEN_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function restoreSavedCitizenSession() {
+      try {
+        const savedCid = localStorage.getItem(CITIZEN_SESSION_KEY);
+        if (!savedCid) return null;
+        return (appState.citizens || []).find(c => c.id === savedCid) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Restituisce l'attore attivo per reazioni, commenti e candidature (Staff oppure Cittadino approvato)
+    function getActiveInteractor() {
+      if (currentUser) {
+        return {
+          uid: 'staff_' + currentUser.id,
+          mcNick: currentUser.mcNick || currentUser.displayName,
+          roleLabel: ROLE_LABELS[currentUser.role],
+          isStaff: true,
+          canInteract: true
+        };
+      }
+      if (currentCitizen) {
+        const fresh = appState.citizens.find(c => c.id === currentCitizen.id) || currentCitizen;
+        return {
+          uid: 'cit_' + fresh.id,
+          mcNick: fresh.mcNick,
+          roleLabel: 'Cittadino ZeroCity',
+          isStaff: false,
+          canInteract: fresh.emailVerified && fresh.status === 'approved',
+          emailVerified: fresh.emailVerified,
+          status: fresh.status
+        };
+      }
+      return null;
     }
 
     function saveState() {
@@ -1236,9 +1502,34 @@
       return user && user.role === 'direttore';
     }
 
-    // =========================================================================
-    // APPLICAZIONE CONTENUTI & MEDIA
-    // =========================================================================
+    function getMinecraftAvatarUrl(mcNick, customAvatar) {
+      if (customAvatar) return customAvatar;
+      const clean = encodeURIComponent(String(mcNick || 'Steve').trim());
+      return `https://mc-heads.net/avatar/${clean}/64`;
+    }
+
+    function getFallbackAvatarSvg(mcNick) {
+      const initial = escapeHtml(String(mcNick || 'Z').charAt(0).toUpperCase());
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#C81E1E"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="28">${initial}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function getCategoryCoverHtml(art) {
+      const cat = art.category;
+      if (cat === 'PARLAMENTO') {
+        const src = escapeHtml(appState.media.parlamentoImg || 'photo_2026-12-08_01-12-07.jpg');
+        return `<img src="${src}" alt="Parlamento" class="w-full h-full object-cover" />`;
+      }
+      if (cat === 'GOVERNO') {
+        const src = escapeHtml(appState.media.governoImg || '2026-12-08_01.20.20.jpg');
+        return `<img src="${src}" alt="Governo" class="w-full h-full object-cover governo-bright" />`;
+      }
+      if (art.customImage) {
+        return `<img src="${escapeHtml(art.customImage)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover" />`;
+      }
+      return '';
+    }
+
     function applySiteContentAndMedia() {
       document.querySelectorAll('[data-editable-key]').forEach(el => {
         const key = el.getAttribute('data-editable-key');
@@ -1248,57 +1539,61 @@
       });
 
       const breakingBar = document.getElementById('breakingNewsBar');
-      breakingBar.classList.toggle('hidden', !appState.siteContent.breakingVisible);
-      document.getElementById('toggleBreakingBannerBtn').textContent =
-        `Ultim'ora: ${appState.siteContent.breakingVisible ? 'ON' : 'OFF'}`;
+      const isBreakingVisible = appState.siteContent.breakingVisible !== false;
+      breakingBar.classList.toggle('hidden', !isBreakingVisible);
+      document.getElementById('toggleBreakingBannerBtn').textContent = `Ultim'ora: ${isBreakingVisible ? 'ON' : 'OFF'}`;
 
       const heroImg = document.getElementById('heroUploadedImg');
-      heroImg.src = appState.media.heroImg || '2026-12-06_15.30.37.png';
-      heroImg.onerror = () => heroImg.classList.add('hidden');
-      heroImg.onload = () => heroImg.classList.remove('hidden');
+      if (heroImg && appState.media.heroImg) {
+        heroImg.src = appState.media.heroImg;
+      }
 
       const logoImg = document.getElementById('logoUploadedImg');
       const logoFallback = document.getElementById('logoFallbackBadge');
-      logoImg.src = appState.media.logoImg || 'Logo Minecraft Zero Flash News.png';
-      logoImg.onerror = () => {
-        logoImg.classList.add('hidden');
-        logoFallback.classList.remove('hidden');
-      };
-      logoImg.onload = () => {
+      if (logoImg && appState.media.logoImg) {
+        logoImg.src = appState.media.logoImg;
         logoImg.classList.remove('hidden');
         logoFallback.classList.add('hidden');
-      };
+        logoImg.onerror = () => {
+          logoImg.classList.add('hidden');
+          logoFallback.classList.remove('hidden');
+        };
+      }
 
-      document.getElementById('previewParlamentoImg').src = appState.media.parlamentoImg || 'photo_2026-12-08_01-12-07.jpg';
-      document.getElementById('previewGovernoImg').src = appState.media.governoImg || '2026-12-08_01.20.20.jpg';
-      const dashParl = document.getElementById('dashPreviewParlamentoImg');
-      const dashGov = document.getElementById('dashPreviewGovernoImg');
-      if (dashParl) dashParl.src = appState.media.parlamentoImg || 'photo_2026-12-08_01-12-07.jpg';
-      if (dashGov) dashGov.src = appState.media.governoImg || '2026-12-08_01.20.20.jpg';
+      const parlSrc = appState.media.parlamentoImg || 'photo_2026-12-08_01-12-07.jpg';
+      const govSrc = appState.media.governoImg || '2026-12-08_01.20.20.jpg';
+      ['previewParlamentoImg', 'dashPreviewParlamentoImg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = parlSrc;
+      });
+      ['previewGovernoImg', 'dashPreviewGovernoImg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = govSrc;
+      });
     }
 
-    // =========================================================================
-    // NAVIGAZIONE TRA LE VISTE
-    // =========================================================================
     function switchView(viewName) {
       currentView = viewName;
       ['homeView', 'articleView', 'redazioneView', 'chisiamoView', 'applyView', 'dashboardView'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
       });
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const target = btn.getAttribute('data-nav-target');
-        const active =
-          (viewName === 'home' && (target === 'home' || target === 'latest' || target === 'archive')) ||
-          target === viewName;
-        btn.classList.toggle('text-editorial-red', active && (target === viewName || (viewName === 'home' && target === 'home')));
-        btn.classList.toggle('font-semibold', active && (target === viewName || (viewName === 'home' && target === 'home')));
-        btn.classList.toggle('border-editorial-red', active && (target === viewName || (viewName === 'home' && target === 'home')));
-        btn.classList.toggle('border-transparent', !(active && (target === viewName || (viewName === 'home' && target === 'home'))));
+        const active = (target === viewName) || ((viewName === 'home' || viewName === 'latest' || viewName === 'archive') && target === 'home' && viewName === 'home');
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-editorial-red', active);
+        btn.classList.toggle('border-editorial-red', active);
+        btn.classList.toggle('border-transparent', !active);
       });
 
-      if (viewName === 'home') {
+      if (viewName === 'home' || viewName === 'latest' || viewName === 'archive') {
         document.getElementById('homeView').classList.remove('hidden');
+        const heading = document.getElementById('sectionHeading');
+        if (viewName === 'latest') heading.textContent = 'Ultime notizie';
+        else if (viewName === 'archive') heading.textContent = 'Archivio Completo';
+        else heading.textContent = appState.siteContent.sectionTitle || 'Notizie';
         renderNewsCards();
       } else if (viewName === 'article') {
         document.getElementById('articleView').classList.remove('hidden');
@@ -1312,7 +1607,6 @@
         renderPublicApplicationForm();
       } else if (viewName === 'dashboard') {
         if (!currentUser) {
-          document.getElementById('loginModal').classList.remove('hidden');
           switchView('home');
           return;
         }
@@ -1322,94 +1616,105 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // GRIGLIA NOTIZIE & PAGINA ARTICOLO COMPLETO
-    // =========================================================================
-    function getArticleImageMeta(article) {
-      if (article.category === 'PARLAMENTO') {
-        return { src: appState.media.parlamentoImg || 'photo_2026-12-08_01-12-07.jpg', isGoverno: false };
-      }
-      if (article.category === 'GOVERNO') {
-        return { src: appState.media.governoImg || '2026-12-08_01.20.20.jpg', isGoverno: true };
-      }
-      return { src: article.customImage || '', isGoverno: false };
-    }
-
     function renderNewsCards() {
       const grid = document.getElementById('newsGrid');
       const filterBadge = document.getElementById('activeFilterBadge');
       const filterText = document.getElementById('activeFilterText');
 
-      let approved = appState.articles.filter(a => a.status === 'approved');
       if (currentFilter !== 'ALL') {
-        approved = approved.filter(a => a.category === currentFilter);
-        filterText.textContent = currentFilter;
         filterBadge.classList.remove('hidden');
         filterBadge.classList.add('inline-flex');
+        filterText.textContent = currentFilter;
       } else {
         filterBadge.classList.add('hidden');
-        filterBadge.classList.remove('inline-flex');
       }
 
-      if (currentSearch.trim()) {
-        const q = currentSearch.trim().toLowerCase();
-        approved = approved.filter(a =>
+      const q = currentSearch.trim().toLowerCase();
+      let list = appState.articles.filter(a => a.status === 'approved');
+      if (currentFilter !== 'ALL') {
+        list = list.filter(a => a.category === currentFilter);
+      }
+      if (q) {
+        list = list.filter(a =>
           a.title.toLowerCase().includes(q) ||
           a.excerpt.toLowerCase().includes(q) ||
           a.category.toLowerCase().includes(q)
         );
       }
+      if (currentView === 'latest') {
+        list = list.slice(0, 6);
+      }
 
-      if (approved.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-14 text-center border border-dashed border-editorial-borderLight dark:border-editorial-borderDark">
-            <p class="font-mono text-xs text-[#6B7280]">Nessun articolo trovato con i filtri selezionati.</p>
-          </div>
-        `;
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-16 text-center font-mono text-xs text-[#6B7280]">Nessuna notizia trovata per i criteri selezionati.</div>`;
         return;
       }
 
-      grid.innerHTML = approved.map(art => {
-        const imgMeta = getArticleImageMeta(art);
-        const isLockedCat = LOCKED_PHOTO_CATEGORIES.includes(art.category);
-        const showDirectCatUpload = isSiteEditMode && isDirettoreUser(currentUser) && isLockedCat;
-        return `
-          <article data-open-article="${art.id}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark ${!imgMeta.src ? 'border-t-[3px] border-t-editorial-red' : ''} hover:border-[#141414] dark:hover:border-white transition-all flex flex-col cursor-pointer overflow-hidden">
-            ${imgMeta.src ? `
-              <div class="card-grid-pattern relative h-48 w-full border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden">
-                <img src="${imgMeta.src}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgMeta.isGoverno ? 'governo-bright' : ''}" />
-                ${showDirectCatUpload ? `
-                  <button type="button" data-upload-target="cat-${art.category}" class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase shadow-md cursor-pointer">
-                    📷 Cambia Foto ${escapeHtml(art.category)}
-                  </button>
-                ` : ''}
-              </div>
-            ` : ''}
-            <div class="p-5 sm:p-6 ${!imgMeta.src ? 'sm:p-7' : ''} flex-1 flex flex-col justify-between">
+      grid.innerHTML = list.map(art => {
+        const coverHtml = getCategoryCoverHtml(art);
+        const hasPhoto = Boolean(coverHtml);
+        const instBtnHtml = (isSiteEditMode && isDirettoreUser(currentUser) && LOCKED_PHOTO_CATEGORIES.includes(art.category))
+          ? `<button type="button" data-upload-target="cat-${art.category}" class="mt-2 px-2.5 py-1 bg-editorial-red text-white font-mono text-[10px] uppercase cursor-pointer">📷 Cambia Foto ${escapeHtml(art.category)}</button>`
+          : '';
+
+        if (!hasPhoto) {
+          return `
+            <article class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark border-t-[3px] border-t-editorial-red flex flex-col justify-between p-6 sm:p-7 hover:shadow-lg transition-shadow">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="font-mono font-bold text-[10.5px] tracking-[0.14em] text-editorial-red uppercase">${escapeHtml(art.category)}</span>
+                  <span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-[0.14em] uppercase">${escapeHtml(art.category)}</span>
                   <span class="font-mono text-[11px] text-[#6B7280]">${escapeHtml(art.date)}</span>
                 </div>
-                <h3 class="font-serif font-bold ${!imgMeta.src ? 'text-2xl leading-[1.22]' : 'text-xl leading-snug'} group-hover:text-editorial-red transition-colors">
+                <h3 data-open-article="${art.id}" class="font-serif font-bold text-2xl leading-[1.2] group-hover:text-editorial-red transition-colors cursor-pointer">
                   ${escapeHtml(art.title)}
                 </h3>
-                <p class="mt-3 text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] ${!imgMeta.src ? 'line-clamp-5' : 'line-clamp-3'}">
+                <p class="mt-3.5 text-sm leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
                   ${escapeHtml(art.excerpt)}
                 </p>
               </div>
-              <div class="mt-6 pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[10.5px] text-[#6B7280]">
-                <span>DI ${escapeHtml(art.author)}</span>
-                <span class="text-editorial-red font-semibold">LEGGI →</span>
+              <div class="mt-6 pt-4 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between">
+                <span class="font-mono text-[10.5px] text-[#6B7280]">di ${escapeHtml(art.author)}</span>
+                <button type="button" data-open-article="${art.id}" class="font-mono text-[11px] font-bold uppercase tracking-wider text-editorial-red hover:underline cursor-pointer">
+                  Leggi →
+                </button>
               </div>
+            </article>
+          `;
+        }
+
+        return `
+          <article class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden flex flex-col justify-between hover:shadow-lg transition-shadow">
+            <div>
+              <div data-open-article="${art.id}" class="relative h-48 w-full bg-neutral-900 overflow-hidden cursor-pointer">
+                ${coverHtml}
+              </div>
+              <div class="p-6">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="px-2 py-0.5 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[10px] tracking-[0.14em] uppercase">${escapeHtml(art.category)}</span>
+                  <span class="font-mono text-[11px] text-[#6B7280]">${escapeHtml(art.date)}</span>
+                </div>
+                <h3 data-open-article="${art.id}" class="font-serif font-bold text-xl leading-[1.22] group-hover:text-editorial-red transition-colors cursor-pointer">
+                  ${escapeHtml(art.title)}
+                </h3>
+                <p class="mt-2.5 text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] line-clamp-3">
+                  ${escapeHtml(art.excerpt)}
+                </p>
+                ${instBtnHtml}
+              </div>
+            </div>
+            <div class="px-6 py-3.5 border-t border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between bg-editorial-cream/40 dark:bg-[#12161F]/50">
+              <span class="font-mono text-[10.5px] text-[#6B7280]">di ${escapeHtml(art.author)}</span>
+              <button type="button" data-open-article="${art.id}" class="font-mono text-[11px] font-bold uppercase tracking-wider text-editorial-red hover:underline cursor-pointer">
+                Leggi →
+              </button>
             </div>
           </article>
         `;
       }).join('');
     }
 
-    function openArticlePage(articleId) {
-      const art = appState.articles.find(a => a.id === articleId);
+    function openArticlePage(artId) {
+      const art = appState.articles.find(a => a.id === artId);
       if (!art) return;
 
       document.getElementById('artViewCategory').textContent = art.category;
@@ -1417,21 +1722,6 @@
       document.getElementById('artViewTitle').textContent = art.title;
       document.getElementById('artViewExcerpt').textContent = art.excerpt;
       document.getElementById('artViewAuthor').textContent = art.author;
-
-      const imgContainer = document.getElementById('artViewImageContainer');
-      const imgMeta = getArticleImageMeta(art);
-      if (imgMeta.src) {
-        imgContainer.className = 'card-grid-pattern relative w-full h-64 sm:h-[420px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden';
-        imgContainer.innerHTML = `<img src="${imgMeta.src}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover ${imgMeta.isGoverno ? 'governo-bright' : ''}" />`;
-      } else {
-        imgContainer.className = 'hidden';
-        imgContainer.innerHTML = '';
-      }
-
-      const paragraphs = art.body.split(/\n+/).filter(Boolean);
-      document.getElementById('artViewBody').innerHTML = paragraphs
-        .map(p => `<p>${escapeHtml(p)}</p>`)
-        .join('');
 
       const quickEditBtn = document.getElementById('quickEditArticleBtn');
       if (canReviewOrEditNews(currentUser)) {
@@ -1441,137 +1731,222 @@
         quickEditBtn.classList.add('hidden');
       }
 
+      const imgContainer = document.getElementById('artViewImageContainer');
+      const coverHtml = getCategoryCoverHtml(art);
+      if (coverHtml) {
+        imgContainer.innerHTML = coverHtml;
+        imgContainer.classList.remove('hidden');
+      } else {
+        imgContainer.innerHTML = '';
+        imgContainer.classList.add('hidden');
+      }
+
+      const bodyContainer = document.getElementById('artViewBody');
+      bodyContainer.innerHTML = art.body
+        .split(/\n+/)
+        .filter(p => p.trim())
+        .map(p => `<p>${escapeHtml(p)}</p>`)
+        .join('');
+
+      renderArticleInteractions(art.id);
       switchView('article');
     }
 
-    // =========================================================================
-    // REDAZIONE (ORGANIGRAMMA AUTO-SINCRONIZZATO + CONTROLLI DIRETTORE)
-    // =========================================================================
-    function getMinecraftAvatarUrl(nick, customAvatar) {
-      if (customAvatar) return customAvatar;
-      const cleanNick = encodeURIComponent((nick || 'Steve').trim());
-      return `https://mc-heads.net/avatar/${cleanNick}/64`;
-    }
+    function renderArticleInteractions(artId) {
+      const actor = getActiveInteractor();
+      const reactionsMap = appState.articleReactions[artId] || {};
+      const userReaction = actor ? reactionsMap[actor.uid] : null;
 
-    function getFallbackAvatarSvg(nick) {
-      const letter = escapeHtml((nick || 'Z').charAt(0).toUpperCase());
-      return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="%23C81E1E"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="monospace" font-weight="bold" font-size="28">${letter}</text></svg>`;
-    }
+      const REACTION_TYPES = [
+        { key: 'like', emoji: '👍', label: 'Approvo' },
+        { key: 'fire', emoji: '🔥', label: 'Interessante' },
+        { key: 'wow', emoji: '😮', label: 'Sorpreso' },
+        { key: 'think', emoji: '🤔', label: 'Rifletto' }
+      ];
 
-    function getCombinedRedazioneList() {
-      const fromUsers = appState.users.map(u => ({
-        id: u.id,
-        source: 'user',
-        mcNick: u.mcNick || u.displayName || u.username,
-        username: u.username,
-        role: u.role,
-        subtitle: u.subtitle || ROLE_LABELS[u.role],
-        customAvatar: u.customAvatar || '',
-        showInRedazione: u.showInRedazione !== false
-      }));
+      const counts = { like: 0, fire: 0, wow: 0, think: 0 };
+      Object.values(reactionsMap).forEach(rk => {
+        if (counts[rk] !== undefined) counts[rk]++;
+      });
+      const totalReacts = Object.values(counts).reduce((a, b) => a + b, 0);
+      document.getElementById('artReactionsTotalLabel').textContent = `${totalReacts} reazioni`;
 
-      const fromExtra = (appState.extraRedazioneMembers || []).map(m => ({
-        id: m.id,
-        source: 'extra',
-        mcNick: m.mcNick,
-        username: null,
-        role: m.role,
-        subtitle: m.subtitle || ROLE_LABELS[m.role],
-        customAvatar: m.customAvatar || '',
-        showInRedazione: m.showInRedazione !== false
-      }));
+      document.getElementById('artReactionsBar').innerHTML = REACTION_TYPES.map(rt => {
+        const isSelected = userReaction === rt.key;
+        return `
+          <button type="button" data-react-art="${artId}:${rt.key}" class="inline-flex items-center gap-2 px-3.5 py-2 border font-mono text-xs cursor-pointer transition-colors ${
+            isSelected
+              ? 'bg-editorial-red text-white border-editorial-red font-bold'
+              : 'bg-white dark:bg-[#161B26] border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red'
+          }">
+            <span>${rt.emoji}</span>
+            <span>${rt.label}</span>
+            <span class="px-1.5 py-0.2 rounded bg-black/10 dark:bg-white/10 text-[10px]">${counts[rt.key]}</span>
+          </button>
+        `;
+      }).join('');
 
-      return [...fromUsers, ...fromExtra];
+      const reactHint = document.getElementById('artReactionAuthHint');
+      if (!actor) {
+        reactHint.innerHTML = `<button type="button" id="openCitFromReactBtn" class="underline text-editorial-red cursor-pointer">Accedi o registrati</button> con un profilo approvato per lasciare la tua reazione.`;
+      } else if (!actor.canInteract) {
+        reactHint.textContent = 'Il tuo profilo è in attesa di verifica email o approvazione del Direttore.';
+      } else {
+        reactHint.textContent = userReaction
+          ? 'Hai già espresso la tua reazione (puoi cambiarla o cliccarla di nuovo per rimuoverla).'
+          : 'Scegli 1 reazione per questo articolo.';
+      }
+
+      const comments = appState.articleComments[artId] || [];
+      document.getElementById('artCommentsCountLabel').textContent = `${comments.length} commenti`;
+
+      const composerBox = document.getElementById('artCommentComposerBox');
+      if (!actor) {
+        composerBox.innerHTML = `
+          <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-[#161B26] font-mono text-xs flex flex-wrap items-center justify-between gap-2">
+            <span>Per commentare devi accedere con il tuo profilo cittadino approvato.</span>
+            <button type="button" id="openCitFromCommentBtn" class="px-3.5 py-1.5 bg-editorial-red text-white font-bold uppercase cursor-pointer">Accedi / Registrati</button>
+          </div>
+        `;
+      } else if (!actor.canInteract) {
+        composerBox.innerHTML = `
+          <div class="p-4 border border-amber-500/40 bg-amber-500/10 font-mono text-xs">
+            Il tuo account (<strong>${escapeHtml(actor.mcNick)}</strong>) è in attesa di verifica email o approvazione del Direttore.
+          </div>
+        `;
+      } else if (comments.some(c => c.uid === actor.uid)) {
+        composerBox.innerHTML = `
+          <div class="p-3.5 border border-emerald-600/40 bg-emerald-600/10 font-mono text-xs">
+            ✓ Hai già pubblicato il tuo commento su questo articolo (limite anti-spam: 1 commento per utente).
+          </div>
+        `;
+      } else {
+        composerBox.innerHTML = `
+          <form id="submitArticleCommentForm" data-art-id="${artId}" class="space-y-2.5">
+            <textarea id="newArticleCommentText" rows="3" required minlength="5" maxlength="500" placeholder="Scrivi il tuo commento cittadino (max 500 caratteri, no link)..." class="w-full px-3.5 py-2.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase cursor-pointer">
+                Pubblica Commento
+              </button>
+            </div>
+          </form>
+        `;
+      }
+
+      const listEl = document.getElementById('artCommentsList');
+      if (comments.length === 0) {
+        listEl.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun commento ancora pubblicato. Sii il primo!</p>`;
+      } else {
+        listEl.innerHTML = comments.map(c => {
+          const canDelete = (actor && actor.uid === c.uid) || canReviewOrEditNews(currentUser);
+          return `
+            <div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <img src="${getMinecraftAvatarUrl(c.mcNick, '')}" onerror="this.onerror=null;this.src='${getFallbackAvatarSvg(c.mcNick)}';" alt="" class="w-9 h-9 rounded-lg bg-[#1F2937] object-cover shrink-0" />
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-sm">${escapeHtml(c.mcNick)}</span>
+                    <span class="px-2 py-0.5 font-mono text-[9.5px] uppercase ${c.isStaff ? 'bg-editorial-red text-white' : 'bg-neutral-200 dark:bg-neutral-800 text-[#4B5563] dark:text-[#D1D5DB]'}">${escapeHtml(c.roleLabel)}</span>
+                    <span class="font-mono text-[10px] text-[#6B7280]">${escapeHtml(c.date)}</span>
+                  </div>
+                  <p class="mt-1.5 text-sm leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</p>
+                </div>
+              </div>
+              ${canDelete ? `<button type="button" data-del-comment="${artId}:${c.id}" class="px-2 py-1 border border-editorial-red text-editorial-red font-mono text-[10px] uppercase cursor-pointer shrink-0">Elimina</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderRedazionePage() {
+      syncUsersWithOrganigramma(appState);
       const isDir = isDirettoreUser(currentUser);
       document.getElementById('direttoreRedazioneTools').classList.toggle('hidden', !isDir);
 
-      const allMembers = getCombinedRedazioneList();
-      const visibleMembers = allMembers.filter(m => m.showInRedazione);
+      const allMembers = [];
+      appState.users.forEach(u => {
+        if (u.showInRedazione !== false) {
+          allMembers.push({
+            source: 'user',
+            id: u.id,
+            mcNick: u.mcNick || u.displayName,
+            role: u.role,
+            subtitle: u.subtitle || ROLE_LABELS[u.role],
+            customAvatar: u.customAvatar || ''
+          });
+        }
+      });
+      appState.extraRedazioneMembers.forEach(m => {
+        if (m.showInRedazione !== false) {
+          allMembers.push({
+            source: 'extra',
+            id: m.id,
+            mcNick: m.mcNick,
+            role: m.role,
+            subtitle: m.subtitle || ROLE_LABELS[m.role],
+            customAvatar: m.customAvatar || ''
+          });
+        }
+      });
 
-      document.getElementById('redazioneTotalCount').textContent =
-        `${visibleMembers.length} ${visibleMembers.length === 1 ? 'membro' : 'membri'}`;
-
-      if (isDir) {
-        renderDirettoreOrgControlList(allMembers);
-      }
+      document.getElementById('redazioneTotalCount').textContent = `${allMembers.length} membri`;
 
       const container = document.getElementById('redazioneOrganigrammaContainer');
-      const sectionsHtml = ROLE_HIERARCHY.map(roleKey => {
-        const group = visibleMembers.filter(m => m.role === roleKey);
+      container.innerHTML = ROLE_HIERARCHY.map(roleKey => {
+        const group = allMembers.filter(m => m.role === roleKey);
         if (group.length === 0) return '';
         const meta = ROLE_SECTION_META[roleKey];
-
         return `
-          <div class="space-y-3.5">
-            <div class="flex items-center gap-2.5">
+          <div>
+            <div class="flex items-center gap-2 mb-4">
               <span class="w-2.5 h-2.5 rounded-full ${meta.dotColor}"></span>
-              <span class="font-mono font-bold text-xs tracking-[0.16em] ${meta.textColor} uppercase">${meta.heading}</span>
-              <div class="flex-1 h-px bg-editorial-borderLight dark:bg-editorial-borderDark"></div>
+              <h3 class="font-mono text-xs font-bold uppercase tracking-[0.18em] ${meta.textColor}">${meta.heading}</h3>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              ${group.map(member => {
-                const avatarSrc = getMinecraftAvatarUrl(member.mcNick, member.customAvatar);
-                const fallbackSvg = getFallbackAvatarSvg(member.mcNick);
-                return `
-                  <div class="flex items-center gap-3.5 p-3.5 rounded-xl border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#12161F]">
-                    <div class="relative w-12 h-12 rounded-lg overflow-hidden bg-[#1F2937] shrink-0">
-                      <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${fallbackSvg}';" alt="${escapeHtml(member.mcNick)}" class="w-full h-full object-cover" />
-                      <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#12161F]"></span>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="font-sans font-bold text-[15px] truncate">${escapeHtml(member.mcNick)}</div>
-                      <div class="font-sans text-xs font-medium ${meta.textColor} truncate mt-0.5">
-                        ${escapeHtml(member.subtitle || ROLE_LABELS[member.role])}
-                      </div>
-                    </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${group.map(m => `
+                <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#12161F] flex items-center gap-3.5">
+                  <img src="${getMinecraftAvatarUrl(m.mcNick, m.customAvatar)}" onerror="this.onerror=null;this.src='${getFallbackAvatarSvg(m.mcNick)}';" alt="${escapeHtml(m.mcNick)}" class="w-12 h-12 rounded-lg bg-[#1F2937] object-cover shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-base truncate">${escapeHtml(m.mcNick)}</div>
+                    <div class="font-mono text-[11px] text-[#6B7280] truncate">${escapeHtml(m.subtitle)}</div>
+                    ${isDir ? `<button type="button" data-upload-target="orgface-${m.source}-${m.id}" class="mt-1.5 font-mono text-[10px] text-editorial-red underline cursor-pointer">📷 Cambia Avatar</button>` : ''}
                   </div>
-                `;
-              }).join('')}
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
       }).join('');
 
-      container.innerHTML = sectionsHtml || `
-        <div class="py-10 text-center border border-dashed border-editorial-borderLight dark:border-editorial-borderDark">
-          <p class="font-mono text-xs text-[#6B7280]">Nessun membro visibile nell'organigramma.</p>
-        </div>
-      `;
-    }
-
-    function renderDirettoreOrgControlList(allMembers) {
-      const list = document.getElementById('direttoreOrgControlList');
-      if (!list) return;
-
-      list.innerHTML = allMembers.map(m => {
-        const avatarSrc = getMinecraftAvatarUrl(m.mcNick, m.customAvatar);
-        const isStaff = m.source === 'user';
-        return `
-          <div class="p-2.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <img src="${avatarSrc}" alt="" class="w-8 h-8 rounded object-cover bg-[#1F2937]" />
-              <div>
-                <div class="font-mono text-xs font-bold">${escapeHtml(m.mcNick)}</div>
-                <div class="font-mono text-[10px] text-[#6B7280]">${ROLE_LABELS[m.role]} • ${isStaff ? 'Staff' : 'Extra'}</div>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input type="text" data-org-edit-nick="${m.source}:${m.id}" value="${escapeHtml(m.mcNick)}" class="w-28 px-2 py-1 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[11px]" />
-              <input type="text" data-org-edit-sub="${m.source}:${m.id}" value="${escapeHtml(m.subtitle || '')}" class="w-32 px-2 py-1 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-[11px]" />
-              <button type="button" data-upload-target="orgface-${m.source}-${m.id}" class="px-2 py-1 border font-mono text-[10px] uppercase cursor-pointer">📷</button>
-              <button type="button" data-toggle-org-vis="${m.source}:${m.id}" class="px-2 py-1 font-mono text-[10px] uppercase font-bold cursor-pointer ${m.showInRedazione ? 'bg-emerald-600 text-white' : 'bg-neutral-500 text-white'}">
-                ${m.showInRedazione ? 'Visibile' : 'Nascosto'}
+      if (isDir) {
+        const ctrlList = document.getElementById('direttoreOrgControlList');
+        const fullRoster = [
+          ...appState.users.map(u => ({ source: 'user', id: u.id, mcNick: u.mcNick || u.displayName, role: u.role, show: u.showInRedazione !== false })),
+          ...appState.extraRedazioneMembers.map(m => ({ source: 'extra', id: m.id, mcNick: m.mcNick, role: m.role, show: m.showInRedazione !== false }))
+        ];
+        ctrlList.innerHTML = fullRoster.map(item => `
+          <div class="flex items-center justify-between gap-2 text-xs font-mono py-1.5 px-2.5 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark">
+            <span><strong>${escapeHtml(item.mcNick)}</strong> (${ROLE_LABELS[item.role]})</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-toggle-org-vis="${item.source}:${item.id}" class="px-2 py-0.5 text-[10px] uppercase cursor-pointer ${item.show ? 'bg-emerald-600 text-white' : 'bg-neutral-500 text-white'}">
+                ${item.show ? 'Visibile' : 'Nascosto'}
               </button>
-              ${!isStaff ? `<button type="button" data-remove-org-member="${m.id}" class="px-2 py-1 border border-editorial-red text-editorial-red font-mono text-[10px] cursor-pointer">✕</button>` : ''}
+              ${item.source === 'extra' ? `<button type="button" data-remove-org-member="${item.id}" class="px-2 py-0.5 border border-editorial-red text-editorial-red text-[10px] uppercase cursor-pointer">Rimuovi</button>` : ''}
             </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
+      }
     }
+
+    document.getElementById('repairSyncOrgBtn').addEventListener('click', () => {
+      if (!isDirettoreUser(currentUser)) return;
+      syncUsersWithOrganigramma(appState);
+      appState.users.forEach(u => { u.showInRedazione = true; });
+      saveState();
+      renderRedazionePage();
+      showToast('Organigramma risincronizzato con tutto lo staff!');
+    });
 
     document.getElementById('orgUploadCustomFaceBtn').addEventListener('click', () => {
       if (!isDirettoreUser(currentUser)) return;
@@ -1586,14 +1961,15 @@
       if (!isDirettoreUser(currentUser)) return;
       const mcNick = document.getElementById('orgMcNickInput').value.trim();
       const role = document.getElementById('orgRoleInput').value;
-      const subtitle = document.getElementById('orgSubtitleInput').value.trim();
+      const subtitle = document.getElementById('orgSubtitleInput').value.trim() || ROLE_LABELS[role];
+      if (!mcNick) return;
 
       appState.extraRedazioneMembers.push({
-        id: 'extra_' + Date.now(),
+        id: 'org_' + Date.now(),
         mcNick,
         role,
-        subtitle: subtitle || ROLE_LABELS[role],
-        customAvatar: pendingNewOrgAvatar || '',
+        subtitle,
+        customAvatar: pendingNewOrgAvatar,
         showInRedazione: true
       });
       pendingNewOrgAvatar = '';
@@ -1601,60 +1977,34 @@
       document.getElementById('addOrgMemberForm').reset();
       saveState();
       renderRedazionePage();
-      showToast(`${mcNick} aggiunto alla Redazione.`);
-    });
-
-    document.getElementById('repairSyncOrgBtn').addEventListener('click', () => {
-      if (!isDirettoreUser(currentUser)) return;
-      appState = syncUsersWithOrganigramma(appState);
-      appState.users.forEach(u => {
-        if (!u.mcNick) u.mcNick = u.displayName || u.username;
-        u.showInRedazione = true;
-      });
-      saveState();
-      renderRedazionePage();
-      showToast('Organigramma risincronizzato e riparato.');
-    });
-
-    document.getElementById('direttoreOrgControlList').addEventListener('change', (e) => {
-      if (!isDirettoreUser(currentUser)) return;
-      const nickAttr = e.target.getAttribute('data-org-edit-nick');
-      if (nickAttr) {
-        const [source, id] = nickAttr.split(':');
-        const val = e.target.value.trim();
-        if (!val) return;
-        if (source === 'user') {
-          const u = appState.users.find(x => x.id === id);
-          if (u) { u.mcNick = val; u.displayName = val; }
-        } else {
-          const m = appState.extraRedazioneMembers.find(x => x.id === id);
-          if (m) m.mcNick = val;
-        }
-        saveState();
-        renderRedazionePage();
-        showToast('Nick Minecraft aggiornato.');
-      }
-
-      const subAttr = e.target.getAttribute('data-org-edit-sub');
-      if (subAttr) {
-        const [source, id] = subAttr.split(':');
-        const val = e.target.value.trim();
-        if (source === 'user') {
-          const u = appState.users.find(x => x.id === id);
-          if (u) u.subtitle = val;
-        } else {
-          const m = appState.extraRedazioneMembers.find(x => x.id === id);
-          if (m) m.subtitle = val;
-        }
-        saveState();
-        renderRedazionePage();
-        showToast('Qualifica aggiornata.');
-      }
+      showToast(`${mcNick} aggiunto alla pagina Redazione!`);
     });
 
     // =========================================================================
     // CANDIDATURE STAFF (PUBBLICO + DIRETTORE)
     // =========================================================================
+    function normalizeApplicantKey(nick, contact) {
+      return `${String(nick || '').trim().toLowerCase()}|${String(contact || '').trim().toLowerCase()}`;
+    }
+
+    function hasLocalApplicationLock() {
+      try {
+        return localStorage.getItem(APPLY_LOCK_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setLocalApplicationLock(locked) {
+      try {
+        if (locked) {
+          localStorage.setItem(APPLY_LOCK_KEY, '1');
+        } else {
+          localStorage.removeItem(APPLY_LOCK_KEY);
+        }
+      } catch (e) {}
+    }
+
     function renderPublicApplicationForm() {
       const container = document.getElementById('dynamicApplicationQuestionsContainer');
       container.innerHTML = appState.applicationQuestions.map((q, idx) => `
@@ -1665,14 +2015,47 @@
           <textarea data-app-question-id="${q.id}" rows="3" required placeholder="Scrivi qui la tua risposta..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#12161F] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
         </div>
       `).join('');
+
+      const form = document.getElementById('staffApplicationForm');
+      const alreadyBox = document.getElementById('applyAlreadySubmittedBox');
+      const retakeAllowed = Array.isArray(appState.allowedRetakeApplicants) && appState.allowedRetakeApplicants.length > 0;
+      const isLockedLocally = hasLocalApplicationLock() && !retakeAllowed;
+
+      if (isLockedLocally) {
+        alreadyBox.classList.remove('hidden');
+        Array.from(form.elements).forEach(el => { el.disabled = true; });
+      } else {
+        alreadyBox.classList.add('hidden');
+        Array.from(form.elements).forEach(el => { el.disabled = false; });
+      }
     }
 
     document.getElementById('staffApplicationForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const candidateName = document.getElementById('appCandidateName').value.trim();
       const candidateContact = document.getElementById('appCandidateContact').value.trim();
-      const answers = [];
+      if (!candidateName || !candidateContact) return;
 
+      const applicantKey = normalizeApplicantKey(candidateName, candidateContact);
+      const retakeIndex = (appState.allowedRetakeApplicants || []).findIndex(
+        entry => entry === applicantKey || entry === candidateName.toLowerCase() || entry === candidateContact.toLowerCase()
+      );
+
+      if (retakeIndex === -1) {
+        const duplicateExists = appState.applications.some(a =>
+          a.candidateName.trim().toLowerCase() === candidateName.toLowerCase() ||
+          a.candidateContact.trim().toLowerCase() === candidateContact.toLowerCase()
+        );
+        if (duplicateExists || hasLocalApplicationLock()) {
+          document.getElementById('applyAlreadySubmittedBox').classList.remove('hidden');
+          showToast('Hai già inviato una candidatura. Attendi il via libera del Direttore per rifarla.');
+          return;
+        }
+      } else {
+        appState.allowedRetakeApplicants.splice(retakeIndex, 1);
+      }
+
+      const answers = [];
       document.querySelectorAll('[data-app-question-id]').forEach(ta => {
         const qId = ta.getAttribute('data-app-question-id');
         const qObj = appState.applicationQuestions.find(q => q.id === qId);
@@ -1691,9 +2074,12 @@
         answers
       });
 
+      setLocalApplicationLock(true);
       saveState();
       document.getElementById('staffApplicationForm').reset();
       document.getElementById('applySuccessBox').classList.remove('hidden');
+      document.getElementById('applyAlreadySubmittedBox').classList.add('hidden');
+      renderPublicApplicationForm();
       updateAuthUI();
       showToast('Candidatura inviata con successo!');
     });
@@ -1703,12 +2089,21 @@
     // =========================================================================
     function updateAuthUI() {
       const authBtnLabel = document.getElementById('staffAuthBtnLabel');
+      const citBtnLabel = document.getElementById('citizenAuthBtnLabel');
       const openDashBtn = document.getElementById('openDashboardBtn');
       const userBadge = document.getElementById('loggedUserBadge');
       const userText = document.getElementById('loggedUserText');
       const dirEditBtn = document.getElementById('direttoreEditSiteBtn');
       const changeHeroBtn = document.getElementById('changeHeroImgBtn');
       const pendingPill = document.getElementById('pendingCountPill');
+
+      // Aggiorna tasto Profilo Cittadino accanto ad Accesso Redazione
+      if (currentCitizen) {
+        const freshCit = appState.citizens.find(c => c.id === currentCitizen.id) || currentCitizen;
+        citBtnLabel.textContent = `👤 ${freshCit.mcNick}`;
+      } else {
+        citBtnLabel.textContent = 'Accedi / Registrati';
+      }
 
       if (!currentUser) {
         authBtnLabel.textContent = 'Accesso Redazione';
@@ -1734,7 +2129,8 @@
 
       const pendingArts = appState.articles.filter(a => a.status === 'pending').length;
       const pendingApps = appState.applications.filter(a => a.status === 'pending').length;
-      const totalPending = (canReviewOrEditNews(currentUser) ? pendingArts : 0) + (isDir ? pendingApps : 0);
+      const pendingCitizens = (appState.citizens || []).filter(c => c.emailVerified && c.status === 'pending').length;
+      const totalPending = (canReviewOrEditNews(currentUser) ? pendingArts : 0) + (isDir ? (pendingApps + pendingCitizens) : 0);
 
       if (totalPending > 0) {
         pendingPill.textContent = totalPending;
@@ -1743,6 +2139,325 @@
         pendingPill.classList.add('hidden');
       }
     }
+
+    // =========================================================================
+    // PROFILO UTENTI CITTADINI: REGISTRAZIONE, VERIFICA CODICE EMAIL & APPROVAZIONE
+    // =========================================================================
+    function showCitizenFeedback(msg, type = 'info') {
+      const box = document.getElementById('citizenFeedbackBanner');
+      box.className = 'p-3 border-l-4 text-xs font-mono';
+      if (type === 'error') {
+        box.classList.add('border-editorial-red', 'bg-editorial-red/10', 'text-editorial-red');
+      } else if (type === 'success') {
+        box.classList.add('border-emerald-600', 'bg-emerald-50', 'dark:bg-emerald-950/40', 'text-emerald-800', 'dark:text-emerald-200');
+      } else {
+        box.classList.add('border-amber-500', 'bg-amber-500/10', 'text-[#141414]', 'dark:text-white');
+      }
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function openCitizenModal(defaultTab = 'login') {
+      document.getElementById('citizenFeedbackBanner').classList.add('hidden');
+      const modal = document.getElementById('citizenModal');
+      modal.classList.remove('hidden');
+
+      const tabsRow = document.getElementById('citizenAuthTabsRow');
+      const loginForm = document.getElementById('citizenLoginForm');
+      const regForm = document.getElementById('citizenRegisterForm');
+      const verifyForm = document.getElementById('citizenVerifyCodeForm');
+      const profileCard = document.getElementById('citizenProfileCard');
+
+      loginForm.classList.add('hidden');
+      regForm.classList.add('hidden');
+      verifyForm.classList.add('hidden');
+      profileCard.classList.add('hidden');
+
+      if (currentCitizen) {
+        const fresh = appState.citizens.find(c => c.id === currentCitizen.id) || currentCitizen;
+        currentCitizen = fresh;
+        tabsRow.classList.add('hidden');
+        document.getElementById('citizenModalHeaderTitle').textContent = 'Il tuo Profilo Cittadino';
+
+        if (!fresh.emailVerified) {
+          pendingVerifyCitizenId = fresh.id;
+          verifyForm.classList.remove('hidden');
+          renderVerifyCodeHint(fresh);
+          return;
+        }
+
+        profileCard.classList.remove('hidden');
+        const avatarImg = document.getElementById('citProfileAvatarImg');
+        avatarImg.src = getMinecraftAvatarUrl(fresh.mcNick, '');
+        avatarImg.onerror = () => { avatarImg.src = getFallbackAvatarSvg(fresh.mcNick); };
+        document.getElementById('citProfileMcNick').textContent = fresh.mcNick;
+        document.getElementById('citProfileEmail').textContent = fresh.email;
+
+        const badge = document.getElementById('citProfileStatusBadge');
+        if (fresh.status === 'approved') {
+          badge.className = 'inline-block mt-1.5 px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-emerald-600 text-white';
+          badge.textContent = '✓ PROFILO APPROVATO';
+        } else if (fresh.status === 'rejected') {
+          badge.className = 'inline-block mt-1.5 px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-editorial-red text-white';
+          badge.textContent = '✕ PROFILO RIFIUTATO';
+        } else {
+          badge.className = 'inline-block mt-1.5 px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-amber-500 text-black';
+          badge.textContent = '⏳ IN ATTESA APPROVAZIONE DIRETTORE';
+        }
+
+        const uid = 'cit_' + fresh.id;
+        let reactCount = 0;
+        Object.values(appState.articleReactions).forEach(rMap => { if (rMap[uid]) reactCount++; });
+        let commCount = 0;
+        Object.values(appState.articleComments).forEach(cArr => { if (cArr.some(c => c.uid === uid)) commCount++; });
+        const hasApp = appState.applications.some(a => a.applicantUid === uid || a.candidateName.toLowerCase() === fresh.mcNick.toLowerCase());
+
+        document.getElementById('citStatReactions').textContent = reactCount;
+        document.getElementById('citStatComments').textContent = commCount;
+        document.getElementById('citStatApp').textContent = hasApp ? '1/1' : '0/1';
+      } else {
+        tabsRow.classList.remove('hidden');
+        document.getElementById('citizenModalHeaderTitle').textContent = 'Accedi o Registrati';
+        if (defaultTab === 'register') {
+          regForm.classList.remove('hidden');
+          document.getElementById('showCitizenRegisterTabBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
+          document.getElementById('showCitizenLoginTabBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-editorial-cream dark:bg-[#12161F] cursor-pointer';
+        } else {
+          loginForm.classList.remove('hidden');
+          document.getElementById('showCitizenLoginTabBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer';
+          document.getElementById('showCitizenRegisterTabBtn').className = 'py-2 font-mono text-xs font-bold uppercase bg-editorial-cream dark:bg-[#12161F] cursor-pointer';
+        }
+      }
+    }
+
+    async function dispatchVerificationEmail(citizen) {
+      const cfg = appState.emailJsConfig || {};
+      if (cfg.publicKey && cfg.serviceId && cfg.templateId) {
+        try {
+          const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: cfg.serviceId,
+              template_id: cfg.templateId,
+              user_id: cfg.publicKey,
+              template_params: {
+                to_email: citizen.email,
+                to_name: citizen.mcNick,
+                code: citizen.verificationCode
+              }
+            })
+          });
+          if (res.ok) return true;
+        } catch (err) {
+          console.warn('Invio EmailJS non riuscito, fallback locale:', err);
+        }
+      }
+      return false;
+    }
+
+    function renderVerifyCodeHint(citizen, realEmailSent = false) {
+      const box = document.getElementById('citSimulatedCodeHint');
+      if (realEmailSent) {
+        box.innerHTML = `Abbiamo inviato un codice a 6 cifre all'indirizzo <strong>${escapeHtml(citizen.email)}</strong>. Controlla anche la cartella Spam.`;
+      } else {
+        box.innerHTML = `Codice di verifica generato per <strong>${escapeHtml(citizen.email)}</strong>:<br/><span class="inline-block mt-1.5 px-2.5 py-1 bg-[#141414] text-white font-bold tracking-[0.25em] text-sm">${escapeHtml(citizen.verificationCode)}</span>`;
+      }
+    }
+
+    document.getElementById('citizenAuthBtn').addEventListener('click', () => openCitizenModal('login'));
+    document.getElementById('closeCitizenModalBtn').addEventListener('click', () => document.getElementById('citizenModal').classList.add('hidden'));
+    document.getElementById('showCitizenLoginTabBtn').addEventListener('click', () => openCitizenModal('login'));
+    document.getElementById('showCitizenRegisterTabBtn').addEventListener('click', () => openCitizenModal('register'));
+
+    document.getElementById('citizenRegisterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Protezione anti-bot honeypot
+      if (document.getElementById('citHoneypot').value !== '') return;
+
+      const email = document.getElementById('citRegEmail').value.trim().toLowerCase();
+      const mcNick = document.getElementById('citRegMcNick').value.trim();
+      const password = document.getElementById('citRegPassword').value;
+
+      if (appState.citizens.some(c => c.email.toLowerCase() === email)) {
+        showCitizenFeedback('Questa email è già registrata. Accedi oppure usa un\'altra email.', 'error');
+        return;
+      }
+      if (appState.citizens.some(c => c.mcNick.toLowerCase() === mcNick.toLowerCase())) {
+        showCitizenFeedback('Questo Nick Minecraft ha già un profilo registrato.', 'error');
+        return;
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const newCit = {
+        id: 'cit_' + Date.now(),
+        email,
+        mcNick,
+        password,
+        emailVerified: false,
+        verificationCode: code,
+        status: 'pending',
+        createdAt: appState.siteContent.topDate
+      };
+
+      appState.citizens.unshift(newCit);
+      saveState();
+      pendingVerifyCitizenId = newCit.id;
+
+      const sentReal = await dispatchVerificationEmail(newCit);
+      document.getElementById('citizenRegisterForm').classList.add('hidden');
+      document.getElementById('citizenVerifyCodeForm').classList.remove('hidden');
+      renderVerifyCodeHint(newCit, sentReal);
+      showCitizenFeedback('Inserisci il codice a 6 cifre per confermare la tua email.', 'info');
+    });
+
+    document.getElementById('citResendCodeBtn').addEventListener('click', async () => {
+      const cit = appState.citizens.find(c => c.id === pendingVerifyCitizenId);
+      if (!cit) return;
+      cit.verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+      saveState();
+      const sentReal = await dispatchVerificationEmail(cit);
+      renderVerifyCodeHint(cit, sentReal);
+      showToast('Nuovo codice generato.');
+    });
+
+    document.getElementById('citizenVerifyCodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('citVerifyCodeInput').value.trim();
+      const cit = appState.citizens.find(c => c.id === pendingVerifyCitizenId);
+      if (!cit) return;
+
+      if (entered !== cit.verificationCode) {
+        showCitizenFeedback('Codice non corretto. Riprova.', 'error');
+        return;
+      }
+
+      cit.emailVerified = true;
+      currentCitizen = cit;
+      persistCitizenSession(cit);
+      saveState();
+      updateAuthUI();
+      document.getElementById('citizenVerifyCodeForm').reset();
+      openCitizenModal('login');
+      showCitizenFeedback('Email verificata! Ora attendi l\'approvazione del Direttore per commentare e reagire.', 'success');
+    });
+
+    document.getElementById('citizenLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const iden = document.getElementById('citLoginIdentifier').value.trim().toLowerCase();
+      const pwd = document.getElementById('citLoginPassword').value;
+
+      const found = appState.citizens.find(
+        c => (c.email.toLowerCase() === iden || c.mcNick.toLowerCase() === iden) && c.password === pwd
+      );
+
+      if (!found) {
+        showCitizenFeedback('Credenziali non valide.', 'error');
+        return;
+      }
+
+      currentCitizen = found;
+      persistCitizenSession(found);
+      document.getElementById('citizenLoginForm').reset();
+      updateAuthUI();
+      if (currentView === 'article') {
+        const currentArtId = document.getElementById('submitArticleCommentForm')?.getAttribute('data-art-id');
+        if (currentArtId) renderArticleInteractions(currentArtId);
+      }
+      openCitizenModal('login');
+      showToast(`Benvenuto, ${found.mcNick}!`);
+    });
+
+    document.getElementById('citizenChangePwdForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentCitizen) return;
+      const newPwd = document.getElementById('citNewPwdInput').value.trim();
+      if (newPwd.length < 5) return;
+      const cit = appState.citizens.find(c => c.id === currentCitizen.id);
+      if (cit) cit.password = newPwd;
+      currentCitizen.password = newPwd;
+      saveState();
+      document.getElementById('citizenChangePwdForm').reset();
+      showCitizenFeedback('Password del profilo aggiornata!', 'success');
+    });
+
+    document.getElementById('citizenLogoutBtn').addEventListener('click', () => {
+      currentCitizen = null;
+      persistCitizenSession(null);
+      updateAuthUI();
+      document.getElementById('citizenModal').classList.add('hidden');
+      showToast('Uscito dal profilo cittadino.');
+    });
+
+    // =========================================================================
+    // APPROVAZIONE PROFILI UTENTI & CONFIG EMAILJS (SOLO DIRETTORE)
+    // =========================================================================
+    function renderCitizenUsersAdminList() {
+      const container = document.getElementById('citizenUsersListContainer');
+      if (!container) return;
+
+      const cfg = appState.emailJsConfig || {};
+      document.getElementById('ejsPublicKeyInput').value = cfg.publicKey || '';
+      document.getElementById('ejsServiceIdInput').value = cfg.serviceId || '';
+      document.getElementById('ejsTemplateIdInput').value = cfg.templateId || '';
+      document.getElementById('ejsStatusLabel').textContent = (cfg.publicKey && cfg.serviceId && cfg.templateId)
+        ? 'Modalità attuale: Invio email reale attivo tramite EmailJS'
+        : 'Modalità attuale: Codice su schermo (Nessun EmailJS configurato)';
+
+      const citizens = appState.citizens || [];
+      if (citizens.length === 0) {
+        container.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun cittadino registrato al momento.</p>`;
+        return;
+      }
+
+      container.innerHTML = citizens.map(c => {
+        const statusBadge = c.status === 'approved'
+          ? 'bg-emerald-600 text-white'
+          : c.status === 'rejected'
+          ? 'bg-editorial-red text-white'
+          : 'bg-amber-500 text-black';
+        const statusLabel = c.status === 'approved'
+          ? 'APPROVATO'
+          : c.status === 'rejected'
+          ? 'RIFIUTATO'
+          : 'IN ATTESA';
+        return `
+          <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#12161F] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="${getMinecraftAvatarUrl(c.mcNick, '')}" onerror="this.onerror=null;this.src='${getFallbackAvatarSvg(c.mcNick)}';" alt="" class="w-10 h-10 rounded-lg bg-[#1F2937] object-cover" />
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-sm">${escapeHtml(c.mcNick)}</span>
+                  <span class="px-2 py-0.5 font-mono text-[9.5px] font-bold ${statusBadge}">${statusLabel}</span>
+                  <span class="px-2 py-0.5 font-mono text-[9.5px] ${c.emailVerified ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-editorial-red/15 text-editorial-red'}">
+                    ${c.emailVerified ? '✓ Email Verificata' : '✕ Email Non Verificata'}
+                  </span>
+                </div>
+                <div class="font-mono text-xs text-[#6B7280] mt-0.5">${escapeHtml(c.email)} • Registrato: ${escapeHtml(c.createdAt || '')}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${c.status !== 'approved' ? `<button type="button" data-cit-admin-action="approve:${c.id}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">✓ Approva</button>` : ''}
+              ${c.status !== 'rejected' ? `<button type="button" data-cit-admin-action="reject:${c.id}" class="px-3 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">✕ Rifiuta</button>` : ''}
+              <button type="button" data-cit-admin-action="delete:${c.id}" class="px-2.5 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('emailJsConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isDirettoreUser(currentUser)) return;
+      appState.emailJsConfig = {
+        publicKey: document.getElementById('ejsPublicKeyInput').value.trim(),
+        serviceId: document.getElementById('ejsServiceIdInput').value.trim(),
+        templateId: document.getElementById('ejsTemplateIdInput').value.trim()
+      };
+      saveState();
+      renderCitizenUsersAdminList();
+      showToast('Configurazione EmailJS salvata.');
+    });
 
     document.getElementById('staffAuthBtn').addEventListener('click', () => {
       if (currentUser) {
@@ -1791,11 +2506,13 @@
 
       document.querySelector('[data-dash-tab="reviewNews"]').classList.toggle('hidden', !canReview);
       document.querySelector('[data-dash-tab="applications"]').classList.toggle('hidden', !canReview);
+      document.querySelector('[data-dash-tab="citizenUsers"]').classList.toggle('hidden', !isDir);
       document.querySelector('[data-dash-tab="teamManage"]').classList.toggle('hidden', !isDir);
       document.getElementById('direttoreInstitutionalPanelBox').classList.toggle('hidden', !isDir);
 
       document.getElementById('tabReviewCount').textContent = appState.articles.filter(a => a.status === 'pending').length;
       document.getElementById('tabAppsCount').textContent = appState.applications.filter(a => a.status === 'pending').length;
+      document.getElementById('tabCitizensCount').textContent = (appState.citizens || []).filter(c => c.emailVerified && c.status === 'pending').length;
 
       updateCreateNewsPhotoUI();
       renderMyArticlesList();
@@ -1805,6 +2522,7 @@
       }
       if (isDir) {
         renderQuestionsEditor();
+        renderCitizenUsersAdminList();
         renderTeamMembersList();
       }
     }
@@ -2156,18 +2874,23 @@
             ${app.answers.map(ans => `
               <div>
                 <div class="font-mono text-[10.5px] font-bold text-[#52525B] dark:text-[#9CA3AF]">${escapeHtml(ans.question)}</div>
-                <div class="mt-0.5 text-[#141414] dark:text-white">${escapeHtml(ans.answer)}</div>
+                <div class="mt-0.5 whitespace-pre-line text-[#1F2937] dark:text-[#E5E7EB]">${escapeHtml(ans.answer)}</div>
               </div>
             `).join('')}
           </div>
 
-          ${isDir && app.status === 'pending' ? `
-            <div class="pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark flex gap-2">
-              <button type="button" data-app-decision="accept:${app.id}" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
-                ✓ Accetta e Crea Account Giornalista
-              </button>
-              <button type="button" data-app-decision="reject:${app.id}" class="px-4 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase cursor-pointer">
-                ✕ Rifiuta
+          ${isDir ? `
+            <div class="pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap gap-2">
+              ${app.status === 'pending' ? `
+                <button type="button" data-app-decision="accept:${app.id}" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
+                  ✓ Accetta e Crea Account Giornalista
+                </button>
+                <button type="button" data-app-decision="reject:${app.id}" class="px-4 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase cursor-pointer">
+                  ✕ Rifiuta
+                </button>
+              ` : ''}
+              <button type="button" data-app-decision="retake:${app.id}" class="px-4 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red hover:text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
+                ↻ Consenti di Rifare
               </button>
             </div>
           ` : ''}
@@ -2315,20 +3038,17 @@
       document.body.classList.remove('site-edit-active');
       document.getElementById('liveEditBanner').classList.add('hidden');
       saveState();
-      applySiteContentAndMedia();
       renderNewsCards();
-      showToast('Modifiche al sito salvate.');
+      showToast('Modifiche al sito salvate!');
     }
 
     document.getElementById('saveAndExitEditBtn').addEventListener('click', disableSiteEditMode);
     document.getElementById('toggleBreakingBannerBtn').addEventListener('click', () => {
-      if (!isDirettoreUser(currentUser)) return;
-      appState.siteContent.breakingVisible = !appState.siteContent.breakingVisible;
+      appState.siteContent.breakingVisible = !(appState.siteContent.breakingVisible !== false);
       saveState();
       applySiteContentAndMedia();
     });
     document.getElementById('openInstImagesModalBtn').addEventListener('click', () => {
-      if (!isDirettoreUser(currentUser)) return;
       document.getElementById('instImagesModal').classList.remove('hidden');
     });
     document.getElementById('closeInstImagesModalBtn').addEventListener('click', () => {
@@ -2336,19 +3056,24 @@
     });
 
     // =========================================================================
-    // GESTIONE CLICK GLOBALE & UPLOAD IMMAGINI
+    // LISTENER GLOBALE DELEGATO (NAVIGAZIONE, AZIONI, UPLOAD, REAZIONI)
     // =========================================================================
     document.addEventListener('click', (e) => {
-      // Upload immagini (logo, hero, Parlamento, Governo, avatar Redazione) — PRIMA dell'apertura articolo
+      // Navigazione tra viste
+      const navBtn = e.target.closest('[data-nav-target]');
+      if (navBtn) {
+        const target = navBtn.getAttribute('data-nav-target');
+        document.getElementById('mobileMenuPanel').classList.add('hidden');
+        switchView(target);
+        return;
+      }
+
+      // Upload immagini (Logo, Hero, Parlamento, Governo, Avatar Redazione)
       const uploadTrigger = e.target.closest('[data-upload-target]');
       if (uploadTrigger) {
-        e.stopPropagation();
         const target = uploadTrigger.getAttribute('data-upload-target');
-        if (target === 'logo' && !isSiteEditMode) return;
-        if (!isDirettoreUser(currentUser)) {
-          showToast('Solo il Direttore può modificare questa immagine.');
-          return;
-        }
+        if ((target === 'logo' || target === 'hero') && !isSiteEditMode && target === 'logo') return;
+        if (!isDirettoreUser(currentUser)) return;
         currentUploadTarget = target;
         const up = document.getElementById('hiddenImageUploader');
         up.value = '';
@@ -2356,16 +3081,59 @@
         return;
       }
 
-      // Navigazione viste
-      const navBtn = e.target.closest('[data-nav-target]');
-      if (navBtn) {
-        const target = navBtn.getAttribute('data-nav-target');
-        document.getElementById('mobileMenuPanel').classList.add('hidden');
-        if (target === 'home' || target === 'latest' || target === 'archive') {
-          currentFilter = 'ALL';
-          switchView('home');
-        } else {
-          switchView(target);
+      // Accetta / Rifiuta / Consenti di rifare candidatura (solo Direttore)
+      const appDecBtn = e.target.closest('[data-app-decision]');
+      if (appDecBtn && isDirettoreUser(currentUser)) {
+        const [dec, appId] = appDecBtn.getAttribute('data-app-decision').split(':');
+        const appObj = appState.applications.find(a => a.id === appId);
+        if (!appObj) return;
+
+        if (dec === 'accept') {
+          appObj.status = 'accepted';
+          const cleanUser = appObj.candidateName.toLowerCase().replace(/[^a-z0-9_]/g, '');
+          const tempPass = 'zf' + Math.floor(1000 + Math.random() * 9000);
+          appState.users.push({
+            id: 'u_' + Date.now(),
+            displayName: appObj.candidateName,
+            mcNick: appObj.candidateName,
+            username: cleanUser || ('staff_' + Date.now()),
+            password: tempPass,
+            role: 'giornalista',
+            subtitle: 'Giornalista',
+            customAvatar: '',
+            showInRedazione: true
+          });
+          saveState();
+          renderDashboard();
+          updateAuthUI();
+          showToast(`Candidatura accettata! Creato account "${cleanUser}" (pass: ${tempPass}).`);
+        } else if (dec === 'reject') {
+          appObj.status = 'rejected';
+          saveState();
+          renderDashboard();
+          updateAuthUI();
+          showToast('Candidatura rifiutata.');
+        } else if (dec === 'retake') {
+          askConfirmation(
+            `Permettere a ${appObj.candidateName} di rifare la candidatura?`,
+            'La candidatura attuale verrà archiviata/rimossa così il candidato potrà inviarne una nuova senza errori.',
+            () => {
+              if (!Array.isArray(appState.allowedRetakeApplicants)) {
+                appState.allowedRetakeApplicants = [];
+              }
+              const key = normalizeApplicantKey(appObj.candidateName, appObj.candidateContact);
+              if (!appState.allowedRetakeApplicants.includes(key)) {
+                appState.allowedRetakeApplicants.push(key);
+              }
+              appState.applications = appState.applications.filter(a => a.id !== appId);
+              setLocalApplicationLock(false);
+              saveState();
+              renderDashboard();
+              updateAuthUI();
+              if (currentView === 'apply') renderPublicApplicationForm();
+              showToast(`${appObj.candidateName} ora può inviare una nuova candidatura.`);
+            }
+          );
         }
         return;
       }
@@ -2421,42 +3189,6 @@
         return;
       }
 
-      // Accetta / Rifiuta candidatura (solo Direttore)
-      const appDecBtn = e.target.closest('[data-app-decision]');
-      if (appDecBtn && isDirettoreUser(currentUser)) {
-        const [dec, appId] = appDecBtn.getAttribute('data-app-decision').split(':');
-        const appObj = appState.applications.find(a => a.id === appId);
-        if (!appObj) return;
-
-        if (dec === 'accept') {
-          appObj.status = 'accepted';
-          const cleanUser = appObj.candidateName.toLowerCase().replace(/[^a-z0-9_]/g, '');
-          const tempPass = 'zf' + Math.floor(1000 + Math.random() * 9000);
-          appState.users.push({
-            id: 'u_' + Date.now(),
-            displayName: appObj.candidateName,
-            mcNick: appObj.candidateName,
-            username: cleanUser || ('staff_' + Date.now()),
-            password: tempPass,
-            role: 'giornalista',
-            subtitle: 'Giornalista',
-            customAvatar: '',
-            showInRedazione: true
-          });
-          saveState();
-          renderDashboard();
-          updateAuthUI();
-          showToast(`Candidatura accettata! Creato account "${cleanUser}" (pass: ${tempPass}).`);
-        } else {
-          appObj.status = 'rejected';
-          saveState();
-          renderDashboard();
-          updateAuthUI();
-          showToast('Candidatura rifiutata.');
-        }
-        return;
-      }
-
       // Visibilità e rimozione membri organigramma
       const toggleVisBtn = e.target.closest('[data-toggle-org-vis]');
       if (toggleVisBtn && isDirettoreUser(currentUser)) {
@@ -2503,6 +3235,131 @@
         const qId = delQBtn.getAttribute('data-del-q-id');
         appState.applicationQuestions = appState.applicationQuestions.filter(q => q.id !== qId);
         renderQuestionsEditor();
+        return;
+      }
+
+      // Approvazione / Rifiuto / Eliminazione Profili Cittadini (solo Direttore)
+      const citAdminBtn = e.target.closest('[data-cit-admin-action]');
+      if (citAdminBtn && isDirettoreUser(currentUser)) {
+        const [act, cid] = citAdminBtn.getAttribute('data-cit-admin-action').split(':');
+        const cit = appState.citizens.find(c => c.id === cid);
+        if (!cit) return;
+        if (act === 'approve') {
+          cit.status = 'approved';
+          saveState();
+          renderDashboard();
+          updateAuthUI();
+          showToast(`Profilo di ${cit.mcNick} approvato!`);
+        } else if (act === 'reject') {
+          cit.status = 'rejected';
+          saveState();
+          renderDashboard();
+          updateAuthUI();
+          showToast(`Profilo di ${cit.mcNick} rifiutato.`);
+        } else if (act === 'delete') {
+          askConfirmation('Eliminare questo utente?', 'Verrà rimosso definitivamente.', () => {
+            appState.citizens = appState.citizens.filter(c => c.id !== cid);
+            saveState();
+            renderDashboard();
+            updateAuthUI();
+            showToast('Profilo eliminato.');
+          });
+        }
+        return;
+      }
+
+      // Reazione agli articoli (Max 1 per utente)
+      const reactBtn = e.target.closest('[data-react-art]');
+      if (reactBtn) {
+        const [artId, reactionKey] = reactBtn.getAttribute('data-react-art').split(':');
+        const actor = getActiveInteractor();
+        if (!actor) {
+          openCitizenModal('login');
+          showToast('Accedi o registrati per reagire agli articoli.');
+          return;
+        }
+        if (!actor.canInteract) {
+          openCitizenModal('login');
+          showToast('Profilo in attesa di verifica email o approvazione del Direttore.');
+          return;
+        }
+        if (!appState.articleReactions[artId]) appState.articleReactions[artId] = {};
+        if (appState.articleReactions[artId][actor.uid] === reactionKey) {
+          delete appState.articleReactions[artId][actor.uid];
+          showToast('Reazione rimossa.');
+        } else {
+          appState.articleReactions[artId][actor.uid] = reactionKey;
+          showToast('Reazione registrata (1 per articolo).');
+        }
+        saveState();
+        renderArticleInteractions(artId);
+        return;
+      }
+
+      // Eliminazione commento (Autore oppure Staff con permessi)
+      const delCommBtn = e.target.closest('[data-del-comment]');
+      if (delCommBtn) {
+        const [artId, commId] = delCommBtn.getAttribute('data-del-comment').split(':');
+        const actor = getActiveInteractor();
+        const list = appState.articleComments[artId] || [];
+        const targetComm = list.find(c => c.id === commId);
+        if (!targetComm) return;
+        if ((actor && actor.uid === targetComm.uid) || canReviewOrEditNews(currentUser)) {
+          appState.articleComments[artId] = list.filter(c => c.id !== commId);
+          saveState();
+          renderArticleInteractions(artId);
+          showToast('Commento eliminato.');
+        }
+        return;
+      }
+
+      if (e.target.id === 'openCitFromReactBtn' || e.target.id === 'openCitFromCommentBtn') {
+        openCitizenModal('login');
+        return;
+      }
+    });
+
+    // Invio commento articolo (Max 1 per utente + anti-spam)
+    document.addEventListener('submit', (e) => {
+      if (e.target && e.target.id === 'submitArticleCommentForm') {
+        e.preventDefault();
+        const artId = e.target.getAttribute('data-art-id');
+        const actor = getActiveInteractor();
+        if (!actor || !actor.canInteract) {
+          showToast('Devi avere un profilo approvato per commentare.');
+          return;
+        }
+
+        if (!appState.articleComments[artId]) appState.articleComments[artId] = [];
+        if (appState.articleComments[artId].some(c => c.uid === actor.uid)) {
+          showToast('Hai già pubblicato il tuo commento su questa notizia (max 1).');
+          renderArticleInteractions(artId);
+          return;
+        }
+
+        const rawText = document.getElementById('newArticleCommentText').value.trim();
+        if (rawText.length < 5 || rawText.length > 500) {
+          showToast('Il commento deve essere tra 5 e 500 caratteri.');
+          return;
+        }
+        if (/https?:\/\/|discord\.gg/i.test(rawText)) {
+          showToast('Anti-spam: non è consentito inserire link nei commenti.');
+          return;
+        }
+
+        appState.articleComments[artId].unshift({
+          id: 'comm_' + Date.now(),
+          uid: actor.uid,
+          mcNick: actor.mcNick,
+          roleLabel: actor.roleLabel,
+          isStaff: actor.isStaff,
+          date: appState.siteContent.topDate,
+          text: rawText
+        });
+
+        saveState();
+        renderArticleInteractions(artId);
+        showToast('Commento pubblicato!');
       }
     });
 
@@ -2623,6 +3480,7 @@
     document.getElementById('resetAllDataBtn').addEventListener('click', () => {
       askConfirmation('Ripristinare dati iniziali?', 'Tutti i dati verranno riportati allo stato iniziale.', () => {
         localStorage.removeItem(STORAGE_KEY);
+        setLocalApplicationLock(false);
         appState = loadState();
         applySiteContentAndMedia();
         renderNewsCards();
