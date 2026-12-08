@@ -66,6 +66,39 @@
       outline-offset: 3px;
       cursor: text;
     }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-card-in {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-modal-in {
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .news-card-hover {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+    }
+    .news-card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.16);
+    }
   </style>
 </head>
 <body class="bg-editorial-cream text-[#141414] dark:bg-editorial-darkBg dark:text-[#F3F4F6] font-sans antialiased transition-colors duration-200 selection:bg-editorial-red selection:text-white">
@@ -190,6 +223,7 @@
             <button type="button" data-filter-category="GOVERNO" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Governo</button>
             <button type="button" data-filter-category="ECONOMIA" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Economia</button>
             <button type="button" data-filter-category="AZIENDE" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Aziende</button>
+            <button type="button" data-filter-category="PARTITI" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Partiti</button>
             <button type="button" data-filter-category="ELEZIONI" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Elezioni</button>
             <button type="button" data-filter-category="GIUSTIZIA" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Giustizia</button>
             <button type="button" data-filter-category="CRONACA" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Cronaca</button>
@@ -225,6 +259,7 @@
           <button type="button" data-filter-category="GOVERNO" class="text-left py-1">Governo</button>
           <button type="button" data-filter-category="ECONOMIA" class="text-left py-1">Economia</button>
           <button type="button" data-filter-category="AZIENDE" class="text-left py-1">Aziende</button>
+          <button type="button" data-filter-category="PARTITI" class="text-left py-1">Partiti</button>
           <button type="button" data-filter-category="ELEZIONI" class="text-left py-1">Elezioni</button>
           <button type="button" data-filter-category="GIUSTIZIA" class="text-left py-1">Giustizia</button>
           <button type="button" data-filter-category="CRONACA" class="text-left py-1">Cronaca</button>
@@ -560,8 +595,8 @@
     <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10">
       <div class="border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB] pb-5 mb-7">
         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-editorial-red block mb-1">SEGNALAZIONI & COMUNICAZIONI</span>
-        <h2 class="font-serif font-bold text-3xl sm:text-4xl">Contattaci</h2>
-        <p class="mt-2 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
+        <h2 data-editable-key="contattiPageTitle" class="font-serif font-bold text-3xl sm:text-4xl">Contattaci</h2>
+        <p data-editable-key="contattiPageDesc" class="mt-2 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
           Vuoi segnalare una notizia, inviare un comunicato stampa o contattare la redazione di ZERO FLASH? Scrivi qui sotto.
         </p>
       </div>
@@ -815,10 +850,8 @@
         <form id="createNewsForm" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-editorial-borderLight dark:border-editorial-borderDark">
             <span id="draftStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Salvataggio automatico bozza attivo</span>
-            <div class="flex items-center gap-3">
-              <button type="button" id="parseTelegramModelBtn" class="font-mono text-[10.5px] font-bold text-[#0088cc] hover:underline cursor-pointer">📋 Compila da Modello Telegram</button>
-              <button type="button" id="clearDraftBtn" class="font-mono text-[10.5px] text-editorial-red hover:underline cursor-pointer">Svuota campi</button>
-            </div>
+            <button type="button" id="clearDraftBtn" class="font-mono text-[10.5px] text-editorial-red hover:underline cursor-pointer">Svuota campi</button>
+          </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -841,7 +874,8 @@
               <select id="newsCategoryInput" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
                 <option value="PARLAMENTO">🏛 Politica / Parlamento</option>
                 <option value="GOVERNO">🏛 Governo</option>
-                <option value="ELEZIONI">🗳 Partiti / Elezioni</option>
+                <option value="PARTITI">🏳️ Partiti</option>
+                <option value="ELEZIONI">🗳 Elezioni</option>
                 <option value="ECONOMIA">📈 Economia</option>
                 <option value="AZIENDE">🏢 Imprese / Aziende</option>
                 <option value="GIUSTIZIA">⚖️ Giustizia</option>
@@ -1107,9 +1141,10 @@
           <select id="editArtCategory" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
             <option value="PARLAMENTO">Parlamento</option>
             <option value="GOVERNO">Governo</option>
+            <option value="PARTITI">Partiti</option>
+            <option value="ELEZIONI">Elezioni</option>
             <option value="ECONOMIA">Economia</option>
             <option value="AZIENDE">Aziende</option>
-            <option value="ELEZIONI">Elezioni</option>
             <option value="GIUSTIZIA">Giustizia</option>
             <option value="CRONACA">Cronaca</option>
           </select>
@@ -1187,6 +1222,8 @@
       chiSiamoTitle: 'Chi siamo',
       chiSiamoLead: 'ZERO FLASH è la testata giornalistica indipendente della community ZeroCity, nata per garantire informazione tempestiva, verificata e trasparente sui lavori parlamentari, le decisioni del Governo e la vita cittadina.',
       chiSiamoBody: 'La redazione opera attraverso una struttura gerarchica chiara guidata dal Direttore, affiancato da Vicedirettori, Responsabili di sezione e Giornalisti sul campo. Ogni articolo viene verificato prima della pubblicazione per offrire ai cittadini di ZeroCity un punto di riferimento autorevole in ambito politico, economico, giudiziario e di cronaca.',
+      contattiPageTitle: 'Contattaci',
+      contattiPageDesc: 'Vuoi segnalare una notizia, inviare un comunicato stampa o contattare la redazione di ZERO FLASH? Scrivi qui sotto.',
       applyPageTitle: 'Candidature Staff & Giornalisti',
       applyPageDesc: 'Compila il modulo sottostante per candidarti nella redazione di Zero Flash. Le richieste vengono valutate direttamente dal Direttore.',
       footerDesc: 'Testata giornalistica della community ZeroCity • Edizione digitale ufficiale.',
@@ -1319,10 +1356,10 @@
       { tag: 'parlamento', siteCat: 'PARLAMENTO', emoji: '🏛', display: '🏛 PARLAMENTO' },
       { tag: 'governo', siteCat: 'GOVERNO', emoji: '🏛', display: '🏛 GOVERNO' },
       { tag: 'politica', siteCat: 'PARLAMENTO', emoji: '🏛', display: '🏛 POLITICA' },
-      { tag: 'partiti', siteCat: 'ELEZIONI', emoji: '🏳️', display: '🏳️ PARTITI' },
+      { tag: 'partiti', siteCat: 'PARTITI', emoji: '🏳️', display: '🏳️ PARTITI' },
+      { tag: 'elezioni', siteCat: 'ELEZIONI', emoji: '🗳', display: '🗳 ELEZIONI' },
       { tag: 'imprese', siteCat: 'AZIENDE', emoji: '🏢', display: '🏢 IMPRESE' },
       { tag: 'economia', siteCat: 'ECONOMIA', emoji: '📈', display: '📈 ECONOMIA' },
-      { tag: 'elezioni', siteCat: 'ELEZIONI', emoji: '🗳', display: '🗳 ELEZIONI' },
       { tag: 'giustizia', siteCat: 'GIUSTIZIA', emoji: '⚖️', display: '⚖️ GIUSTIZIA' },
       { tag: 'cronaca', siteCat: 'CRONACA', emoji: '📰', display: '📰 CRONACA' },
       { tag: 'aziende', siteCat: 'AZIENDE', emoji: '🏢', display: '🏢 AZIENDE' }
@@ -1709,12 +1746,12 @@
         grid.innerHTML = `<div class="col-span-full p-10 text-center bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs text-[#6B7280]">Nessuna notizia trovata per i filtri selezionati.</div>`;
         return;
       }
-
-      grid.innerHTML = filtered.map(art => {
+      grid.innerHTML = filtered.map((art, idx) => {
         const totalReacts = REACTION_EMOJIS.reduce((acc, em) => acc + ((art.reactions && art.reactions[em]) ? art.reactions[em].length : 0), 0);
         const totalComments = (art.comments || []).length;
+        const staggerDelay = Math.min(idx * 45, 360);
         return `
-          <article data-open-article="${escapeHtml(art.id)}" class="group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white transition-colors flex flex-col justify-between cursor-pointer overflow-hidden">
+          <article data-open-article="${escapeHtml(art.id)}" style="animation-delay:${staggerDelay}ms" class="animate-card-in news-card-hover group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white flex flex-col justify-between cursor-pointer overflow-hidden">
             <div>
               ${art.image ? `
                 <div class="w-full h-48 overflow-hidden border-b border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream dark:bg-[#11151E]">
@@ -2486,9 +2523,53 @@
     // =======================================================================
     // 7. MODIFICA LIVE SITO & ANTEPRIMA ARTICOLO
     // =======================================================================
-    function toggleLiveEditMode(forceState) {
+    function buildLocalSmartExcerpt(bodyText, titleText) {
+      const cleaned = String(bodyText || '')
+        .replace(/^>.*$/gm, ' ')
+        .replace(/[*_~`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleaned) {
+        return titleText ? `Sintesi editoriale su: ${titleText}.` : '';
+      }
+
+      // Spezza in frasi evitando abbreviazioni comuni
+      const sentences = cleaned
+        .replace(/\b(Sig|Dott|Prof|On|Avv|Ing|Gen|Col|Mag|Cap|Ten|Ecc|Es)\./gi, '$1')
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const lead = sentences[0] || cleaned;
+      let summary = lead;
+
+      if (sentences[1] && summary.length < 110) {
+        const second = sentences[1].replace(/^(Inoltre|Tuttavia|Secondo|Nel frattempo|A margine),?\s*/i, '');
+        const candidate = `${summary.replace(/[.!?]+$/, '')} — ${second.charAt(0).toLowerCase() + second.slice(1)}`;
+        if (candidate.length <= 210) summary = candidate;
+      }
+
+      // Evita che sia identico al primo paragrafo intero se è troppo lungo
+      if (summary.length > 175) {
+        const cut = summary.slice(0, 172);
+        const lastSpace = cut.lastIndexOf(' ');
+        summary = (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim() + '...';
+      }
+
+      return summary;
+    }
+
+    function toggleLiveEditMode(forceState, skipConfirm = false) {
       if (!state.sessionStaff || state.sessionStaff.role !== 'direttore') return;
-      state.liveEditActive = typeof forceState === 'boolean' ? forceState : !state.liveEditActive;
+      const nextState = typeof forceState === 'boolean' ? forceState : !state.liveEditActive;
+
+      if (nextState && !state.liveEditActive && !skipConfirm) {
+        const confirmed = window.confirm('Vuoi attivare la modalità Modifica Sito per cambiare testi, titoli, bacheche e immagini direttamente sulle pagine?');
+        if (!confirmed) return;
+      }
+
+      state.liveEditActive = nextState;
       document.body.classList.toggle('site-edit-active', state.liveEditActive);
       document.getElementById('liveEditBanner').classList.toggle('hidden', !state.liveEditActive);
 
@@ -2876,14 +2957,14 @@
         openDashboardModal('publish');
       });
 
-      // Dashboard & Tab
       document.getElementById('openDashboardBtn').addEventListener('click', () => openDashboardModal('publish'));
       document.getElementById('closeDashboardBtn').addEventListener('click', () => document.getElementById('dashboardModal').classList.add('hidden'));
+
       document.querySelectorAll('.dash-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchDashboardTab(btn.getAttribute('data-dash-tab')));
       });
 
-      // Live Site Edit
+      // Live Site Edit (100% locale, senza chiamate esterne + conferma)
       document.getElementById('direttoreEditSiteBtn').addEventListener('click', () => toggleLiveEditMode(true));
       document.getElementById('dashOpenLiveEditBtn').addEventListener('click', () => {
         document.getElementById('dashboardModal').classList.add('hidden');
@@ -2895,12 +2976,14 @@
         applySiteContentAndMedia();
       });
       document.getElementById('saveAndExitEditBtn').addEventListener('click', () => {
+        const confirmed = window.confirm('Confermi di voler salvare tutte le modifiche apportate al sito?');
+        if (!confirmed) return;
         document.querySelectorAll('[data-editable-key]').forEach(el => {
           const k = el.getAttribute('data-editable-key');
           if (k) state.site[k] = el.textContent.trim();
         });
         saveJSON(STORAGE_KEYS.SITE, state.site);
-        toggleLiveEditMode(false);
+        toggleLiveEditMode(false, true);
         applySiteContentAndMedia();
       });
 
@@ -2977,15 +3060,15 @@
         ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
         ta.focus();
       });
-
-      // Generatore rapido anteprima dal corpo
+      // Generatore rapido anteprima riformulata (senza copia-incolla integrale)
       document.getElementById('aiGenerateExcerptBtn').addEventListener('click', () => {
-        const body = (document.getElementById('newsBodyInput').value || '').replace(/[*_~`>]/g, ' ').replace(/\s+/g, ' ').trim();
-        if (!body) return;
+        const body = document.getElementById('newsBodyInput').value || '';
+        const title = document.getElementById('newsTitleInput').value || '';
+        if (!body.trim()) return;
         const excerptField = document.getElementById('newsExcerptInput');
-        excerptField.value = body.length > 170 ? body.slice(0, 167).trim() + '...' : body;
+        excerptField.value = buildLocalSmartExcerpt(body, title);
         const status = document.getElementById('aiExcerptStatusMsg');
-        status.textContent = '✓ Sommario generato automaticamente dal corpo dell’articolo.';
+        status.textContent = '✓ Anteprima sintetica generata dal contenuto della notizia.';
         status.classList.remove('hidden');
       });
 
@@ -3025,20 +3108,6 @@
         document.getElementById('createNewsForm').reset();
         document.getElementById('newNewsPhotoPreview').classList.add('hidden');
         document.getElementById('newsPreviewBox').classList.add('hidden');
-      });
-
-      document.getElementById('parseTelegramModelBtn').addEventListener('click', () => {
-        const rawBody = document.getElementById('newsBodyInput').value;
-        if (!rawBody.trim()) return;
-        const parsed = parseZeroFlashFormattedPost(rawBody, state.sessionStaff?.mcNick || 'Redazione');
-        document.getElementById('newsTitleInput').value = parsed.title;
-        document.getElementById('newsRubricaInput').value = parsed.rubrica;
-        document.getElementById('newsCategoryInput').value = parsed.category;
-        document.getElementById('newsExcerptInput').value = parsed.excerpt;
-        document.getElementById('newsBodyInput').value = parsed.body;
-        const status = document.getElementById('aiExcerptStatusMsg');
-        status.textContent = `✓ Modello riconosciuto: ${parsed.rubrica} • ${parsed.categoryLabel} (Firma: ${parsed.author})`;
-        status.classList.remove('hidden');
       });
 
       document.getElementById('createNewsForm').addEventListener('submit', e => {
