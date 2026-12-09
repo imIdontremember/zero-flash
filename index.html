@@ -2830,14 +2830,54 @@
     // 7. MODIFICA LIVE SITO & ANTEPRIMA ARTICOLO
     // =======================================================================
     function buildLocalSmartExcerpt(bodyText, titleText) {
-      const cleaned = String(bodyText || '')
+      const cleanPool = String(bodyText || '')
         .replace(/^>.*$/gm, ' ')
         .replace(/[*_~`]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
 
-      if (!cleaned) {
-        return titleText ? `Sintesi editoriale su: ${titleText}.` : '';
+      if (!cleanPool) {
+        return titleText ? `Sintesi editoriale su ${titleText.toLowerCase()}.` : '';
+      }
+
+      const sentences = cleanPool
+        .replace(/\b(Sig|Dott|Prof|On|Avv|Ing|Gen|Col|Mag|Cap|Ten|Ecc|Es)\./gi, '$1')
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.replace(/[.!?]+$/, '').trim())
+        .filter(Boolean);
+
+      const paraphrase = s =>
+        s
+          .replace(/^(Il|La|Lo|Gli|Le|Un|Una|Uno)\s+/i, '')
+          .replace(/\bha annunciato\b/gi, 'rende noto')
+          .replace(/\bhanno annunciato\b/gi, 'rendono noto')
+          .replace(/\bha dichiarato\b/gi, 'spiega')
+          .replace(/\bhanno dichiarato\b/gi, 'spiegano')
+          .replace(/\bha approvato\b/gi, 'dà il via libera a')
+          .replace(/\bhanno approvato\b/gi, 'danno il via libera a')
+          .replace(/\bha deciso\b/gi, 'stabilisce')
+          .replace(/\bha confermato\b/gi, 'conferma')
+          .trim();
+
+      const first = sentences[0] ? paraphrase(sentences[0]) : cleanPool;
+      const second = sentences[1] ? paraphrase(sentences[1]) : '';
+
+      let out = second
+        ? `Quadro della vicenda: ${first.charAt(0).toLowerCase() + first.slice(1)}; inoltre, ${second.charAt(0).toLowerCase() + second.slice(1)}.`
+        : `In sintesi: ${first.charAt(0).toLowerCase() + first.slice(1)}.`;
+
+      if (cleanPool.toLowerCase().includes(out.toLowerCase())) {
+        out = `Nota redazionale — ${first}.`;
+      }
+
+      if (out.length > 180) {
+        const cut = out.slice(0, 177);
+        const lastSpace = cut.lastIndexOf(' ');
+        out = (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim() + '...';
+      }
+
+      return out;
+      
       }
 
       const sentences = cleaned
