@@ -1560,7 +1560,7 @@
 
     async function loadNewsAndInteractionsFromSupabase() {
       try {
-        const [newsRes, totalsRes, commentsRes] = await Promise.all([
+        const [newsRes, totalsRes, commentsRes, tgRes] = await Promise.all([
           supabaseClient
             .from('news')
             .select('id, rubrica, title, category, category_label, excerpt, body, author, author_id, published_date_label, iso_date, image_url, archived, created_at')
@@ -1572,7 +1572,11 @@
           supabaseClient
             .from('news_comments')
             .select('id, news_id, user_id, author_display, content, date_label, created_at')
-            .order('created_at', { ascending: true })
+            .order('created_at', { ascending: true }),
+          supabaseClient
+            .from('telegram_messages')
+            .select('id, chat_id, sender_name, text, sent_at')
+            .order('sent_at', { ascending: false })
         ]);
 
         if (newsRes.error) {
@@ -1611,7 +1615,7 @@
           }
         }
 
-        state.news = (newsRes.data || []).map(row => ({
+        const editorialItems = (newsRes.data || []).map(row => ({
           id: row.id,
           rubrica: row.rubrica || '📰 NOTIZIE',
           title: row.title,
@@ -1629,6 +1633,43 @@
           myReaction: myReactionsMap.get(row.id) || null,
           comments: commentsByNews.get(row.id) || []
         }));
+
+        const telegramItems = (!tgRes.error && Array.isArray(tgRes.data) ? tgRes.data : [])
+          .filter(row => (row.text || '').trim().length > 0)
+          .map(row => {
+            const rawText = String(row.text || '').trim();
+            const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+            const firstLine = lines[0] || 'Aggiornamento Telegram';
+            const title = firstLine.length > 90 ? firstLine.slice(0, 87) + '...' : firstLine;
+            const excerpt = rawText.length > 180 ? rawText.slice(0, 177) + '...' : rawText;
+            const sentDate = row.sent_at ? new Date(row.sent_at) : new Date();
+            const isoDate = !isNaN(sentDate.getTime()) ? sentDate.toISOString().slice(0, 10) : '';
+            const dateLabel = !isNaN(sentDate.getTime())
+              ? sentDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+              : '';
+            return {
+              id: `tg-${row.id}`,
+              rubrica: '✈️ TELEGRAM',
+              title,
+              category: 'CRONACA',
+              categoryLabel: '✈️ TELEGRAM',
+              excerpt,
+              body: rawText,
+              author: row.sender_name || '@zeroflashnews',
+              authorId: null,
+              date: dateLabel,
+              isoDate,
+              image: '',
+              archived: false,
+              reactionTotals: { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 },
+              myReaction: null,
+              comments: []
+            };
+          });
+
+        state.news = [...editorialItems, ...telegramItems].sort((a, b) =>
+          String(b.isoDate || '').localeCompare(String(a.isoDate || ''))
+        );
 
         renderNewsGrid();
         if (state.currentView === 'article' && state.activeArticleId) {
@@ -1992,7 +2033,6 @@
       if (targetId === 'homeView') renderNewsGrid();
       if (viewName === 'redazione') renderRedazioneView();
       if (viewName === 'apply') renderApplicationFormView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function parseArticleIsoDate(art) {
@@ -2145,7 +2185,7 @@
       }
 
       document.getElementById('artViewBody').innerHTML = renderRichArticleBody(article.body);
-      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !state.sessionStaff);
+      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !state.sessionStaff || String(article.id).startsWith('tg-'));
 
       renderArticleInteractions(article);
       switchView('article');
@@ -2405,29 +2445,35 @@
       if (countEl) countEl.textContent = `${state.news.length} articoli`;
       if (!list) return;
 
-      list.innerHTML = state.news.map(n => `
+      list.innerHTML = state.news.map(n => {
+        const isTg = String(n.id).startsWith('tg-');
+        return `
         <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 font-mono text-[10px] uppercase">
               <span class="text-editorial-red font-bold">${escapeHtml(n.category)}</span>
               <span class="text-[#6B7280]">${escapeHtml(n.date)}</span>
+              ${isTg ? `<span class="px-1.5 py-0.5 bg-sky-500/20 text-sky-700 dark:text-sky-300">TELEGRAM</span>` : ''}
               ${n.archived ? `<span class="px-1.5 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300">ARCHIVIATO</span>` : ''}
             </div>
             <div class="font-serif font-bold text-base mt-0.5 truncate">${escapeHtml(n.title)}</div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
-              ${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}
-            </button>
-            <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">
-              ✎ Modifica
-            </button>
+            ${!isTg ? `
+              <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
+                ${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}
+              </button>
+              <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">
+                ✎ Modifica
+              </button>
+            ` : ''}
             <button type="button" data-del-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">
               Elimina
             </button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       list.querySelectorAll('[data-arch-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -2454,7 +2500,10 @@
       list.querySelectorAll('[data-del-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-del-news');
-          const { error } = await supabaseClient.from('news').delete().eq('id', id);
+          const isTg = String(id).startsWith('tg-');
+          const { error } = isTg
+            ? await supabaseClient.from('telegram_messages').delete().eq('id', Number(id.replace('tg-', '')))
+            : await supabaseClient.from('news').delete().eq('id', id);
           if (!error) {
             state.news = state.news.filter(x => x.id !== id);
             renderManageNewsList();
@@ -2790,7 +2839,7 @@
           throw new Error(data.error);
         }
 
-        const addedCount = Number(data?.importedCount || 0);
+        const addedCount = Number(data?.importedCount ?? data?.imported ?? 0);
         await loadNewsAndInteractionsFromSupabase();
         renderManageNewsList();
 
