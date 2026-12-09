@@ -4115,6 +4115,10 @@ if (publicContactForm) {
       CRONACA:    { emoji: "📰", hashtag: "#Cronaca",    siteCat: "CRONACA",    display: "📰 CRONACA" }
     };
 
+    function hasTgQueueAccess() {
+      return !!(state.sessionStaff || supabaseUser);
+    }
+
     function isEmptyTgText(raw) {
       if (!raw) return true;
       const t = String(raw).trim();
@@ -4315,7 +4319,7 @@ if (publicContactForm) {
 
       const { data, error } = await supabaseClient
         .from("telegram_messages")
-        .select("id, chat_id, sender_name, text, sent_at, imported_at")
+        .select("*")
         .order("id", { ascending: false });
 
       if (error) {
@@ -4327,6 +4331,8 @@ if (publicContactForm) {
         return;
       }
 
+      if (fb) fb.classList.add("hidden");
+
       const valid = (Array.isArray(data) ? data : [])
         .filter(r => !isEmptyTgText(r.text))
         .map(parseTgRow)
@@ -4336,10 +4342,9 @@ if (publicContactForm) {
       refreshTgBadgeCount();
       renderTelegramPendingQueue();
 
-      const activeId = document.getElementById("tgAutoRowId")?.value || "";
-      if (valid.length > 0 && (!activeId || !valid.some(v => v.rowId === activeId))) {
+      if (valid.length > 0) {
         autocompleteTgSectionFromDraft(valid[0]);
-      } else if (valid.length === 0) {
+      } else {
         document.getElementById("tgAutoEditorPanel")?.classList.add("hidden");
       }
     }
@@ -4386,7 +4391,7 @@ if (publicContactForm) {
     }
 
     async function publishAutocompiledTgDraft() {
-      if (!state.sessionStaff || !supabaseUser) return;
+      if (!supabaseUser) return;
       const rowId = document.getElementById("tgAutoRowId")?.value || "";
       const draft = state.telegramPending.find(x => x.rowId === rowId);
       const rubricaFull = document.getElementById("tgAutoRubrica")?.value || "📰 NOTIZIE";
@@ -4399,6 +4404,7 @@ if (publicContactForm) {
       const now = new Date();
       const dateLabel = now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       const isoDate = now.toISOString().slice(0, 10);
+      const authorLabel = state.sessionStaff?.mcNick || state.sessionStaff?.username || state.currentProfile?.mc_nick || "Redazione ZeroFlash";
 
       const { error } = await supabaseClient
         .from("news")
@@ -4409,7 +4415,7 @@ if (publicContactForm) {
           category_label: catCfg.display,
           excerpt,
           body,
-          author: state.sessionStaff.mcNick || state.sessionStaff.username,
+          author: authorLabel,
           author_id: supabaseUser.id,
           published_date_label: dateLabel,
           iso_date: isoDate,
@@ -4433,8 +4439,7 @@ if (publicContactForm) {
 
     const _origSwitchDashboardTab = switchDashboardTab;
     switchDashboardTab = function(tabName) {
-      const canManage = canManageAppsAndTelegram(state.sessionStaff);
-      if (tabName === "telegramQueue" && canManage) {
+      if (tabName === "telegramQueue" && hasTgQueueAccess()) {
         document.querySelectorAll(".dash-tab-btn").forEach(btn => {
           const active = btn.getAttribute("data-dash-tab") === "telegramQueue";
           btn.classList.toggle("border-editorial-red", active);
@@ -4457,11 +4462,10 @@ if (publicContactForm) {
 
     const _origOpenDashboardModal = openDashboardModal;
     openDashboardModal = async function(initialTab = "publish") {
-      const canManage = canManageAppsAndTelegram(state.sessionStaff);
       const tgTabBtn = document.getElementById("telegramQueueTabBtn");
-      if (tgTabBtn) tgTabBtn.classList.toggle("hidden", !canManage);
+      if (tgTabBtn) tgTabBtn.classList.toggle("hidden", !hasTgQueueAccess());
       await _origOpenDashboardModal(initialTab);
-      if (canManage) {
+      if (hasTgQueueAccess()) {
         await loadTelegramQueueRows();
       }
     };
