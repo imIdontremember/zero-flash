@@ -2,6 +2,7 @@
 <html lang="it" class="scroll-smooth">
 <head>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
   const SUPABASE_URL = 'https://ldbfkymjduplztnfpigw.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_W4UC5Jr9uS4RLbGdVd4D2g_HlXPUkuF';
@@ -105,58 +106,34 @@
       }
     }
 
-    @keyframes modalFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
     .animate-card-in {
-      animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: transform, opacity;
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .news-card-hover {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
     }
 
     .news-card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.16);
     }
 
-    #citizenAuthModal:not(.hidden) > div,
-    #loginModal:not(.hidden) > div,
-    #dashboardModal:not(.hidden) > div,
-    #editArticleModal:not(.hidden) > div,
-    #notesModal:not(.hidden) > div {
-      animation: modalFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: transform, opacity;
-    }
-
-    #homeView:not(.hidden),
-    #articleView:not(.hidden),
-    #redazioneView:not(.hidden),
-    #chisiamoView:not(.hidden),
-    #applyView:not(.hidden),
-    #contattiView:not(.hidden) {
-      animation: fadeSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* Transizioni fluide per cambio vista e scorrimento */
+    main, section[id$="View"] {
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+      html {
+        scroll-behavior: auto;
+      }
+      .animate-card-in, .news-card-hover, main, section[id$="View"] {
+        animation: none !important;
+        transition: none !important;
       }
     }
+
   </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -909,6 +886,9 @@
         <button type="button" id="staffManagerTabBtn" data-dash-tab="staff" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
           Staff & Account
         </button>
+        <button type="button" id="telegramQueueTabBtn" data-dash-tab="telegramQueue" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+          ✈️ Coda Telegram <span id="tabTgQueueCount" class="ml-1 px-1.5 py-0.2 bg-editorial-red text-white rounded-full text-[10px]">0</span>
+        </button>
         <button type="button" data-dash-tab="accountSecurity" class="dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
           🔑 La Mia Password
         </button>
@@ -1067,24 +1047,12 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-red">INTEGRAZIONI & NOTIFICHE DIREZIONE</span>
-              <h4 class="font-serif font-bold text-lg">Configurazione EmailJS (OTP Cittadini), Telegram & Email Direttore</h4>
+              <h4 class="font-serif font-bold text-lg">Configurazione Canale Telegram & Email Riservata Direttore</h4>
             </div>
-            <span id="emailJsStatusBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Verifica Email: EmailJS OTP</span>
+            <span id="emailJsStatusBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Verifica Email: Supabase Auth ✓</span>
           </div>
 
           <form id="emailJsConfigForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Public Key</label>
-              <input type="text" id="ejsPublicKeyInput" placeholder="user_xxxxxxxxx" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Service ID</label>
-              <input type="text" id="ejsServiceIdInput" placeholder="service_xxxxxxx" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">EmailJS Template ID (OTP)</label>
-              <input type="text" id="ejsTemplateIdInput" placeholder="template_xxxxxxx" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
             <div>
               <label class="block font-mono text-[10px] uppercase mb-1">Canale Telegram (Sorgente)</label>
               <input type="text" id="tgChannelInput" placeholder="@zeroflashnews" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
@@ -1094,7 +1062,7 @@
               <input type="email" id="directorNotifyEmailInput" placeholder="redazione@zeroflash.it" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
             </div>
             <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-[10.5px] text-[#6B7280]">Le chiavi EmailJS sono salvate su <code class="text-editorial-red">site_settings</code> e sincronizzate su tutti i dispositivi.</span>
+              <span class="font-mono text-[10.5px] text-[#6B7280]">Il token bot Telegram è protetto lato server nella Edge Function <code class="text-editorial-red">telegram-import</code>.</span>
               <button type="submit" class="px-5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
                 Salva Configurazione
               </button>
@@ -1164,6 +1132,103 @@
         </form>
 
         <div id="staffAccountsList" class="space-y-2.5"></div>
+      </div>
+      <!-- TAB 7: CODA TELEGRAM CON AUTOCOMPILAZIONE IMMEDIATA -->
+      <div id="dashTabTelegramQueue" class="hidden p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">AUTOCOMPILAZIONE FORMAT ZEROFLASH</span>
+            <h4 class="font-serif font-bold text-xl mt-0.5">Notizie da Telegram (@zeroflashnews)</h4>
+            <p class="text-xs text-[#6B7280] mt-0.5">
+              Clicca su una notizia arrivata su <code>telegram_messages</code> per autocompilare subito la scheda editoriale nel format ZeroFlash e confermare la pubblicazione sul sito.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="loadTgQueueBtn" class="px-3.5 py-1.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">
+              ↻ Aggiorna Coda
+            </button>
+            <button type="button" id="runTgEdgeAndQueueBtn" class="px-3.5 py-1.5 bg-[#0088cc] hover:bg-[#0077b5] text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
+              ✈️ Scarica nuovi da Telegram
+            </button>
+          </div>
+        </div>
+
+        <p id="tgQueueFeedback" class="hidden font-mono text-xs"></p>
+
+        <!-- Lista messaggi pronti da telegram_messages -->
+        <div id="telegramPendingQueueList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Sezione dedicata autocompilata al click -->
+        <div id="tgAutoEditorPanel" class="hidden p-5 sm:p-6 bg-editorial-cream/70 dark:bg-[#0D1117] border-2 border-editorial-red/60 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-editorial-red">BOZZA AUTOCOMPILATA DAL MESSAGGIO TELEGRAM</span>
+              <h5 class="font-serif font-bold text-lg mt-0.5">Controlla e Pubblica sul Sito</h5>
+            </div>
+            <span id="tgAutoSourceBadge" class="font-mono text-[11px] text-[#6B7280]"></span>
+          </div>
+
+          <input type="hidden" id="tgAutoRowId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Rubrica</label>
+              <select id="tgAutoRubrica" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono">
+                <option value="🚨 ULTIM'ORA">🚨 ULTIM'ORA</option>
+                <option value="📰 NOTIZIE">📰 NOTIZIE</option>
+                <option value="🔎 APPROFONDIMENTO">🔎 APPROFONDIMENTO</option>
+                <option value="🎙 DICHIARAZIONI">🎙 DICHIARAZIONI</option>
+                <option value="📊 SETTIMANA">📊 SETTIMANA</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Categoria Sito & #</label>
+              <select id="tgAutoCategoryKey" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono">
+                <option value="PARLAMENTO">🏛 | #Parlamento</option>
+                <option value="GOVERNO">🏛 | #Governo</option>
+                <option value="PARTITI">🏳️ | #Partiti</option>
+                <option value="IMPRESE">🏢 | #Imprese</option>
+                <option value="ECONOMIA">📈 | #Economia</option>
+                <option value="ELEZIONI">🗳 | #Elezioni</option>
+                <option value="GIUSTIZIA">⚖️ | #Giustizia</option>
+                <option value="CRONACA">📰 | #Cronaca</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase mb-1">Firma finale</label>
+              <input type="text" id="tgAutoFirma" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase mb-1">Titolo Notizia</label>
+            <input type="text" id="tgAutoTitle" class="w-full px-3.5 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase mb-1">Sommario / Anteprima Card</label>
+            <input type="text" id="tgAutoExcerpt" class="w-full px-3.5 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase mb-1">Testo Completo Formattato ZeroFlash (autocompilato)</label>
+            <textarea id="tgAutoFormattedBody" rows="10" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
+            <button type="button" id="tgAutoDiscardBtn" class="px-3.5 py-2 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase cursor-pointer">
+              ✕ Scarta Messaggio
+            </button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="tgAutoSendToMainFormBtn" class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-[#161B26] font-mono text-[11px] uppercase cursor-pointer">
+                ✎ Apri in Pubblica News
+              </button>
+              <button type="button" id="tgAutoPublishNowBtn" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
+                ✓ Conferma e Pubblica sul Sito
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 6: LA MIA PASSWORD -->
@@ -1330,10 +1395,7 @@
       sessionCitizen: null,
       integrations: {
         tgChannel: '@zeroflashnews',
-        directorNotifyEmail: '',
-        emailjsPublicKey: '',
-        emailjsServiceId: '',
-        emailjsTemplateId: ''
+        directorNotifyEmail: ''
       },
       currentView: 'home',
       activeCategory: 'ALL',
@@ -1344,7 +1406,6 @@
       orgPendingFace: '',
       previewMode: 'article',
       pendingCitizenEmail: null,
-      pendingCitizenOtp: null,
       eventsBound: false
     };
 
@@ -1507,18 +1568,14 @@
           .maybeSingle();
 
         if (!error && data) {
-          const contentObj = data.content || {};
           state.site = {
             ...DEFAULT_SITE,
-            ...contentObj,
+            ...(data.content || {}),
             breakingVisible: data.breaking_visible !== false,
             heroImg: data.hero_img_url || '',
             logoImg: data.logo_img_url || ''
           };
           state.integrations.tgChannel = data.tg_channel || '@zeroflashnews';
-          state.integrations.emailjsPublicKey = contentObj.emailjs_public_key || '';
-          state.integrations.emailjsServiceId = contentObj.emailjs_service_id || '';
-          state.integrations.emailjsTemplateId = contentObj.emailjs_template_id || '';
         }
       } catch (e) {
         console.warn('Caricamento site_settings:', e.message);
@@ -1526,41 +1583,9 @@
       applySiteContentAndMedia();
     }
 
-    async function sendEmailJsVerification(toEmail, toName, code) {
-      const publicKey = (state.integrations.emailjsPublicKey || '').trim();
-      const serviceId = (state.integrations.emailjsServiceId || '').trim();
-      const templateId = (state.integrations.emailjsTemplateId || '').trim();
-
-      if (!publicKey || !serviceId || !templateId) {
-        throw new Error('Configurazione EmailJS mancante: chiedi al Direttore di impostare Public Key, Service ID e Template ID.');
-      }
-
-      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          lib_version: '4.4.1',
-          user_id: publicKey,
-          service_id: serviceId,
-          template_id: templateId,
-          template_params: {
-            to_email: toEmail,
-            to_name: toName || toEmail,
-            otp_code: code,
-            code: code
-          }
-        })
-      });
-
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        throw new Error(errText || `Errore invio EmailJS (HTTP ${res.status})`);
-      }
-    }
-
     async function loadNewsAndInteractionsFromSupabase() {
       try {
-        const [newsRes, totalsRes, commentsRes, tgRes] = await Promise.all([
+        const [newsRes, totalsRes, commentsRes] = await Promise.all([
           supabaseClient
             .from('news')
             .select('id, rubrica, title, category, category_label, excerpt, body, author, author_id, published_date_label, iso_date, image_url, archived, created_at')
@@ -1572,11 +1597,7 @@
           supabaseClient
             .from('news_comments')
             .select('id, news_id, user_id, author_display, content, date_label, created_at')
-            .order('created_at', { ascending: true }),
-          supabaseClient
-            .from('telegram_messages')
-            .select('id, chat_id, sender_name, text, sent_at')
-            .order('sent_at', { ascending: false })
+            .order('created_at', { ascending: true })
         ]);
 
         if (newsRes.error) {
@@ -1615,7 +1636,7 @@
           }
         }
 
-        const editorialItems = (newsRes.data || []).map(row => ({
+        state.news = (newsRes.data || []).map(row => ({
           id: row.id,
           rubrica: row.rubrica || '📰 NOTIZIE',
           title: row.title,
@@ -1633,43 +1654,6 @@
           myReaction: myReactionsMap.get(row.id) || null,
           comments: commentsByNews.get(row.id) || []
         }));
-
-        const telegramItems = (!tgRes.error && Array.isArray(tgRes.data) ? tgRes.data : [])
-          .filter(row => (row.text || '').trim().length > 0)
-          .map(row => {
-            const rawText = String(row.text || '').trim();
-            const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
-            const firstLine = lines[0] || 'Aggiornamento Telegram';
-            const title = firstLine.length > 90 ? firstLine.slice(0, 87) + '...' : firstLine;
-            const excerpt = rawText.length > 180 ? rawText.slice(0, 177) + '...' : rawText;
-            const sentDate = row.sent_at ? new Date(row.sent_at) : new Date();
-            const isoDate = !isNaN(sentDate.getTime()) ? sentDate.toISOString().slice(0, 10) : '';
-            const dateLabel = !isNaN(sentDate.getTime())
-              ? sentDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-              : '';
-            return {
-              id: `tg-${row.id}`,
-              rubrica: '✈️ TELEGRAM',
-              title,
-              category: 'CRONACA',
-              categoryLabel: '✈️ TELEGRAM',
-              excerpt,
-              body: rawText,
-              author: row.sender_name || '@zeroflashnews',
-              authorId: null,
-              date: dateLabel,
-              isoDate,
-              image: '',
-              archived: false,
-              reactionTotals: { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 },
-              myReaction: null,
-              comments: []
-            };
-          });
-
-        state.news = [...editorialItems, ...telegramItems].sort((a, b) =>
-          String(b.isoDate || '').localeCompare(String(a.isoDate || ''))
-        );
 
         renderNewsGrid();
         if (state.currentView === 'article' && state.activeArticleId) {
@@ -2033,6 +2017,7 @@
       if (targetId === 'homeView') renderNewsGrid();
       if (viewName === 'redazione') renderRedazioneView();
       if (viewName === 'apply') renderApplicationFormView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function parseArticleIsoDate(art) {
@@ -2185,7 +2170,7 @@
       }
 
       document.getElementById('artViewBody').innerHTML = renderRichArticleBody(article.body);
-      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !state.sessionStaff || String(article.id).startsWith('tg-'));
+      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !state.sessionStaff);
 
       renderArticleInteractions(article);
       switchView('article');
@@ -2445,35 +2430,29 @@
       if (countEl) countEl.textContent = `${state.news.length} articoli`;
       if (!list) return;
 
-      list.innerHTML = state.news.map(n => {
-        const isTg = String(n.id).startsWith('tg-');
-        return `
+      list.innerHTML = state.news.map(n => `
         <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 font-mono text-[10px] uppercase">
               <span class="text-editorial-red font-bold">${escapeHtml(n.category)}</span>
               <span class="text-[#6B7280]">${escapeHtml(n.date)}</span>
-              ${isTg ? `<span class="px-1.5 py-0.5 bg-sky-500/20 text-sky-700 dark:text-sky-300">TELEGRAM</span>` : ''}
               ${n.archived ? `<span class="px-1.5 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300">ARCHIVIATO</span>` : ''}
             </div>
             <div class="font-serif font-bold text-base mt-0.5 truncate">${escapeHtml(n.title)}</div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            ${!isTg ? `
-              <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
-                ${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}
-              </button>
-              <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">
-                ✎ Modifica
-              </button>
-            ` : ''}
+            <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
+              ${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}
+            </button>
+            <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">
+              ✎ Modifica
+            </button>
             <button type="button" data-del-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">
               Elimina
             </button>
           </div>
         </div>
-      `;
-      }).join('');
+      `).join('');
 
       list.querySelectorAll('[data-arch-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -2500,10 +2479,7 @@
       list.querySelectorAll('[data-del-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-del-news');
-          const isTg = String(id).startsWith('tg-');
-          const { error } = isTg
-            ? await supabaseClient.from('telegram_messages').delete().eq('id', Number(id.replace('tg-', '')))
-            : await supabaseClient.from('news').delete().eq('id', id);
+          const { error } = await supabaseClient.from('news').delete().eq('id', id);
           if (!error) {
             state.news = state.news.filter(x => x.id !== id);
             renderManageNewsList();
@@ -2678,16 +2654,8 @@
     }
 
     function renderCitizensAndIntegrationsTab() {
-      document.getElementById('ejsPublicKeyInput').value = state.integrations.emailjsPublicKey || '';
-      document.getElementById('ejsServiceIdInput').value = state.integrations.emailjsServiceId || '';
-      document.getElementById('ejsTemplateIdInput').value = state.integrations.emailjsTemplateId || '';
       document.getElementById('tgChannelInput').value = state.integrations.tgChannel || '@zeroflashnews';
       document.getElementById('directorNotifyEmailInput').value = state.integrations.directorNotifyEmail || '';
-      const badge = document.getElementById('emailJsStatusBadge');
-      if (badge) {
-        const ready = !!(state.integrations.emailjsPublicKey && state.integrations.emailjsServiceId && state.integrations.emailjsTemplateId);
-        badge.textContent = ready ? 'EmailJS OTP: Attivo ✓' : 'EmailJS OTP: Da configurare';
-      }
 
       const citList = document.getElementById('citizensApprovalList');
       if (citList) {
@@ -2839,7 +2807,7 @@
           throw new Error(data.error);
         }
 
-        const addedCount = Number(data?.importedCount ?? data?.imported ?? 0);
+        const addedCount = Number(data?.importedCount || 0);
         await loadNewsAndInteractionsFromSupabase();
         renderManageNewsList();
 
@@ -3280,24 +3248,12 @@
 
           if (data?.session) {
             await syncAuthSessionState(data.session);
-          }
-
-          const otpCode = String(Math.floor(100000 + Math.random() * 900000));
-          state.pendingCitizenEmail = email;
-          state.pendingCitizenOtp = {
-            email,
-            mcNick,
-            code: otpCode,
-            expiresAt: Date.now() + 10 * 60 * 1000
-          };
-
-          try {
-            await sendEmailJsVerification(email, mcNick, otpCode);
             refreshCitizenModalView();
-            showCitizenFeedback(`Codice OTP inviato a ${email}! Controlla la posta (anche Spam).`);
-          } catch (mailErr) {
+            showCitizenFeedback('Registrazione completata! Profilo in attesa di approvazione del Direttore.');
+          } else {
+            state.pendingCitizenEmail = email;
             refreshCitizenModalView();
-            showCitizenFeedback(`Profilo registrato, ma errore invio email OTP: ${mailErr.message}`, true);
+            showCitizenFeedback('Email di conferma inviata! Controlla la tua casella di posta.');
           }
         });
       }
@@ -3311,31 +3267,6 @@
             showCitizenFeedback('Inserisci il codice OTP ricevuto via email.', true);
             return;
           }
-
-          const pendingOtp = state.pendingCitizenOtp;
-          if (pendingOtp && pendingOtp.email === state.pendingCitizenEmail) {
-            if (Date.now() > pendingOtp.expiresAt) {
-              showCitizenFeedback('Codice OTP scaduto. Clicca su "Reinvia".', true);
-              return;
-            }
-            if (token !== pendingOtp.code) {
-              showCitizenFeedback('Codice OTP non corretto.', true);
-              return;
-            }
-            state.pendingCitizenOtp = null;
-            if (supabaseUser) {
-              await supabaseClient
-                .from('profiles')
-                .update({ email_verified: true, updated_at: new Date().toISOString() })
-                .eq('id', supabaseUser.id);
-              await syncAuthSessionState(supabaseSession);
-            }
-            state.pendingCitizenEmail = null;
-            refreshCitizenModalView();
-            showCitizenFeedback('Email verificata con successo! Profilo in attesa di approvazione del Direttore.');
-            return;
-          }
-
           const { data, error } = await supabaseClient.auth.verifyOtp({
             email: state.pendingCitizenEmail,
             token,
@@ -3356,20 +3287,11 @@
 
       bindClick('resendVerifyCodeBtn', async () => {
         if (!state.pendingCitizenEmail) return;
-        const otpCode = String(Math.floor(100000 + Math.random() * 900000));
-        const mcNick = state.pendingCitizenOtp?.mcNick || state.currentProfile?.mc_nick || 'Cittadino';
-        state.pendingCitizenOtp = {
-          email: state.pendingCitizenEmail,
-          mcNick,
-          code: otpCode,
-          expiresAt: Date.now() + 10 * 60 * 1000
-        };
-        try {
-          await sendEmailJsVerification(state.pendingCitizenEmail, mcNick, otpCode);
-          showCitizenFeedback(`Nuovo codice OTP inviato a ${state.pendingCitizenEmail}.`);
-        } catch (mailErr) {
-          showCitizenFeedback(`Errore reinvio EmailJS: ${mailErr.message}`, true);
-        }
+        const { error } = await supabaseClient.auth.resend({
+          type: 'signup',
+          email: state.pendingCitizenEmail
+        });
+        showCitizenFeedback(error ? error.message : 'Nuova email di conferma inviata.', !!error);
       });
 
       bindClick('citizenLogoutBtn', async () => {
@@ -3501,11 +3423,7 @@
         }
       });
       bindClick('saveAndExitEditBtn', async () => {
-        const editableMap = {
-          emailjs_public_key: state.integrations.emailjsPublicKey || '',
-          emailjs_service_id: state.integrations.emailjsServiceId || '',
-          emailjs_template_id: state.integrations.emailjsTemplateId || ''
-        };
+        const editableMap = {};
         document.querySelectorAll('[data-editable-key]').forEach(el => {
           const k = el.getAttribute('data-editable-key');
           if (k) {
@@ -3956,34 +3874,19 @@ if (publicContactForm) {
   });
 }
 
-      // Configurazione EmailJS, Canale Telegram (`site_settings`) & Email Privata Direttore (`private_director_settings`)
+      // Configurazione Canale Telegram (`site_settings`) & Email Privata Direttore (`private_director_settings`)
       const ejsConfigForm = document.getElementById('emailJsConfigForm');
       if (ejsConfigForm) {
         ejsConfigForm.addEventListener('submit', async e => {
           e.preventDefault();
-          const ejsPublicKey = (document.getElementById('ejsPublicKeyInput')?.value || '').trim();
-          const ejsServiceId = (document.getElementById('ejsServiceIdInput')?.value || '').trim();
-          const ejsTemplateId = (document.getElementById('ejsTemplateIdInput')?.value || '').trim();
           const tgChannel = (document.getElementById('tgChannelInput')?.value || '').trim() || '@zeroflashnews';
           const directorEmail = (document.getElementById('directorNotifyEmailInput')?.value || '').trim();
           const resEl = document.getElementById('emailJsTestResult');
 
-          const updatedContent = {
-            ...state.site,
-            emailjs_public_key: ejsPublicKey,
-            emailjs_service_id: ejsServiceId,
-            emailjs_template_id: ejsTemplateId
-          };
-
           const [siteUpd, privUpd] = await Promise.all([
             supabaseClient
               .from('site_settings')
-              .upsert({
-                id: 'main',
-                content: updatedContent,
-                tg_channel: tgChannel,
-                updated_at: new Date().toISOString()
-              }),
+              .upsert({ id: 'main', tg_channel: tgChannel, updated_at: new Date().toISOString() }),
             supabaseClient
               .from('private_director_settings')
               .upsert({ id: 'main', director_notify_email: directorEmail, updated_at: new Date().toISOString() })
@@ -3998,14 +3901,10 @@ if (publicContactForm) {
             return;
           }
 
-          state.integrations.emailjsPublicKey = ejsPublicKey;
-          state.integrations.emailjsServiceId = ejsServiceId;
-          state.integrations.emailjsTemplateId = ejsTemplateId;
           state.integrations.tgChannel = tgChannel;
           state.integrations.directorNotifyEmail = directorEmail;
-          renderCitizensAndIntegrationsTab();
           if (resEl) {
-            resEl.textContent = '✓ Configurazione EmailJS e Telegram salvata su Supabase per tutti i dispositivi.';
+            resEl.textContent = '✓ Configurazione salvata su Supabase (email salvata in private_director_settings).';
             resEl.className = 'font-mono text-[11px] text-emerald-600';
             resEl.classList.remove('hidden');
           }
@@ -4189,6 +4088,487 @@ if (publicContactForm) {
         await syncAuthSessionState(newSession);
       });
     });
+
+    // =======================================================================
+    // 9. CODA TELEGRAM CON AUTOCOMPILAZIONE AL CLICK + ELIMINAZIONE ACCOUNT
+    // =======================================================================
+    state.telegramPending = [];
+    state.tgDismissedIds = [];
+    state.tgConfirmedIds = [];
+
+    const ZF_RUBRIC_MAP = {
+      "ULTIM'ORA": "🚨",
+      "NOTIZIE": "📰",
+      "APPROFONDIMENTO": "🔎",
+      "DICHIARAZIONI": "🎙",
+      "SETTIMANA": "📊"
+    };
+
+    const ZF_CAT_MAP = {
+      PARLAMENTO: { emoji: "🏛", hashtag: "#Parlamento", siteCat: "PARLAMENTO", display: "🏛 PARLAMENTO" },
+      GOVERNO:    { emoji: "🏛", hashtag: "#Governo",    siteCat: "GOVERNO",    display: "🏛 GOVERNO" },
+      PARTITI:    { emoji: "🏳️", hashtag: "#Partiti",    siteCat: "PARTITI",    display: "🏳️ PARTITI" },
+      IMPRESE:    { emoji: "🏢", hashtag: "#Imprese",    siteCat: "AZIENDE",    display: "🏢 IMPRESE" },
+      ECONOMIA:   { emoji: "📈", hashtag: "#Economia",   siteCat: "ECONOMIA",   display: "📈 ECONOMIA" },
+      ELEZIONI:   { emoji: "🗳", hashtag: "#Elezioni",   siteCat: "ELEZIONI",   display: "🗳 ELEZIONI" },
+      GIUSTIZIA:  { emoji: "⚖️", hashtag: "#Giustizia",  siteCat: "GIUSTIZIA",  display: "⚖️ GIUSTIZIA" },
+      CRONACA:    { emoji: "📰", hashtag: "#Cronaca",    siteCat: "CRONACA",    display: "📰 CRONACA" }
+    };
+
+    function hasTgQueueAccess() {
+      return !!(state.sessionStaff || supabaseUser);
+    }
+
+    function isEmptyTgText(raw) {
+      if (!raw) return true;
+      const t = String(raw).trim();
+      return !t || t.toUpperCase() === "EMPTY" || t.toUpperCase() === "NULL";
+    }
+
+    function detectRubricaFromTg(text) {
+      const u = String(text || "").toUpperCase();
+      if (u.includes("ULTIM'ORA") || u.includes("ULTIMORA")) return "🚨 ULTIM'ORA";
+      if (u.includes("APPROFONDIMENTO")) return "🔎 APPROFONDIMENTO";
+      if (u.includes("DICHIARAZIONI")) return "🎙 DICHIARAZIONI";
+      if (u.includes("SETTIMANA")) return "📊 SETTIMANA";
+      return "📰 NOTIZIE";
+    }
+
+    function detectCategoryKeyFromTg(text) {
+      const l = String(text || "").toLowerCase();
+      if (l.includes("#governo") || /\bgoverno\b/.test(l)) return "GOVERNO";
+      if (l.includes("#parlamento") || /\bparlamento\b|\bcamera\b|\bsenato\b/.test(l)) return "PARLAMENTO";
+      if (l.includes("#partiti") || /\bpartito\b|\bpartiti\b/.test(l)) return "PARTITI";
+      if (l.includes("#imprese") || l.includes("#aziende") || /\bimpresa\b|\bimprese\b|\bazienda\b/.test(l)) return "IMPRESE";
+      if (l.includes("#economia") || /\beconomia\b|\bbilancio\b|\bfisco\b/.test(l)) return "ECONOMIA";
+      if (l.includes("#elezioni") || /\belezioni\b|\bvoto\b|\bseggio\b/.test(l)) return "ELEZIONI";
+      if (l.includes("#giustizia") || /\bgiustizia\b|\btribunale\b|\bprocura\b/.test(l)) return "GIUSTIZIA";
+      return "CRONACA";
+    }
+
+    function shouldIncludeAugurio(text) {
+      const l = String(text || "").toLowerCase();
+      return ["direzione", "adesione", "adesioni", "aderisce", "aderiscono", "risultati elettorali", "elettorale", "🍀"].some(k => l.includes(k));
+    }
+
+    function buildZeroFlashFormattedText({ rubricaFull, catKey, title, paragraphs, firma, includeAugurio }) {
+      const rubKey = Object.keys(ZF_RUBRIC_MAP).find(k => rubricaFull.toUpperCase().includes(k)) || "NOTIZIE";
+      const rubEmoji = ZF_RUBRIC_MAP[rubKey] || "📰";
+      const catCfg = ZF_CAT_MAP[catKey] || ZF_CAT_MAP.CRONACA;
+
+      const cleanTitle = String(title || "Aggiornamento da @ZeroFlashNews")
+        .replace(/^(?:🗞|🏛|🏳️|🏢|📈|🗳|⚖️|📰)\s*/, "")
+        .trim();
+
+      const rawFirma = String(firma || "Redazione ZeroFlash").trim();
+      const cleanFirma = rawFirma.startsWith("✍🏻") ? rawFirma : `✍🏻 ${rawFirma}`;
+
+      const lines = [
+        `${rubEmoji} ZEROFLASH | ${rubKey} ${rubEmoji}`,
+        `${catCfg.emoji} | ${catCfg.hashtag}`,
+        "",
+        `${catCfg.emoji} ${cleanTitle}`,
+        ""
+      ];
+
+      (paragraphs && paragraphs.length ? paragraphs : ["Dettagli in aggiornamento dal canale @ZeroFlashNews."]).forEach(p => {
+        if (String(p || "").trim()) {
+          lines.push(String(p).trim());
+          lines.push("");
+        }
+      });
+
+      if (includeAugurio) {
+        lines.push("Un augurio di buona carriera e buon proseguimento! 🍀");
+        lines.push("");
+      }
+
+      lines.push(cleanFirma);
+      lines.push("");
+      lines.push("🗞 @ZeroFlashNews");
+
+      return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    function parseTgRow(row) {
+      const raw = String(row.text || "").trim();
+      const rubricaFull = detectRubricaFromTg(raw);
+      const catKey = detectCategoryKeyFromTg(raw);
+
+      const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let firma = "";
+      const bodyLines = [];
+
+      for (const l of rawLines) {
+        if (l.startsWith("✍🏻")) {
+          firma = l;
+        } else if (
+          /@zeroflashnews/i.test(l) ||
+          /ZEROFLASH\s*\|/i.test(l) ||
+          l.startsWith("#") ||
+          (l.includes("|") && l.includes("#"))
+        ) {
+          continue;
+        } else {
+          bodyLines.push(l);
+        }
+      }
+
+      const title = (bodyLines.shift() || `Notizia Telegram #${row.id}`).replace(/^(?:🗞|🏛|🏳️|🏢|📈|🗳|⚖️|📰)\s*/, "").trim();
+      const paragraphs = bodyLines.length ? bodyLines : [raw];
+      const includeAugurio = shouldIncludeAugurio(raw);
+      const finalFirma = firma || `✍🏻 ${row.sender_name || "Redazione ZeroFlash"}`;
+
+      return {
+        rowId: String(row.id),
+        rawText: raw,
+        rubricaFull,
+        catKey,
+        title,
+        firma: finalFirma,
+        includeAugurio,
+        excerpt: paragraphs[0] || title,
+        paragraphs,
+        formattedText: buildZeroFlashFormattedText({
+          rubricaFull,
+          catKey,
+          title,
+          paragraphs,
+          firma: finalFirma,
+          includeAugurio
+        })
+      };
+    }
+
+    function refreshTgBadgeCount() {
+      const b = document.getElementById("tabTgQueueCount");
+      if (b) b.textContent = String(state.telegramPending.length);
+    }
+
+    function autocompleteTgSectionFromDraft(draft) {
+      const panel = document.getElementById("tgAutoEditorPanel");
+      if (!panel || !draft) return;
+      panel.classList.remove("hidden");
+
+      document.getElementById("tgAutoRowId").value = draft.rowId;
+      document.getElementById("tgAutoSourceBadge").textContent = `Messaggio #${draft.rowId} • Autocompilato`;
+      document.getElementById("tgAutoRubrica").value = draft.rubricaFull;
+      document.getElementById("tgAutoCategoryKey").value = draft.catKey;
+      document.getElementById("tgAutoFirma").value = draft.firma;
+      document.getElementById("tgAutoTitle").value = draft.title;
+      document.getElementById("tgAutoExcerpt").value = draft.excerpt;
+      document.getElementById("tgAutoFormattedBody").value = draft.formattedText;
+
+      const catCfg = ZF_CAT_MAP[draft.catKey] || ZF_CAT_MAP.CRONACA;
+      if (document.getElementById("newsTitleInput")) document.getElementById("newsTitleInput").value = draft.title;
+      if (document.getElementById("newsRubricaInput")) document.getElementById("newsRubricaInput").value = draft.rubricaFull;
+      if (document.getElementById("newsCategoryInput")) document.getElementById("newsCategoryInput").value = catCfg.siteCat;
+      if (document.getElementById("newsExcerptInput")) document.getElementById("newsExcerptInput").value = draft.excerpt;
+      if (document.getElementById("newsBodyInput")) document.getElementById("newsBodyInput").value = draft.formattedText;
+
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function recomputeTgEditorFromFields() {
+      const rowId = document.getElementById("tgAutoRowId")?.value || "";
+      const draft = state.telegramPending.find(d => d.rowId === rowId);
+      const rubricaFull = document.getElementById("tgAutoRubrica")?.value || "📰 NOTIZIE";
+      const catKey = document.getElementById("tgAutoCategoryKey")?.value || "CRONACA";
+      const title = document.getElementById("tgAutoTitle")?.value || "";
+      const firma = document.getElementById("tgAutoFirma")?.value || "✍🏻 Redazione ZeroFlash";
+      const bodyRaw = document.getElementById("tgAutoFormattedBody")?.value || "";
+
+      const userParas = bodyRaw
+        .split(/\n{2,}/)
+        .map(p => p.trim())
+        .filter(p =>
+          p &&
+          !p.includes("ZEROFLASH |") &&
+          !p.startsWith("🏛 | #") &&
+          !p.startsWith("🏳️ | #") &&
+          !p.startsWith("🏢 | #") &&
+          !p.startsWith("📈 | #") &&
+          !p.startsWith("🗳 | #") &&
+          !p.startsWith("⚖️ | #") &&
+          !p.startsWith("📰 | #") &&
+          !p.startsWith("✍🏻") &&
+          !p.includes("@ZeroFlashNews") &&
+          !p.startsWith("Un augurio di buona carriera")
+        );
+
+      if (userParas.length && userParas[0].replace(/^(?:🗞|🏛|🏳️|🏢|📈|🗳|⚖️|📰)\s*/, "").trim() === title.trim()) {
+        userParas.shift();
+      }
+
+      const paras = userParas.length ? userParas : (draft?.paragraphs || ["Dettagli in aggiornamento dal canale @ZeroFlashNews."]);
+      const formatted = buildZeroFlashFormattedText({
+        rubricaFull,
+        catKey,
+        title,
+        paragraphs: paras,
+        firma,
+        includeAugurio: draft ? draft.includeAugurio : shouldIncludeAugurio(bodyRaw)
+      });
+      document.getElementById("tgAutoFormattedBody").value = formatted;
+    }
+
+    async function loadTelegramQueueRows() {
+      const listEl = document.getElementById("telegramPendingQueueList");
+      const fb = document.getElementById("tgQueueFeedback");
+      if (!listEl) return;
+
+      const { data, error } = await supabaseClient
+        .from("telegram_messages")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        if (fb) {
+          fb.textContent = `Errore lettura telegram_messages: ${error.message}`;
+          fb.className = "font-mono text-xs text-editorial-red";
+          fb.classList.remove("hidden");
+        }
+        return;
+      }
+
+      if (fb) fb.classList.add("hidden");
+
+      const valid = (Array.isArray(data) ? data : [])
+        .filter(r => !isEmptyTgText(r.text))
+        .map(parseTgRow)
+        .filter(d => !state.tgDismissedIds.includes(d.rowId) && !state.tgConfirmedIds.includes(d.rowId));
+
+      state.telegramPending = valid;
+      refreshTgBadgeCount();
+      renderTelegramPendingQueue();
+
+      if (valid.length > 0) {
+        autocompleteTgSectionFromDraft(valid[0]);
+      } else {
+        document.getElementById("tgAutoEditorPanel")?.classList.add("hidden");
+      }
+    }
+
+    function renderTelegramPendingQueue() {
+      const listEl = document.getElementById("telegramPendingQueueList");
+      if (!listEl) return;
+      refreshTgBadgeCount();
+
+      if (!state.telegramPending.length) {
+        listEl.innerHTML = `<div class="col-span-full p-6 border border-dashed border-editorial-borderLight dark:border-editorial-borderDark text-center font-mono text-xs text-[#6B7280]">Nessuna notizia Telegram in attesa.</div>`;
+        return;
+      }
+
+      const activeId = document.getElementById("tgAutoRowId")?.value || "";
+      listEl.innerHTML = state.telegramPending.map(item => {
+        const isSelected = item.rowId === activeId;
+        return `
+          <button type="button" data-tg-pick="${escapeHtml(item.rowId)}" class="text-left p-4 border ${
+            isSelected
+              ? "border-editorial-red bg-editorial-red/10"
+              : "border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-[#161B26] hover:border-editorial-red"
+          } space-y-1.5 cursor-pointer transition-colors">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+              <span class="text-editorial-red font-bold">${escapeHtml(item.rubricaFull)} • ${escapeHtml((ZF_CAT_MAP[item.catKey] || ZF_CAT_MAP.CRONACA).hashtag)}</span>
+              <span class="text-[#6B7280]">#${escapeHtml(item.rowId)}</span>
+            </div>
+            <div class="font-serif font-bold text-sm line-clamp-2">${escapeHtml(item.title)}</div>
+            <div class="font-mono text-[10px] text-[#6B7280] line-clamp-1">${escapeHtml(item.rawText)}</div>
+          </button>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-tg-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rid = btn.getAttribute("data-tg-pick");
+          const chosen = state.telegramPending.find(x => x.rowId === rid);
+          if (chosen) {
+            autocompleteTgSectionFromDraft(chosen);
+            renderTelegramPendingQueue();
+          }
+        });
+      });
+    }
+
+    async function publishAutocompiledTgDraft() {
+      if (!supabaseUser) return;
+      const rowId = document.getElementById("tgAutoRowId")?.value || "";
+      const draft = state.telegramPending.find(x => x.rowId === rowId);
+      const rubricaFull = document.getElementById("tgAutoRubrica")?.value || "📰 NOTIZIE";
+      const catKey = document.getElementById("tgAutoCategoryKey")?.value || "CRONACA";
+      const title = (document.getElementById("tgAutoTitle")?.value || "").trim() || (draft?.title || "Notizia ZeroFlash");
+      const excerpt = (document.getElementById("tgAutoExcerpt")?.value || "").trim() || title;
+      const body = (document.getElementById("tgAutoFormattedBody")?.value || "").trim();
+      const catCfg = ZF_CAT_MAP[catKey] || ZF_CAT_MAP.CRONACA;
+
+      const now = new Date();
+      const dateLabel = now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const isoDate = now.toISOString().slice(0, 10);
+      const authorLabel = state.sessionStaff?.mcNick || state.sessionStaff?.username || state.currentProfile?.mc_nick || "Redazione ZeroFlash";
+
+      const { error } = await supabaseClient
+        .from("news")
+        .insert({
+          rubrica: rubricaFull,
+          title,
+          category: catCfg.siteCat,
+          category_label: catCfg.display,
+          excerpt,
+          body,
+          author: authorLabel,
+          author_id: supabaseUser.id,
+          published_date_label: dateLabel,
+          iso_date: isoDate,
+          image_url: "",
+          archived: false,
+          source: "telegram"
+        });
+
+      if (!error) {
+        if (rowId) {
+          state.tgConfirmedIds.push(rowId);
+          state.telegramPending = state.telegramPending.filter(x => x.rowId !== rowId);
+        }
+        document.getElementById("tgAutoRowId").value = "";
+        await loadNewsAndInteractionsFromSupabase();
+        await loadTelegramQueueRows();
+        document.getElementById("dashboardModal")?.classList.add("hidden");
+        switchView("home");
+      }
+    }
+
+    const _origSwitchDashboardTab = switchDashboardTab;
+    switchDashboardTab = function(tabName) {
+      if (tabName === "telegramQueue" && hasTgQueueAccess()) {
+        document.querySelectorAll(".dash-tab-btn").forEach(btn => {
+          const active = btn.getAttribute("data-dash-tab") === "telegramQueue";
+          btn.classList.toggle("border-editorial-red", active);
+          btn.classList.toggle("text-editorial-red", active);
+          btn.classList.toggle("font-bold", active);
+          btn.classList.toggle("border-transparent", !active);
+          btn.classList.toggle("text-[#6B7280]", !active);
+        });
+        ["dashTabPublish", "dashTabManageNews", "dashTabApplications", "dashTabCitizens", "dashTabStaff", "dashTabTelegramQueue", "dashTabAccountSecurity"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", id !== "dashTabTelegramQueue");
+        });
+        loadTelegramQueueRows();
+        return;
+      }
+      const tgPanel = document.getElementById("dashTabTelegramQueue");
+      if (tgPanel) tgPanel.classList.add("hidden");
+      return _origSwitchDashboardTab(tabName);
+    };
+
+    const _origOpenDashboardModal = openDashboardModal;
+    openDashboardModal = async function(initialTab = "publish") {
+      const tgTabBtn = document.getElementById("telegramQueueTabBtn");
+      if (tgTabBtn) tgTabBtn.classList.toggle("hidden", !hasTgQueueAccess());
+      await _origOpenDashboardModal(initialTab);
+      if (hasTgQueueAccess()) {
+        await loadTelegramQueueRows();
+      }
+    };
+
+    const _origRenderCitizensAndIntegrationsTab = renderCitizensAndIntegrationsTab;
+    renderCitizensAndIntegrationsTab = function() {
+      _origRenderCitizensAndIntegrationsTab();
+      const citList = document.getElementById("citizensApprovalList");
+      if (!citList) return;
+
+      citList.querySelectorAll("[data-cit-id]").forEach(rowEl => {
+        if (rowEl.querySelector("[data-cit-delete-perm]")) return;
+        const citId = rowEl.getAttribute("data-cit-id");
+        const cit = state.citizens.find(x => x.id === citId);
+        if (!cit) return;
+        const actionRow = rowEl.querySelector(".flex.flex-wrap.gap-2");
+        if (!actionRow) return;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.setAttribute("data-cit-delete-perm", citId);
+        delBtn.className = "px-2.5 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer";
+        delBtn.textContent = "Elimina definitivamente";
+        delBtn.addEventListener("click", async () => {
+          if (!window.confirm(`Eliminare definitivamente l'account cittadino "${cit.mcNick}" (${cit.email})?`)) return;
+          const { error } = await supabaseClient.from("profiles").delete().eq("id", citId);
+          if (!error) {
+            state.citizens = state.citizens.filter(x => x.id !== citId);
+            updatePendingBadges();
+            renderCitizensAndIntegrationsTab();
+          }
+        });
+        actionRow.appendChild(delBtn);
+      });
+    };
+
+    const _origRenderStaffManagerTab = renderStaffManagerTab;
+    renderStaffManagerTab = function() {
+      _origRenderStaffManagerTab();
+      const box = document.getElementById("staffAccountsList");
+      if (!box) return;
+
+      box.querySelectorAll("[data-toggle-staff-active]").forEach(toggleBtn => {
+        const parent = toggleBtn.parentElement;
+        if (!parent || parent.querySelector("[data-staff-delete-perm]")) return;
+        const staffId = toggleBtn.getAttribute("data-toggle-staff-active");
+        const acc = state.staff.find(x => x.id === staffId);
+        if (!acc || acc.role === "direttore") return;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.setAttribute("data-staff-delete-perm", staffId);
+        delBtn.className = "px-2.5 py-1 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase cursor-pointer";
+        delBtn.textContent = "Elimina definitivamente";
+        delBtn.addEventListener("click", async () => {
+          if (!window.confirm(`Eliminare definitivamente l'account staff "${acc.username}" (${acc.mcNick})?`)) return;
+          const { error } = await supabaseClient.from("profiles").delete().eq("id", staffId);
+          if (!error) {
+            state.staff = state.staff.filter(x => x.id !== staffId);
+            renderStaffManagerTab();
+            renderRedazioneView();
+          }
+        });
+        parent.appendChild(delBtn);
+      });
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("loadTgQueueBtn")?.addEventListener("click", loadTelegramQueueRows);
+      document.getElementById("runTgEdgeAndQueueBtn")?.addEventListener("click", async () => {
+        await importPostsFromTelegramChannel();
+        await loadTelegramQueueRows();
+      });
+
+      ["tgAutoRubrica", "tgAutoCategoryKey", "tgAutoTitle", "tgAutoFirma"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", recomputeTgEditorFromFields);
+      });
+
+      document.getElementById("tgAutoPublishNowBtn")?.addEventListener("click", publishAutocompiledTgDraft);
+
+      document.getElementById("tgAutoDiscardBtn")?.addEventListener("click", () => {
+        const rid = document.getElementById("tgAutoRowId")?.value || "";
+        if (rid) {
+          state.tgDismissedIds.push(rid);
+          state.telegramPending = state.telegramPending.filter(x => x.rowId !== rid);
+          document.getElementById("tgAutoRowId").value = "";
+          loadTelegramQueueRows();
+        }
+      });
+
+      document.getElementById("tgAutoSendToMainFormBtn")?.addEventListener("click", () => {
+        switchDashboardTab("publish");
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          ["citizenAuthModal", "loginModal", "dashboardModal", "editArticleModal", "notesModal"].forEach(id => {
+            document.getElementById(id)?.classList.add("hidden");
+          });
+        }
+      });
+    });
+
   </script>
 </body>
 </html>
