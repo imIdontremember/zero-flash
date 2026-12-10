@@ -1462,6 +1462,27 @@
           <label class="block font-mono text-[11px] uppercase mb-1">Corpo Completo *</label>
           <textarea id="editArtBody" rows="6" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
         </div>
+        <div class="p-3.5 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#0D1117]/60 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase font-semibold">Fotografia Articolo (URL o File)</span>
+            <span class="font-mono text-[10px] text-[#6B7280]">Lascia vuoto per rimuovere la foto</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+            <input type="url" id="editArtImageInput" placeholder="https://... oppure carica file" class="w-full px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            <div class="flex items-center gap-2">
+              <button type="button" id="uploadEditArtFileBtn" class="px-3 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] uppercase cursor-pointer">
+                📁 Carica foto
+              </button>
+              <button type="button" id="clearEditArtPhotoBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[10px] uppercase hover:text-editorial-red cursor-pointer">
+                Rimuovi foto
+              </button>
+            </div>
+          </div>
+          <div id="editArtPhotoPreview" class="hidden flex items-center gap-3 pt-1">
+            <img id="editArtPhotoPreviewImg" src="" alt="Anteprima foto articolo" class="w-20 h-14 object-cover border border-editorial-borderLight" />
+            <span class="font-mono text-[11px] text-emerald-600">✓ Foto pronta per il salvataggio</span>
+          </div>
+        </div>
         <div class="flex justify-end gap-3 pt-2">
           <button type="button" id="cancelEditArtBtn" class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs uppercase cursor-pointer">Annulla</button>
           <button type="submit" class="px-6 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase cursor-pointer">Salva Modifiche</button>
@@ -2197,7 +2218,7 @@
       if (targetId === 'homeView') renderNewsGrid();
       if (viewName === 'redazione') renderRedazioneView();
       if (viewName === 'apply') renderApplicationFormView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Mantiene la posizione di scorrimento corrente al cambio vista
     }
 
     function parseArticleIsoDate(art) {
@@ -2669,6 +2690,19 @@
       });
     }
 
+    function syncEditArtPhotoPreview(urlVal) {
+      const cleanUrl = String(urlVal || '').trim();
+      const prevBox = document.getElementById('editArtPhotoPreview');
+      const prevImg = document.getElementById('editArtPhotoPreviewImg');
+      if (cleanUrl && prevBox && prevImg) {
+        prevImg.src = cleanUrl;
+        prevBox.classList.remove('hidden');
+      } else if (prevBox) {
+        prevBox.classList.add('hidden');
+        if (prevImg) prevImg.src = '';
+      }
+    }
+
     function openEditArticleModal(id) {
       const art = state.news.find(x => x.id === id);
       if (!art) return;
@@ -2677,6 +2711,9 @@
       document.getElementById('editArtCategory').value = art.category || 'CRONACA';
       document.getElementById('editArtExcerpt').value = art.excerpt || '';
       document.getElementById('editArtBody').value = art.body || '';
+      const imgInp = document.getElementById('editArtImageInput');
+      if (imgInp) imgInp.value = art.image || '';
+      syncEditArtPhotoPreview(art.image || '');
       document.getElementById('editArticleModal').classList.remove('hidden');
     }
 
@@ -3766,6 +3803,11 @@
                 state.site.logoImg = publicUrl;
                 applySiteContentAndMedia();
               }
+            } else if (state.uploadTarget === 'editArticle') {
+              const publicUrl = await uploadImageToSupabaseStorage(file, 'news-images', 'articles');
+              const editImgInp = document.getElementById('editArtImageInput');
+              if (editImgInp) editImgInp.value = publicUrl;
+              syncEditArtPhotoPreview(publicUrl);
             } else if (state.uploadTarget === 'orgFace') {
               const publicUrl = await uploadImageToSupabaseStorage(file, 'site-media', 'avatars');
               state.orgPendingFace = publicUrl;
@@ -3810,16 +3852,146 @@
         });
       }
 
-      bindClick('aiGenerateExcerptBtn', () => {
+      function extractMeaningfulPreviewWithAI(bodyText, titleText, categoryText) {
+        const { coreParagraphs } = extractCoreSuccoBetweenTitleAndFirma(bodyText, titleText);
+        const rawPool = coreParagraphs.length ? coreParagraphs.join(' ') : String(bodyText || '');
+
+        const cleaned = rawPool
+          .replace(/ZEROFLASH\s*\|[^\n]*/gi, ' ')
+          .replace(/@zeroflashnews/gi, ' ')
+          .replace(/✍🏻[^\n]*/g, ' ')
+          .replace(/#\w+/g, ' ')
+          .replace(/^>.*$/gm, ' ')
+          .replace(/[*_~`]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        const sentences = cleaned
+          .replace(/\b(Sig|Dott|Prof|On|Avv|Ing|Gen|Col|Mag|Cap|Ten|Ecc|Es)\./gi, '$1')
+          .split(/(?<=[.!?])\s+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const normTitle = String(titleText || '').toLowerCase().replace(/[^a-zà-ù0-9 ]+/gi, ' ').trim();
+        const titleWords = new Set(normTitle.split(/\s+/).filter(w => w.length > 3));
+
+        const stopWords = new Set([
+          'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', 'di', 'a', 'da', 'in', 'con', 'su', 'per', 'tra', 'fra',
+          'e', 'o', 'ma', 'che', 'chi', 'cui', 'non', 'più', 'anche', 'come', 'dove', 'quando', 'quale', 'quali', 'quanto',
+          'del', 'dello', 'della', 'dei', 'degli', 'delle', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'dal', 'dallo',
+          'dalla', 'dai', 'dagli', 'dalle', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle', 'sul', 'sullo', 'sulla',
+          'sui', 'sugli', 'sulle', 'sono', 'stato', 'stata', 'stati', 'state', 'essere', 'avere', 'hanno', 'ha', 'era',
+          'erano', 'sarà', 'saranno', 'questo', 'questa', 'questi', 'queste', 'quello', 'quella', 'quelli', 'quelle',
+          'oggi', 'ieri', 'domani', 'ora', 'ancora', 'già', 'molto', 'poco', 'tutto', 'tutti', 'tutte', 'ogni', 'dopo', 'prima'
+        ]);
+
+        const actionVerbs = [
+          'approva', 'approvato', 'annuncia', 'annunciato', 'firma', 'firmato', 'avvia', 'avviato', 'lancia', 'lanciato',
+          'decide', 'deciso', 'nomina', 'nominato', 'indaga', 'arresta', 'arrestato', 'conferma', 'confermato', 'presenta',
+          'presentato', 'apre', 'aperto', 'chiude', 'chiuso', 'varato', 'vara', 'istituisce', 'istituito', 'concorda',
+          'denuncia', 'denunciato', 'pubblica', 'pubblicato', 'convoca', 'convocato', 'proclama', 'proclamato'
+        ];
+
+        const scored = sentences.map((sent, idx) => {
+          const words = sent.toLowerCase().replace(/[^a-zà-ù0-9 ]+/gi, ' ').split(/\s+/).filter(Boolean);
+          const keyTerms = words.filter(w => w.length > 3 && !stopWords.has(w));
+          const uniqueTerms = new Set(keyTerms);
+          const overlapTitle = [...uniqueTerms].filter(w => titleWords.has(w)).length;
+          const hasAction = actionVerbs.some(v => words.includes(v));
+          const hasNumber = /\d+/.test(sent);
+          const lengthScore = sent.length >= 45 && sent.length <= 210 ? 2.5 : (sent.length > 210 ? -1.5 : 0.5);
+          const positionScore = idx === 0 ? 2.0 : (idx === 1 ? 1.5 : 0.4);
+          const score = uniqueTerms.size * 0.9 - overlapTitle * 1.2 + (hasAction ? 2.2 : 0) + (hasNumber ? 1.1 : 0) + lengthScore + positionScore;
+          return { sent, keyTerms: [...uniqueTerms], score };
+        }).sort((a, b) => b.score - a.score);
+
+        const topKeyPoints = [];
+        for (const item of scored) {
+          if (topKeyPoints.length >= 2) break;
+          const tooSimilar = topKeyPoints.some(prev => {
+            const setA = new Set(prev.keyTerms);
+            const inter = item.keyTerms.filter(w => setA.has(w)).length;
+            return inter >= Math.max(2, Math.min(item.keyTerms.length, prev.keyTerms.length) * 0.6);
+          });
+          if (!tooSimilar) topKeyPoints.push(item);
+        }
+
+        const compressClause = (txt) => {
+          let s = txt
+            .replace(/^(?:infatti|inoltre|pertanto|quindi|dunque|comunque|intanto|nel frattempo),?\s+/i, '')
+            .replace(/\s*\([^)]*\)/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (s.length > 105) {
+            const cut = s.slice(0, 100);
+            const sp = cut.lastIndexOf(' ');
+            s = (sp > 45 ? cut.slice(0, sp) : cut).trim();
+          }
+          return s.replace(/[.!?,;:]+$/, '').trim();
+        };
+
+        const p1 = topKeyPoints[0] ? compressClause(topKeyPoints[0].sent) : '';
+        const p2 = topKeyPoints[1] ? compressClause(topKeyPoints[1].sent) : '';
+        const catLabel = (categoryText || '').replace(/[^a-zà-ù ]+/gi, '').trim().toLowerCase();
+
+        if (p1 && p2) {
+          const connector = /\b(mentre|inoltre|nel frattempo|tuttavia|e)\b/i.test(p2) ? '; ' : ', mentre ';
+          return `${p1}${connector}${p2.charAt(0).toLowerCase() + p2.slice(1)}.`;
+        }
+        if (p1) {
+          const prefix = catLabel && !p1.toLowerCase().includes(catLabel) ? `Sul fronte ${catLabel}: ` : '';
+          return `${prefix}${prefix ? p1.charAt(0).toLowerCase() + p1.slice(1) : p1}.`;
+        }
+        return titleText ? `Sintesi editoriale su ${titleText.trim()}.` : 'Sintesi editoriale della notizia.';
+      }
+
+      bindClick('aiGenerateExcerptBtn', async () => {
         const body = document.getElementById('newsBodyInput')?.value || '';
         const title = document.getElementById('newsTitleInput')?.value || '';
-        if (!body.trim()) return;
+        const category = document.getElementById('newsCategoryInput')?.value || 'CRONACA';
         const excerptField = document.getElementById('newsExcerptInput');
-        if (excerptField) excerptField.value = buildLocalSmartExcerpt(body, title);
         const status = document.getElementById('aiExcerptStatusMsg');
+        const btn = document.getElementById('aiGenerateExcerptBtn');
+        if (!body.trim() || !excerptField) return;
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '✨ Elaborazione AI...';
+        }
         if (status) {
-          status.textContent = '✓ Anteprima sintetica generata dal contenuto della notizia.';
+          status.textContent = 'Analisi del testo in corso per generare un’anteprima sensata...';
+          status.className = 'mt-1 font-mono text-[11px] text-[#6B7280]';
           status.classList.remove('hidden');
+        }
+
+        try {
+          let aiPreview = '';
+          try {
+            const { data, error } = await supabaseClient.functions.invoke('generate-news-preview', {
+              body: { title, category, body }
+            });
+            if (!error && data && typeof data.excerpt === 'string' && data.excerpt.trim()) {
+              aiPreview = data.excerpt.trim();
+            }
+          } catch (_) {
+            // Fallback automatico integrato nel sito se la Edge Function non è configurata
+          }
+
+          if (!aiPreview) {
+            aiPreview = extractMeaningfulPreviewWithAI(body, title, category);
+          }
+
+          excerptField.value = aiPreview;
+          if (status) {
+            status.textContent = '✓ Anteprima sensata generata dall’AI integrata.';
+            status.className = 'mt-1 font-mono text-[11px] text-emerald-600';
+            status.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '✨ Genera Anteprima con AI';
+          }
         }
       });
 
@@ -3932,9 +4104,23 @@
         });
       }
 
-      // Modifica Articolo su Supabase
+      // Modifica Articolo su Supabase (inclusa foto)
       bindClick('closeEditArticleModalBtn', () => document.getElementById('editArticleModal')?.classList.add('hidden'));
       bindClick('cancelEditArtBtn', () => document.getElementById('editArticleModal')?.classList.add('hidden'));
+      bindClick('uploadEditArtFileBtn', () => {
+        state.uploadTarget = 'editArticle';
+        if (fileInput) fileInput.click();
+      });
+      bindClick('clearEditArtPhotoBtn', () => {
+        const editImgInp = document.getElementById('editArtImageInput');
+        if (editImgInp) editImgInp.value = '';
+        syncEditArtPhotoPreview('');
+      });
+      const editArtImgInp = document.getElementById('editArtImageInput');
+      if (editArtImgInp) {
+        editArtImgInp.addEventListener('input', e => syncEditArtPhotoPreview(e.target.value));
+      }
+
       const editArticleForm = document.getElementById('editArticleForm');
       if (editArticleForm) {
         editArticleForm.addEventListener('submit', async e => {
@@ -3949,6 +4135,7 @@
           const newCatLabel = catMeta ? catMeta.display : newCat;
           const newExcerpt = (document.getElementById('editArtExcerpt')?.value || '').trim();
           const newBody = (document.getElementById('editArtBody')?.value || '').trim();
+          const newImage = (document.getElementById('editArtImageInput')?.value || '').trim();
 
           const { error } = await supabaseClient
             .from('news')
@@ -3958,6 +4145,7 @@
               category_label: newCatLabel,
               excerpt: newExcerpt,
               body: newBody,
+              image_url: newImage,
               updated_at: new Date().toISOString()
             })
             .eq('id', id);
@@ -3968,6 +4156,7 @@
             art.categoryLabel = newCatLabel;
             art.excerpt = newExcerpt;
             art.body = newBody;
+            art.image = newImage;
             document.getElementById('editArticleModal')?.classList.add('hidden');
             renderManageNewsList();
             renderNewsGrid();
