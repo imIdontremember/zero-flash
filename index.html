@@ -4917,12 +4917,22 @@ if (publicContactForm) {
         delBtn.textContent = "Elimina definitivamente";
         delBtn.addEventListener("click", async () => {
           if (!window.confirm(`Eliminare definitivamente l'account cittadino "${cit.mcNick}" (${cit.email})?`)) return;
-          const { error } = await supabaseClient.from("profiles").delete().eq("id", citId);
-          if (!error) {
-            state.citizens = state.citizens.filter(x => x.id !== citId);
-            updatePendingBadges();
-            renderCitizensAndIntegrationsTab();
+          const { data: deletedRows, error } = await supabaseClient
+            .from("profiles")
+            .delete()
+            .eq("id", citId)
+            .select("id");
+          if (error || !deletedRows || deletedRows.length === 0) {
+            window.alert(
+              error?.message
+                ? `Impossibile eliminare l'account su Supabase: ${error.message}`
+                : "Eliminazione non completata: controlla la policy RLS di DELETE su 'profiles' in Supabase."
+            );
+            return;
           }
+          state.citizens = state.citizens.filter(x => x.id !== citId);
+          updatePendingBadges();
+          renderCitizensAndIntegrationsTab();
         });
         actionRow.appendChild(delBtn);
       });
@@ -4948,12 +4958,22 @@ if (publicContactForm) {
         delBtn.textContent = "Elimina definitivamente";
         delBtn.addEventListener("click", async () => {
           if (!window.confirm(`Eliminare definitivamente l'account staff "${acc.username}" (${acc.mcNick})?`)) return;
-          const { error } = await supabaseClient.from("profiles").delete().eq("id", staffId);
-          if (!error) {
-            state.staff = state.staff.filter(x => x.id !== staffId);
-            renderStaffManagerTab();
-            renderRedazioneView();
+          const { data: deletedRows, error } = await supabaseClient
+            .from("profiles")
+            .delete()
+            .eq("id", staffId)
+            .select("id");
+          if (error || !deletedRows || deletedRows.length === 0) {
+            window.alert(
+              error?.message
+                ? `Impossibile eliminare l'account staff su Supabase: ${error.message}`
+                : "Eliminazione non completata: controlla la policy RLS di DELETE su 'profiles' in Supabase."
+            );
+            return;
           }
+          state.staff = state.staff.filter(x => x.id !== staffId);
+          renderStaffManagerTab();
+          renderRedazioneView();
         });
         parent.appendChild(delBtn);
       });
