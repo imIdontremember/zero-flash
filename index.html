@@ -57,6 +57,16 @@
   </script>
 
   <style>
+    :root {
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     /* Motivo a griglia scura per l'Hero Banner */
     .hero-grid-pattern {
       background-color: #0D1117;
@@ -86,6 +96,7 @@
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 0.92;
+      animation: heroTitleReveal 0.85s var(--ease-smooth) both;
     }
 
     /* Evidenziazione testi modificabili dal vivo */
@@ -95,45 +106,196 @@
       cursor: text;
     }
 
-    @keyframes fadeSlideUp {
+    /* Keyframes fluidi GPU-accelerated */
+    @keyframes heroTitleReveal {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translate3d(0, 22px, 0) scale(0.985);
+        filter: blur(4px);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
       }
     }
 
-    .animate-card-in {
-      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    @keyframes heroSubReveal {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes viewStageIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalDialogIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes dropdownPop {
+      from {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes reactionPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-card-in {
+      animation: fadeSlideUp 0.52s var(--ease-smooth) both;
+      will-change: transform, opacity;
+    }
+
+    .view-entering {
+      animation: viewStageIn 0.42s var(--ease-smooth) both;
+      will-change: transform, opacity;
+    }
+
+    /* Card articolo con elevazione morbida e rifinitura bordo */
     .news-card-hover {
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+      transition:
+        transform 0.36s var(--ease-spring),
+        border-color 0.28s ease,
+        box-shadow 0.36s var(--ease-spring),
+        background-color 0.25s ease;
+      will-change: transform;
     }
 
     .news-card-hover:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.16);
+      transform: translate3d(0, -5px, 0);
+      box-shadow: 0 20px 36px -14px rgba(0, 0, 0, 0.22);
     }
 
-    /* Transizioni fluide per cambio vista e scorrimento */
-    main, section[id$="View"] {
-      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    .dark .news-card-hover:hover {
+      box-shadow: 0 22px 40px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    .news-card-hover:active {
+      transform: translate3d(0, -1px, 0) scale(0.992);
+    }
+
+    /* Micro-interazioni fluidissime su bottoni, link e tab */
+    button, a, input, select, textarea {
+      transition:
+        background-color 0.22s var(--ease-spring),
+        color 0.22s var(--ease-spring),
+        border-color 0.22s var(--ease-spring),
+        box-shadow 0.26s var(--ease-spring),
+        transform 0.22s var(--ease-spring),
+        opacity 0.22s ease;
+    }
+
+    button:not(:disabled):active {
+      transform: scale(0.965);
+    }
+
+    /* Hero logo & sottotitolo */
+    #logoBoxContainer {
+      animation: heroTitleReveal 0.75s var(--ease-spring) both;
+      transition: transform 0.4s var(--ease-spring), box-shadow 0.4s var(--ease-spring);
+    }
+    #logoBoxContainer:hover {
+      transform: translate3d(0, -2px, 0) scale(1.03);
+      box-shadow: 0 14px 30px -10px rgba(200, 30, 30, 0.45);
+    }
+    [data-editable-key="mastheadSubtitle"] {
+      animation: heroSubReveal 0.85s var(--ease-smooth) 0.12s both;
+    }
+
+    /* Dropdown categorie & mobile menu */
+    #categoriesDropdownMenu:not(.hidden),
+    #mobileMenuPanel:not(.hidden) {
+      animation: dropdownPop 0.26s var(--ease-spring) both;
+      transform-origin: top right;
+    }
+
+    /* Modali fluidi */
+    #citizenAuthModal:not(.hidden),
+    #loginModal:not(.hidden),
+    #dashboardModal:not(.hidden),
+    #editArticleModal:not(.hidden),
+    #notesModal:not(.hidden) {
+      animation: modalBackdropIn 0.26s ease-out both;
+    }
+
+    #citizenAuthModal:not(.hidden) > div,
+    #loginModal:not(.hidden) > div,
+    #dashboardModal:not(.hidden) > div,
+    #editArticleModal:not(.hidden) > div,
+    #notesModal:not(.hidden) > div {
+      animation: modalDialogIn 0.38s var(--ease-smooth) both;
+    }
+
+    /* Pannello Coda Telegram & Anteprima Live */
+    #tgAutoEditorPanel:not(.hidden),
+    #newsPreviewBox:not(.hidden),
+    #archiveFilterBar:not(.hidden) {
+      animation: fadeSlideUp 0.36s var(--ease-smooth) both;
+    }
+
+    /* Reazioni emoji con rimbalzo elastico */
+    [data-react-emoji]:hover {
+      transform: translate3d(0, -2px, 0) scale(1.05);
+    }
+    .reaction-pop {
+      animation: reactionPop 0.34s var(--ease-bounce);
     }
 
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
       }
-      .animate-card-in, .news-card-hover, main, section[id$="View"] {
-        animation: none !important;
-        transition: none !important;
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
-
   </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -2003,7 +2165,12 @@
 
       const targetId = views[viewName] || 'homeView';
       const targetEl = document.getElementById(targetId);
-      if (targetEl) targetEl.classList.remove('hidden');
+      if (targetEl) {
+        targetEl.classList.remove('hidden');
+        targetEl.classList.remove('view-entering');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('view-entering');
+      }
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const t = btn.getAttribute('data-nav-target');
@@ -2829,15 +2996,91 @@
     // =======================================================================
     // 7. MODIFICA LIVE SITO & ANTEPRIMA ARTICOLO
     // =======================================================================
+    function extractCoreSuccoBetweenTitleAndFirma(rawText, explicitTitle = '', explicitFirma = '') {
+      const text = String(rawText || '').replace(/\r\n/g, '\n').trim();
+      if (!text) return { title: 'Notizia da @ZeroFlashNews', firma: '✍🏻 Redazione ZeroFlash', coreParagraphs: [] };
+
+      const lines = text.split('\n').map(l => l.trim());
+      let firmaIdx = -1;
+      let detectedFirma = (explicitFirma || '').trim();
+
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].startsWith('✍🏻')) {
+          firmaIdx = i;
+          if (!detectedFirma) detectedFirma = lines[i];
+          break;
+        }
+      }
+      if (!detectedFirma) detectedFirma = '✍🏻 Redazione ZeroFlash';
+
+      // Individua la riga del titolo (prima riga utile non-header/non-hashtag)
+      let titleIdx = -1;
+      let detectedTitle = (explicitTitle || '').trim();
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (!l) continue;
+        if (
+          /ZEROFLASH\s*\|/i.test(l) ||
+          /@zeroflashnews/i.test(l) ||
+          l.startsWith('#') ||
+          (l.includes('|') && l.includes('#'))
+        ) {
+          continue;
+        }
+        titleIdx = i;
+        if (!detectedTitle) {
+          detectedTitle = l.replace(/^(?:🗞|🏛|🏳️|🏢|📈|🗳|⚖️|📰)\s*/, '').trim();
+        }
+        break;
+      }
+      if (!detectedTitle) detectedTitle = 'Notizia da @ZeroFlashNews';
+
+      const startSlice = titleIdx >= 0 ? titleIdx + 1 : 0;
+      const endSlice = firmaIdx > startSlice ? firmaIdx : lines.length;
+      const middleLines = lines.slice(startSlice, endSlice);
+
+      const coreParagraphs = middleLines
+        .map(l => l.trim())
+        .filter(l =>
+          l &&
+          !/@zeroflashnews/i.test(l) &&
+          !/ZEROFLASH\s*\|/i.test(l) &&
+          !/^🗞\s*@/i.test(l) &&
+          !l.startsWith('#') &&
+          !(l.includes('|') && l.includes('#')) &&
+          !l.startsWith('✍🏻')
+        )
+        .join('\n')
+        .split(/\n{2,}/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      return {
+        title: detectedTitle,
+        firma: detectedFirma.startsWith('✍🏻') ? detectedFirma : `✍🏻 ${detectedFirma}`,
+        coreParagraphs
+      };
+    }
+
     function buildLocalSmartExcerpt(bodyText, titleText) {
-      const cleaned = String(bodyText || '')
+      const { coreParagraphs } = extractCoreSuccoBetweenTitleAndFirma(bodyText, titleText);
+      const sourceText = coreParagraphs.length
+        ? coreParagraphs.join(' ')
+        : String(bodyText || '');
+
+      const cleaned = sourceText
+        .replace(/ZEROFLASH\s*\|[^\n]*/gi, ' ')
+        .replace(/@zeroflashnews/gi, ' ')
+        .replace(/✍🏻[^\n]*/g, ' ')
+        .replace(/#\w+/g, ' ')
         .replace(/^>.*$/gm, ' ')
         .replace(/[*_~`]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
 
+      const normTitle = String(titleText || '').trim().toLowerCase();
       if (!cleaned) {
-        return titleText ? `Sintesi editoriale su: ${titleText}.` : '';
+        return normTitle ? `Sintesi su ${titleText.trim()}: dettagli in redazione.` : 'Sintesi editoriale della notizia.';
       }
 
       const sentences = cleaned
@@ -2846,22 +3089,27 @@
         .map(s => s.trim())
         .filter(Boolean);
 
-      const lead = sentences[0] || cleaned;
-      let summary = lead;
-
-      if (sentences[1] && summary.length < 110) {
-        const second = sentences[1].replace(/^(Inoltre|Tuttavia|Secondo|Nel frattempo|A margine),?\s*/i, '');
-        const candidate = `${summary.replace(/[.!?]+$/, '')} — ${second.charAt(0).toLowerCase() + second.slice(1)}`;
-        if (candidate.length <= 210) summary = candidate;
+      let chosen = sentences[0] || cleaned;
+      // Evita che l'anteprima sia identica al titolo
+      if (normTitle && chosen.toLowerCase().replace(/[.!?]+$/, '').trim() === normTitle.replace(/[.!?]+$/, '').trim() && sentences[1]) {
+        chosen = sentences[1];
       }
 
-      if (summary.length > 175) {
-        const cut = summary.slice(0, 172);
+      // Se la frase è troppo lunga o identica al corpo intero, estrae un estratto sintetico ridotto
+      if (chosen.length > 145) {
+        const cut = chosen.slice(0, 140);
         const lastSpace = cut.lastIndexOf(' ');
-        summary = (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim() + '...';
+        chosen = (lastSpace > 55 ? cut.slice(0, lastSpace) : cut).trim();
       }
 
-      return summary;
+      // Se l'intero testo era una singola frase breve uguale al corpo, accorcia leggermente per non fare copia-incolla paro paro
+      if (chosen.toLowerCase() === cleaned.toLowerCase() && chosen.length > 75) {
+        const words = chosen.split(/\s+/);
+        chosen = words.slice(0, Math.max(8, Math.floor(words.length * 0.72))).join(' ');
+      }
+
+      chosen = chosen.replace(/[.!?,;:]+$/, '').trim();
+      return chosen ? `${chosen}...` : 'Sintesi editoriale in aggiornamento.';
     }
 
     function toggleLiveEditMode(forceState) {
@@ -3054,6 +3302,9 @@
           if (!article) return;
 
           const emoji = btn.getAttribute('data-react-emoji');
+          btn.classList.remove('reaction-pop');
+          void btn.offsetWidth;
+          btn.classList.add('reaction-pop');
           const alreadySame = article.myReaction === emoji;
 
           if (alreadySame) {
@@ -4090,7 +4341,7 @@ if (publicContactForm) {
     });
 
     // =======================================================================
-    // 9. CODA TELEGRAM CON AUTOCOMPILAZIONE AL CLICK + ELIMINAZIONE ACCOUNT
+    // 9. CODA TELEGRAM (SOLO SUCCO TRA TITOLO E FIRMA, SENZA COPIA IN PUBBLICA NEWS)
     // =======================================================================
     state.telegramPending = [];
     state.tgDismissedIds = [];
@@ -4163,29 +4414,24 @@ if (publicContactForm) {
       const rawFirma = String(firma || "Redazione ZeroFlash").trim();
       const cleanFirma = rawFirma.startsWith("✍🏻") ? rawFirma : `✍🏻 ${rawFirma}`;
 
+      // Prende solo il succo tra titolo e firma (escludendo eventuali righe di augurio extra o intestazioni)
+      const succoList = (paragraphs && paragraphs.length ? paragraphs : ["Dettagli in aggiornamento dal canale @ZeroFlashNews."])
+        .map(p => String(p || "").trim())
+        .filter(p => p && !p.startsWith("Un augurio di buona carriera"));
+
       const lines = [
         `${rubEmoji} ZEROFLASH | ${rubKey} ${rubEmoji}`,
         `${catCfg.emoji} | ${catCfg.hashtag}`,
         "",
         `${catCfg.emoji} ${cleanTitle}`,
-        ""
+        "",
+        ...succoList.flatMap(p => [p, ""]),
+        cleanFirma,
+        "",
+        "🗞 @ZeroFlashNews"
       ];
 
-      (paragraphs && paragraphs.length ? paragraphs : ["Dettagli in aggiornamento dal canale @ZeroFlashNews."]).forEach(p => {
-        if (String(p || "").trim()) {
-          lines.push(String(p).trim());
-          lines.push("");
-        }
-      });
 
-      if (includeAugurio) {
-        lines.push("Un augurio di buona carriera e buon proseguimento! 🍀");
-        lines.push("");
-      }
-
-      lines.push(cleanFirma);
-      lines.push("");
-      lines.push("🗞 @ZeroFlashNews");
 
       return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
     }
@@ -4195,29 +4441,19 @@ if (publicContactForm) {
       const rubricaFull = detectRubricaFromTg(raw);
       const catKey = detectCategoryKeyFromTg(raw);
 
-      const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let firma = "";
-      const bodyLines = [];
+      const extracted = extractCoreSuccoBetweenTitleAndFirma(
+        raw,
+        "",
+        row.sender_name ? `✍🏻 ${row.sender_name}` : "✍🏻 Redazione ZeroFlash"
+      );
 
-      for (const l of rawLines) {
-        if (l.startsWith("✍🏻")) {
-          firma = l;
-        } else if (
-          /@zeroflashnews/i.test(l) ||
-          /ZEROFLASH\s*\|/i.test(l) ||
-          l.startsWith("#") ||
-          (l.includes("|") && l.includes("#"))
-        ) {
-          continue;
-        } else {
-          bodyLines.push(l);
-        }
-      }
-
-      const title = (bodyLines.shift() || `Notizia Telegram #${row.id}`).replace(/^(?:🗞|🏛|🏳️|🏢|📈|🗳|⚖️|📰)\s*/, "").trim();
-      const paragraphs = bodyLines.length ? bodyLines : [raw];
+      const title = extracted.title || `Notizia Telegram #${row.id}`;
+      const paragraphs = extracted.coreParagraphs.length
+        ? extracted.coreParagraphs
+        : [raw.replace(/✍🏻[^\n]*/g, "").trim() || title];
       const includeAugurio = shouldIncludeAugurio(raw);
-      const finalFirma = firma || `✍🏻 ${row.sender_name || "Redazione ZeroFlash"}`;
+      const finalFirma = extracted.firma;
+      const summaryExcerpt = buildLocalSmartExcerpt(paragraphs.join(" "), title);
 
       return {
         rowId: String(row.id),
@@ -4227,7 +4463,7 @@ if (publicContactForm) {
         title,
         firma: finalFirma,
         includeAugurio,
-        excerpt: paragraphs[0] || title,
+        excerpt: summaryExcerpt,
         paragraphs,
         formattedText: buildZeroFlashFormattedText({
           rubricaFull,
@@ -4245,26 +4481,20 @@ if (publicContactForm) {
       if (b) b.textContent = String(state.telegramPending.length);
     }
 
+    // Compila SOLO la sezione Coda Telegram (non ricopia più automaticamente in Pubblica News)
     function autocompleteTgSectionFromDraft(draft) {
       const panel = document.getElementById("tgAutoEditorPanel");
       if (!panel || !draft) return;
       panel.classList.remove("hidden");
 
       document.getElementById("tgAutoRowId").value = draft.rowId;
-      document.getElementById("tgAutoSourceBadge").textContent = `Messaggio #${draft.rowId} • Autocompilato`;
+      document.getElementById("tgAutoSourceBadge").textContent = `Messaggio #${draft.rowId} • Succo tra titolo e firma`;
       document.getElementById("tgAutoRubrica").value = draft.rubricaFull;
       document.getElementById("tgAutoCategoryKey").value = draft.catKey;
       document.getElementById("tgAutoFirma").value = draft.firma;
       document.getElementById("tgAutoTitle").value = draft.title;
       document.getElementById("tgAutoExcerpt").value = draft.excerpt;
       document.getElementById("tgAutoFormattedBody").value = draft.formattedText;
-
-      const catCfg = ZF_CAT_MAP[draft.catKey] || ZF_CAT_MAP.CRONACA;
-      if (document.getElementById("newsTitleInput")) document.getElementById("newsTitleInput").value = draft.title;
-      if (document.getElementById("newsRubricaInput")) document.getElementById("newsRubricaInput").value = draft.rubricaFull;
-      if (document.getElementById("newsCategoryInput")) document.getElementById("newsCategoryInput").value = catCfg.siteCat;
-      if (document.getElementById("newsExcerptInput")) document.getElementById("newsExcerptInput").value = draft.excerpt;
-      if (document.getElementById("newsBodyInput")) document.getElementById("newsBodyInput").value = draft.formattedText;
 
       panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -4278,38 +4508,25 @@ if (publicContactForm) {
       const firma = document.getElementById("tgAutoFirma")?.value || "✍🏻 Redazione ZeroFlash";
       const bodyRaw = document.getElementById("tgAutoFormattedBody")?.value || "";
 
-      const userParas = bodyRaw
-        .split(/\n{2,}/)
-        .map(p => p.trim())
-        .filter(p =>
-          p &&
-          !p.includes("ZEROFLASH |") &&
-          !p.startsWith("🏛 | #") &&
-          !p.startsWith("🏳️ | #") &&
-          !p.startsWith("🏢 | #") &&
-          !p.startsWith("📈 | #") &&
-          !p.startsWith("🗳 | #") &&
-          !p.startsWith("⚖️ | #") &&
-          !p.startsWith("📰 | #") &&
-          !p.startsWith("✍🏻") &&
-          !p.includes("@ZeroFlashNews") &&
-          !p.startsWith("Un augurio di buona carriera")
-        );
+      const extracted = extractCoreSuccoBetweenTitleAndFirma(bodyRaw, title, firma);
+      const paras = extracted.coreParagraphs.length
+        ? extracted.coreParagraphs
+        : (draft?.paragraphs || ["Dettagli in aggiornamento dal canale @ZeroFlashNews."]);
 
-      if (userParas.length && userParas[0].replace(/^(?:🗞|🏛|🏳️|🏢|📈|🗳|⚖️|📰)\s*/, "").trim() === title.trim()) {
-        userParas.shift();
-      }
-
-      const paras = userParas.length ? userParas : (draft?.paragraphs || ["Dettagli in aggiornamento dal canale @ZeroFlashNews."]);
       const formatted = buildZeroFlashFormattedText({
         rubricaFull,
         catKey,
-        title,
+        title: extracted.title || title,
         paragraphs: paras,
-        firma,
+        firma: extracted.firma || firma,
         includeAugurio: draft ? draft.includeAugurio : shouldIncludeAugurio(bodyRaw)
       });
       document.getElementById("tgAutoFormattedBody").value = formatted;
+
+      const excerptEl = document.getElementById("tgAutoExcerpt");
+      if (excerptEl && !excerptEl.dataset.userEdited) {
+        excerptEl.value = buildLocalSmartExcerpt(paras.join(" "), extracted.title || title);
+      }
     }
 
     async function loadTelegramQueueRows() {
@@ -4373,7 +4590,7 @@ if (publicContactForm) {
               <span class="text-[#6B7280]">#${escapeHtml(item.rowId)}</span>
             </div>
             <div class="font-serif font-bold text-sm line-clamp-2">${escapeHtml(item.title)}</div>
-            <div class="font-mono text-[10px] text-[#6B7280] line-clamp-1">${escapeHtml(item.rawText)}</div>
+            <div class="font-mono text-[10px] text-[#6B7280] line-clamp-1">${escapeHtml(item.excerpt)}</div>
           </button>
         `;
       }).join("");
@@ -4383,6 +4600,8 @@ if (publicContactForm) {
           const rid = btn.getAttribute("data-tg-pick");
           const chosen = state.telegramPending.find(x => x.rowId === rid);
           if (chosen) {
+            const exEl = document.getElementById("tgAutoExcerpt");
+            if (exEl) delete exEl.dataset.userEdited;
             autocompleteTgSectionFromDraft(chosen);
             renderTelegramPendingQueue();
           }
@@ -4397,8 +4616,9 @@ if (publicContactForm) {
       const rubricaFull = document.getElementById("tgAutoRubrica")?.value || "📰 NOTIZIE";
       const catKey = document.getElementById("tgAutoCategoryKey")?.value || "CRONACA";
       const title = (document.getElementById("tgAutoTitle")?.value || "").trim() || (draft?.title || "Notizia ZeroFlash");
-      const excerpt = (document.getElementById("tgAutoExcerpt")?.value || "").trim() || title;
+      const rawExcerptInput = (document.getElementById("tgAutoExcerpt")?.value || "").trim();
       const body = (document.getElementById("tgAutoFormattedBody")?.value || "").trim();
+      const excerpt = rawExcerptInput || buildLocalSmartExcerpt(body, title);
       const catCfg = ZF_CAT_MAP[catKey] || ZF_CAT_MAP.CRONACA;
 
       const now = new Date();
@@ -4542,6 +4762,10 @@ if (publicContactForm) {
 
       ["tgAutoRubrica", "tgAutoCategoryKey", "tgAutoTitle", "tgAutoFirma"].forEach(id => {
         document.getElementById(id)?.addEventListener("change", recomputeTgEditorFromFields);
+      });
+
+      document.getElementById("tgAutoExcerpt")?.addEventListener("input", e => {
+        e.target.dataset.userEdited = "1";
       });
 
       document.getElementById("tgAutoPublishNowBtn")?.addEventListener("click", publishAutocompiledTgDraft);
