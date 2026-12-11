@@ -1,513 +1,717 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="scroll-smooth">
 <head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  const SUPABASE_URL = 'https://ldbfkymjduplztnfpigw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_W4UC5Jr9uS4RLbGdVd4D2g_HlXPUkuF';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+    
+    supabaseClient.auth.getSession().then(({ error }) => {
+  console.log(
+    error
+      ? 'ERRORE SUPABASE: ' + error.message
+      : 'SUPABASE COLLEGATO'
+  );
+});
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZERO FLASH — Testata Giornalistica di ZeroCity</title>
+  <title>ZERO FLASH — Testata giornalistica della community ZeroCity</title>
+
+  <!-- Font editoriali e monospazio -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
           colors: {
             editorial: {
-              cream: '#F7F5F0',
-              darkBg: '#0B0F17',
+              cream: '#FAF9F6',
+              darkBg: '#0D1117',
               darkCard: '#161B26',
-              borderLight: '#E5E7EB',
-              borderDark: '#262E3D',
-              red: '#DC2626'
+              red: '#C81E1E',
+              borderLight: '#E5E2DC',
+              borderDark: '#2A313D',
             }
-          },
-          fontFamily: {
-            serif: ['Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
           }
         }
       }
     };
   </script>
+
   <style>
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Motivo a griglia scura per l'Hero Banner */
+    .hero-grid-pattern {
+      background-color: #0D1117;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 46px 46px;
     }
-    .animate-card-in {
-      animation: cardIn 0.25s ease-out both;
-    }
+
+    /* Motivo a griglia per le schede senza immagine */
     .card-grid-pattern {
-      background-image: radial-gradient(rgba(120, 120, 130, 0.16) 1px, transparent 1px);
-      background-size: 14px 14px;
+      background-color: #F4F3EF;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
     }
-    body.site-edit-active [data-editable-key] {
-      outline: 2px dashed rgba(220, 38, 38, 0.7);
-      outline-offset: 2px;
-      border-radius: 2px;
+
+    .dark .card-grid-pattern {
+      background-color: #1A202C;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    }
+
+    .masthead-title {
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.92;
+    }
+
+    /* Evidenziazione testi modificabili dal vivo */
+    .site-edit-active [data-editable-key] {
+      outline: 2px dashed #C81E1E;
+      outline-offset: 3px;
       cursor: text;
     }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card-in {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .news-card-hover {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+    }
+
+    .news-card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.16);
+    }
   </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
-<body class="bg-editorial-cream dark:bg-editorial-darkBg text-[#141414] dark:text-[#F3F4F6] font-sans antialiased transition-colors duration-200">
+<body class="bg-editorial-cream text-[#141414] dark:bg-editorial-darkBg dark:text-[#F3F4F6] font-sans antialiased transition-colors duration-200 selection:bg-editorial-red selection:text-white">
+
+  <!-- Input file nascosto per caricamenti immagini locali -->
   <input type="file" id="hiddenImageUploader" accept="image/*" class="hidden" />
 
-  <!-- BANNER MODALITÀ MODIFICA LIVE DIRETTORE -->
-  <div id="liveEditBanner" class="hidden sticky top-0 z-50 bg-editorial-red text-white px-4 py-2.5 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-      <div class="flex items-center gap-2">
-        <span class="font-bold uppercase">✎ Modalità Modifica Sito Attiva</span>
-        <span class="hidden sm:inline text-white/85">— Clicca su qualsiasi testo evidenziato per modificarlo</span>
+  <!-- BARRA MODALITÀ MODIFICA SITO LIVE (SOLO DIRETTORE) -->
+  <div id="liveEditBanner" class="hidden sticky top-0 z-50 bg-editorial-red text-white px-4 sm:px-8 py-2.5 shadow-lg">
+    <div class="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 font-mono text-xs">
+        <span class="px-2 py-0.5 bg-white text-editorial-red font-bold uppercase tracking-wider">MODIFICA SITO ATTIVA</span>
+        <span>Clicca sui testi bordati di rosso per modificarli dal vivo.</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="toggleBreakingBannerBtn" class="px-3 py-1 bg-black/30 hover:bg-black/50 uppercase cursor-pointer">
+        <button id="toggleBreakingBannerBtn" type="button" class="px-3 py-1 bg-white/15 hover:bg-white/25 border border-white/40 font-mono text-[11px] uppercase cursor-pointer">
           Ultim'ora: ON
         </button>
-        <button type="button" id="changeHeroImgBtn" class="px-3 py-1 bg-black/30 hover:bg-black/50 uppercase cursor-pointer">
-          🖼 Cambia Foto Hero
-        </button>
-        <button type="button" id="saveAndExitEditBtn" class="px-3.5 py-1 bg-white text-editorial-red font-bold uppercase cursor-pointer">
-          ✓ Salva ed Esci
+        <button id="saveAndExitEditBtn" type="button" class="px-3.5 py-1 bg-white text-[#141414] hover:bg-neutral-100 font-mono font-bold text-[11px] uppercase cursor-pointer">
+          Salva e Chiudi
         </button>
       </div>
     </div>
   </div>
 
-  <!-- BARRA SUPERIORE DI SERVIZIO -->
-  <div class="border-b border-editorial-borderLight dark:border-editorial-borderDark bg-white/80 dark:bg-editorial-darkCard/80 backdrop-blur-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+  <!-- 1. TOP UTILITY BAR -->
+  <header class="bg-editorial-cream dark:bg-[#0B0E14] border-b border-editorial-borderLight dark:border-editorial-borderDark">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 min-h-12 py-1.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
-        <span data-editable-key="topDate" class="font-mono text-[11px] text-[#6B7280]">Martedì 8 Dicembre 2026</span>
-        <button type="button" id="openNotesBtn" class="font-mono text-[11px] underline text-[#6B7280] hover:text-editorial-red cursor-pointer">
-          Note sulla proposta
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="loggedUserBadge" class="hidden items-center px-2.5 py-1 bg-editorial-red/10 text-editorial-red font-mono text-[11px] font-semibold">
+        <span data-editable-key="topDate" class="font-mono text-[11px] sm:text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+          Martedì 8 Dicembre 2026
+        </span>
+        <span id="loggedUserBadge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span id="loggedUserText"></span>
         </span>
+      </div>
 
-        <button type="button" id="direttoreEditSiteBtn" class="hidden items-center gap-1 px-2.5 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase cursor-pointer">
-          ✎ Modifica Sito
+      <div class="flex items-center flex-wrap gap-2">
+        <button id="direttoreEditSiteBtn" type="button" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-editorial-red hover:bg-red-700 text-white font-mono text-[11px] font-semibold cursor-pointer">
+          <span>✎ Modifica sito</span>
         </button>
 
-        <button type="button" id="openDashboardBtn" class="hidden items-center gap-1.5 px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
-          <span>Redazione</span>
-          <span id="pendingCountPill" class="hidden px-1.5 py-0.2 bg-editorial-red text-white rounded-full text-[10px]">0</span>
+        <button id="openDashboardBtn" type="button" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[11px] font-semibold cursor-pointer">
+          <span>Area Redazione</span>
+          <span id="pendingCountPill" class="hidden px-1.5 py-0.2 rounded-full bg-editorial-red text-white text-[10px]">0</span>
         </button>
 
-        <button type="button" id="citizenAuthBtn" class="px-2.5 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] cursor-pointer">
+        <button id="citizenAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-editorial-red/10 border border-editorial-red/40 text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] font-semibold cursor-pointer">
           <span id="citizenAuthBtnLabel">Accedi / Registrati</span>
         </button>
 
-        <button type="button" id="staffAuthBtn" class="px-2.5 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] cursor-pointer">
+        <button id="staffAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/90 dark:bg-[#141922] hover:border-editorial-red font-mono text-[11px] cursor-pointer">
           <span id="staffAuthBtnLabel">Accesso Redazione</span>
         </button>
 
-        <button type="button" id="themeToggleBtn" class="px-2.5 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white font-mono text-[11px] flex items-center gap-1 cursor-pointer">
+        <button id="openNotesBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/90 dark:bg-[#141922] font-mono text-[11px] cursor-pointer">
+          Note proposta
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D6D3CD] dark:border-[#303846] bg-white/90 dark:bg-[#141922] font-mono text-[11px] cursor-pointer">
           <span id="themeIcon">☀️</span>
           <span id="themeLabel">Chiaro</span>
         </button>
       </div>
     </div>
-  </div>
-
-  <!-- TESTATA PRINCIPALE -->
-  <header class="border-b-2 border-[#141414] dark:border-[#E5E7EB] bg-white dark:bg-editorial-darkCard">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center">
-      <div id="logoBoxContainer" class="inline-flex flex-col items-center cursor-pointer group">
-        <img id="logoUploadedImg" src="" alt="Logo ZERO FLASH" class="hidden h-14 w-auto mb-2 object-contain" />
-        <div id="logoFallbackBadge" class="inline-flex items-center gap-2 px-3 py-1 border border-[#141414] dark:border-[#E5E7EB] font-mono text-[10px] tracking-[0.22em] uppercase mb-2">
-          <span class="w-2 h-2 rounded-full bg-editorial-red"></span>
-          <span>EDIZIONE DIGITALE</span>
-        </div>
-        <h1 id="brandResetBtn" data-editable-key="mastheadTitle" class="font-serif font-black text-4xl sm:text-6xl tracking-tight group-hover:text-editorial-red transition-colors">
-          ZERO FLASH
-        </h1>
-      </div>
-      <p data-editable-key="mastheadSubtitle" class="mt-2 font-mono text-[11px] sm:text-xs tracking-[0.2em] uppercase text-[#6B7280]">
-        TESTATA GIORNALISTICA DELLA COMMUNITY ZEROCITY
-      </p>
-    </div>
-
-    <!-- BARRA NAVIGAZIONE -->
-    <nav class="border-t border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#11151E]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-12">
-        <div class="hidden md:flex items-center gap-6 h-full">
-          <button type="button" data-nav-target="home" class="nav-item h-full inline-flex items-center border-b-2 border-editorial-red text-editorial-red font-semibold font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Home
-          </button>
-          <button type="button" data-nav-target="latest" class="nav-item h-full inline-flex items-center border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Ultime notizie
-          </button>
-
-          <div class="relative h-full inline-flex items-center">
-            <button type="button" id="categoriesDropdownBtn" class="nav-item h-full inline-flex items-center gap-1 border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-              <span>Categorie</span>
-              <span class="text-[10px]">▾</span>
-            </button>
-            <div id="categoriesDropdownMenu" class="hidden absolute left-0 top-full z-40 w-52 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark shadow-xl py-1 font-mono text-xs">
-              <button type="button" data-filter-category="ALL" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">Tutte le categorie</button>
-              <button type="button" data-filter-category="PARLAMENTO" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">🏛 Parlamento</button>
-              <button type="button" data-filter-category="GOVERNO" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">🏛 Governo</button>
-              <button type="button" data-filter-category="PARTITI" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">🏳️ Partiti</button>
-              <button type="button" data-filter-category="ELEZIONI" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">🗳 Elezioni</button>
-              <button type="button" data-filter-category="ECONOMIA" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">📈 Economia</button>
-              <button type="button" data-filter-category="AZIENDE" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">🏢 Aziende</button>
-              <button type="button" data-filter-category="GIUSTIZIA" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">⚖️ Giustizia</button>
-              <button type="button" data-filter-category="CRONACA" class="w-full text-left px-4 py-2 hover:bg-editorial-cream dark:hover:bg-[#1E2534] cursor-pointer">📰 Cronaca</button>
-            </div>
-          </div>
-
-          <button type="button" data-nav-target="archive" class="nav-item h-full inline-flex items-center border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Archivio
-          </button>
-          <button type="button" data-nav-target="redazione" class="nav-item h-full inline-flex items-center border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Redazione
-          </button>
-          <button type="button" data-nav-target="chisiamo" class="nav-item h-full inline-flex items-center border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Chi siamo
-          </button>
-          <button type="button" data-nav-target="apply" class="nav-item h-full inline-flex items-center border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Candidature
-          </button>
-          <button type="button" data-nav-target="contatti" class="nav-item h-full inline-flex items-center border-b-2 border-transparent hover:text-editorial-red font-mono text-xs uppercase tracking-wider cursor-pointer">
-            Contattaci
-          </button>
-        </div>
-
-        <button type="button" id="mobileMenuBtn" class="md:hidden font-mono text-xs uppercase font-bold py-1.5 px-3 border border-editorial-borderLight dark:border-editorial-borderDark cursor-pointer">
-          ☰ Menu
-        </button>
-
-        <div class="w-full md:w-64 ml-2">
-          <input type="search" id="searchNewsInput" placeholder="Cerca notizia..." class="w-full px-3 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs focus:outline-none focus:border-editorial-red" />
-        </div>
-      </div>
-
-      <!-- MENU MOBILE -->
-      <div id="mobileMenuPanel" class="hidden md:hidden border-t border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-editorial-darkCard px-4 py-3 space-y-1 font-mono text-xs uppercase">
-        <button type="button" data-nav-target="home" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Home</button>
-        <button type="button" data-nav-target="latest" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Ultime notizie</button>
-        <div class="py-1 pl-3 border-l-2 border-editorial-red space-y-1">
-          <button type="button" data-filter-category="ALL" class="block w-full text-left py-1 text-[11px] cursor-pointer">Tutte le categorie</button>
-          <button type="button" data-filter-category="PARLAMENTO" class="block w-full text-left py-1 text-[11px] cursor-pointer">🏛 Parlamento</button>
-          <button type="button" data-filter-category="GOVERNO" class="block w-full text-left py-1 text-[11px] cursor-pointer">🏛 Governo</button>
-          <button type="button" data-filter-category="PARTITI" class="block w-full text-left py-1 text-[11px] cursor-pointer">🏳️ Partiti</button>
-          <button type="button" data-filter-category="ELEZIONI" class="block w-full text-left py-1 text-[11px] cursor-pointer">🗳 Elezioni</button>
-          <button type="button" data-filter-category="ECONOMIA" class="block w-full text-left py-1 text-[11px] cursor-pointer">📈 Economia</button>
-          <button type="button" data-filter-category="AZIENDE" class="block w-full text-left py-1 text-[11px] cursor-pointer">🏢 Aziende</button>
-          <button type="button" data-filter-category="GIUSTIZIA" class="block w-full text-left py-1 text-[11px] cursor-pointer">⚖️ Giustizia</button>
-          <button type="button" data-filter-category="CRONACA" class="block w-full text-left py-1 text-[11px] cursor-pointer">📰 Cronaca</button>
-        </div>
-        <button type="button" data-nav-target="archive" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Archivio</button>
-        <button type="button" data-nav-target="redazione" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Redazione</button>
-        <button type="button" data-nav-target="chisiamo" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Chi siamo</button>
-        <button type="button" data-nav-target="apply" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Candidature</button>
-        <button type="button" data-nav-target="contatti" class="block w-full text-left py-2 hover:text-editorial-red cursor-pointer">Contattaci</button>
-      </div>
-    </nav>
   </header>
 
-  <!-- BARRA ULTIM'ORA -->
-  <div id="breakingNewsBar" class="bg-[#141414] dark:bg-[#111622] text-white border-b border-editorial-borderDark">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="px-2 py-0.5 bg-editorial-red text-white font-mono text-[10px] font-bold uppercase tracking-wider shrink-0">
+  <!-- 2. HERO BANNER -->
+  <section class="hero-grid-pattern relative w-full text-white overflow-hidden">
+    <img id="heroUploadedImg" src="2026-12-06_15.30.37.png" onerror="this.classList.add('hidden')" alt="Fotografia di ZeroCity" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" />
+    <div class="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#0D1117]/40 to-transparent pointer-events-none"></div>
+
+    <div class="relative max-w-[1320px] mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-10 sm:pb-14 min-h-[300px] sm:min-h-[380px] flex flex-col justify-between">
+      <div class="flex justify-end">
+        <button id="changeHeroImgBtn" type="button" data-upload-target="hero" class="hidden items-center gap-2 px-3.5 py-2 border border-white/40 bg-[#0D1117]/80 hover:bg-editorial-red text-white font-mono text-[11px] cursor-pointer">
+          <span>📷 Cambia fotografia ZeroCity</span>
+        </button>
+      </div>
+
+      <div class="mt-12 sm:mt-16 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
+        <div id="logoBoxContainer" data-upload-target="logo" class="relative w-24 h-24 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl bg-editorial-red/20 border border-white/15">
+          <img id="logoUploadedImg" src="Logo Minecraft Zero Flash News.png" onerror="this.classList.add('hidden'); document.getElementById('logoFallbackBadge').classList.remove('hidden');" alt="Logo Zero Flash" class="w-full h-full object-contain" />
+          <div id="logoFallbackBadge" class="hidden w-full h-full flex items-center justify-center font-black text-3xl tracking-tighter text-white">ZF</div>
+        </div>
+
+        <div class="flex flex-col justify-end">
+          <h1 data-editable-key="mastheadTitle" class="masthead-title text-white text-[3.1rem] sm:text-[5.2rem] lg:text-[6.2rem] uppercase">
+            ZERO FLASH
+          </h1>
+          <p data-editable-key="mastheadSubtitle" class="mt-2.5 font-mono text-[10px] sm:text-xs tracking-[0.26em] text-white/85 uppercase">
+            TESTATA GIORNALISTICA DELLA COMMUNITY ZEROCITY
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. NAVBAR STICKY -->
+  <nav class="sticky top-0 z-40 bg-white dark:bg-[#12161F] border-b border-editorial-borderLight dark:border-editorial-borderDark">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+      <button type="button" id="brandResetBtn" class="font-sans font-black text-base sm:text-lg tracking-tight text-[#111111] dark:text-white uppercase cursor-pointer">
+        <span data-editable-key="navBrand">ZERO FLASH</span>
+      </button>
+
+      <div class="hidden md:flex items-center gap-6 h-full text-[13.5px]">
+        <button type="button" data-nav-target="home" class="nav-item h-full inline-flex items-center font-semibold text-editorial-red border-b-2 border-editorial-red cursor-pointer">
+          Homepage
+        </button>
+        <button type="button" data-nav-target="latest" class="nav-item h-full inline-flex items-center text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red border-b-2 border-transparent cursor-pointer">
+          Ultime notizie
+        </button>
+
+        <div class="relative h-full inline-flex items-center" id="categoriesDropdownWrapper">
+          <button id="categoriesDropdownBtn" type="button" class="inline-flex items-center gap-1.5 h-full text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red cursor-pointer">
+            <span>Categorie</span>
+            <span class="text-[10px]">▼</span>
+          </button>
+          <div id="categoriesDropdownMenu" class="hidden absolute right-0 top-[calc(100%+1px)] w-60 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark shadow-xl py-1.5 z-50">
+            <button type="button" data-filter-category="ALL" class="w-full text-left px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-editorial-red hover:bg-editorial-cream dark:hover:bg-[#222A38] cursor-pointer">Tutte le categorie</button>
+            <div class="my-1 border-t border-editorial-borderLight dark:border-editorial-borderDark"></div>
+            <button type="button" data-filter-category="PARLAMENTO" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Parlamento</button>
+            <button type="button" data-filter-category="GOVERNO" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Governo</button>
+            <button type="button" data-filter-category="ECONOMIA" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Economia</button>
+            <button type="button" data-filter-category="AZIENDE" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Aziende</button>
+            <button type="button" data-filter-category="PARTITI" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Partiti</button>
+            <button type="button" data-filter-category="ELEZIONI" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Elezioni</button>
+            <button type="button" data-filter-category="GIUSTIZIA" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Giustizia</button>
+            <button type="button" data-filter-category="CRONACA" class="w-full text-left px-4 py-2 text-[13px] hover:bg-editorial-cream dark:hover:bg-[#222A38] hover:text-editorial-red cursor-pointer">Cronaca</button>
+          </div>
+        </div>
+
+        <button type="button" data-nav-target="archive" class="nav-item h-full inline-flex items-center text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red border-b-2 border-transparent cursor-pointer">
+          Archivio
+        </button>
+        <button type="button" data-nav-target="redazione" class="nav-item h-full inline-flex items-center text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red border-b-2 border-transparent cursor-pointer">
+          Redazione
+        </button>
+        <button type="button" data-nav-target="chisiamo" class="nav-item h-full inline-flex items-center text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red border-b-2 border-transparent cursor-pointer">
+          Chi siamo
+        </button>
+        <button type="button" data-nav-target="apply" class="nav-item h-full inline-flex items-center text-[#1F2937] dark:text-[#D1D5DB] hover:text-editorial-red border-b-2 border-transparent cursor-pointer">
+          Candidature Staff
+        </button>
+      </div>
+
+      <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded border border-editorial-borderLight dark:border-editorial-borderDark">
+        ☰
+      </button>
+    </div>
+
+    <div id="mobileMenuPanel" class="hidden md:hidden bg-white dark:bg-[#12161F] border-t border-editorial-borderLight dark:border-editorial-borderDark px-4 py-3 space-y-2 text-sm">
+      <button type="button" data-nav-target="home" class="block w-full text-left py-1 font-semibold text-editorial-red">Homepage</button>
+      <button type="button" data-nav-target="latest" class="block w-full text-left py-1">Ultime notizie</button>
+      <div class="py-1.5 border-y border-editorial-borderLight dark:border-editorial-borderDark">
+        <p class="font-mono text-[10px] uppercase text-[#6B7280] mb-1">Categorie</p>
+        <div class="grid grid-cols-2 gap-1 pl-1 text-xs">
+          <button type="button" data-filter-category="PARLAMENTO" class="text-left py-1">Parlamento</button>
+          <button type="button" data-filter-category="GOVERNO" class="text-left py-1">Governo</button>
+          <button type="button" data-filter-category="ECONOMIA" class="text-left py-1">Economia</button>
+          <button type="button" data-filter-category="AZIENDE" class="text-left py-1">Aziende</button>
+          <button type="button" data-filter-category="PARTITI" class="text-left py-1">Partiti</button>
+          <button type="button" data-filter-category="ELEZIONI" class="text-left py-1">Elezioni</button>
+          <button type="button" data-filter-category="GIUSTIZIA" class="text-left py-1">Giustizia</button>
+          <button type="button" data-filter-category="CRONACA" class="text-left py-1">Cronaca</button>
+        </div>
+      </div>
+      <button type="button" data-nav-target="archive" class="block w-full text-left py-1">Archivio</button>
+      <button type="button" data-nav-target="redazione" class="block w-full text-left py-1">Redazione</button>
+      <button type="button" data-nav-target="chisiamo" class="block w-full text-left py-1">Chi siamo</button>
+      <button type="button" data-nav-target="apply" class="block w-full text-left py-1 font-medium text-editorial-red">Candidature Staff</button>
+    </div>
+  </nav>
+
+  <!-- 4. FASCIA ULTIM'ORA -->
+  <div id="breakingNewsBar" class="bg-[#FBFBF9] dark:bg-[#151A24] border-b border-editorial-borderLight dark:border-editorial-borderDark">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-editorial-red text-white font-mono font-bold text-[10px] tracking-[0.12em] uppercase">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
           ULTIM'ORA
         </span>
-        <span data-editable-key="breakingText" class="truncate">
+        <span data-editable-key="breakingText" class="text-[13.5px] font-medium">
           Benvenuti nella nuova edizione digitale di ZERO FLASH — La voce di ZeroCity.
         </span>
       </div>
-      <span data-editable-key="breakingNote" class="font-mono text-[11px] text-white/70 shrink-0">
+      <div data-editable-key="breakingNote" class="font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
         Aggiornamenti in tempo reale dalla redazione
-      </span>
+      </div>
     </div>
   </div>
 
-  <!-- CONTENUTO PRINCIPALE -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-    <!-- VISTA HOME / ULTIME / ARCHIVIO -->
-    <section id="homeView" class="space-y-8">
-      <img id="heroUploadedImg" src="" alt="Copertina ZERO FLASH" class="hidden w-full max-h-80 object-cover border border-editorial-borderLight dark:border-editorial-borderDark" />
-
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b-2 border-[#141414] dark:border-[#E5E7EB]">
-        <div class="flex items-center gap-3">
-          <h2 id="sectionHeading" data-editable-key="sectionTitle" class="font-serif font-bold text-2xl sm:text-3xl">Notizie</h2>
-          <button type="button" id="activeFilterBadge" class="hidden items-center gap-1.5 px-2.5 py-1 bg-editorial-red text-white font-mono text-[11px] uppercase cursor-pointer">
-            <span id="activeFilterText"></span>
-            <span>✕</span>
-          </button>
-          <span id="archiveTotalBadge" class="hidden px-2.5 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[11px] font-bold"></span>
-        </div>
-      </div>
-
-      <!-- FILTRI ARCHIVIO -->
-      <div id="archiveFilterBar" class="hidden p-4 sm:p-5 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-          <div>
-            <label class="block font-mono text-[10px] uppercase mb-1">Periodo</label>
-            <select id="archivePeriodMode" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono">
-              <option value="all">Tutti i periodi</option>
-              <option value="day">Giorno specifico</option>
-              <option value="week">Settimana (7 giorni)</option>
-              <option value="month">Mese specifico</option>
-              <option value="range">Intervallo date</option>
-            </select>
-          </div>
-
-          <div id="archiveSingleDayWrap" class="hidden">
-            <label id="archiveSingleDayLabel" class="block font-mono text-[10px] uppercase mb-1">Seleziona Giorno</label>
-            <input type="date" id="archiveDayInput" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-          </div>
-
-          <div id="archiveMonthWrap" class="hidden">
-            <label class="block font-mono text-[10px] uppercase mb-1">Seleziona Mese</label>
-            <input type="month" id="archiveMonthInput" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-          </div>
-
-          <div id="archiveRangeWrap" class="hidden sm:col-span-2 grid grid-cols-2 gap-2">
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">Dal</label>
-              <input type="date" id="archiveFromDateInput" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-            <div>
-              <label class="block font-mono text-[10px] uppercase mb-1">Al</label>
-              <input type="date" id="archiveToDateInput" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-editorial-borderLight dark:border-editorial-borderDark">
-          <label class="inline-flex items-center gap-2 font-mono text-xs cursor-pointer">
-            <input type="checkbox" id="archiveOnlyArchivedCheck" class="accent-editorial-red" />
-            <span>Mostra solo articoli archiviati</span>
-          </label>
-          <button type="button" id="resetArchiveFiltersBtn" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">
-            Reset Filtri
-          </button>
-        </div>
-      </div>
-
-      <!-- GRIGLIA NOTIZIE -->
-      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </section>
-
-    <!-- VISTA DETTAGLIO ARTICOLO -->
-    <section id="articleView" class="hidden max-w-4xl mx-auto space-y-6">
-      <div class="flex items-center justify-between gap-3">
-        <button type="button" id="backToHomeFromArticleBtn" class="px-3.5 py-2 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-xs uppercase cursor-pointer">
-          ← Torna alle notizie
+  <!-- ===================================================================== -->
+  <!-- 5A. VISTA HOMEPAGE / ARCHIVIO / CATEGORIE                             -->
+  <!-- ===================================================================== -->
+  <main id="homeView" class="max-w-[1320px] mx-auto px-4 sm:px-8 pt-10 pb-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB]">
+      <div class="flex items-center flex-wrap gap-3">
+        <h2 id="sectionHeading" data-editable-key="sectionTitle" class="font-serif font-bold text-[1.85rem] sm:text-[2.2rem] tracking-tight leading-none">
+          Notizie
+        </h2>
+        <button id="activeFilterBadge" type="button" class="hidden items-center gap-1.5 px-2.5 py-1 rounded bg-editorial-red/10 text-editorial-red font-mono text-[11px] uppercase cursor-pointer">
+          <span id="activeFilterText"></span>
+          <span>×</span>
         </button>
-        <button type="button" id="quickEditArticleBtn" class="hidden px-3.5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-xs font-bold uppercase cursor-pointer">
-          ✎ Modifica Articolo
-        </button>
+        <span id="archiveTotalBadge" class="hidden font-mono text-[11px] text-[#6B7280] uppercase"></span>
       </div>
 
-      <article class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <span id="artViewCategory" class="px-2.5 py-1 bg-editorial-red/10 text-editorial-red font-bold uppercase"></span>
-          <span id="artViewDate" class="text-[#6B7280]"></span>
-        </div>
+      <div class="flex items-center gap-3">
+        <input id="searchNewsInput" type="search" placeholder="Cerca titolo o parola..." class="px-3 py-1.5 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono focus:outline-none focus:border-editorial-red" />
+      </div>
+    </div>
 
-        <h2 id="artViewTitle" class="font-serif font-black text-3xl sm:text-4xl leading-tight"></h2>
-        <p id="artViewExcerpt" class="font-serif italic text-lg text-[#4B5563] dark:text-[#9CA3AF] border-l-4 border-editorial-red pl-4"></p>
-
-        <div class="font-mono text-xs text-[#6B7280] pb-4 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-          A cura di <strong id="artViewAuthor" class="text-[#141414] dark:text-white"></strong>
-        </div>
-
-        <div id="artViewImageContainer" class="hidden w-full max-h-[440px] overflow-hidden border border-editorial-borderLight dark:border-editorial-borderDark"></div>
-
-        <div id="artViewBody" class="space-y-4 text-[15.5px] leading-relaxed"></div>
-      </article>
-
-      <!-- REAZIONI -->
-      <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-mono text-xs font-bold uppercase tracking-wider">Reazioni dei Lettori</h3>
-          <span id="artReactionsTotalLabel" class="font-mono text-xs text-[#6B7280]">0 reazioni</span>
-        </div>
-        <div id="artReactionsBar" class="flex flex-wrap gap-2.5"></div>
-        <p id="artReactionAuthHint" class="font-mono text-[11px] text-[#6B7280]"></p>
+    <!-- Barra Filtri Temporali (attiva nella vista Archivio) -->
+    <div id="archiveFilterBar" class="hidden mt-5 p-4 bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-end gap-3">
+      <div>
+        <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Filtro Temporale</label>
+        <select id="archivePeriodMode" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono focus:outline-none focus:border-editorial-red">
+          <option value="all">Tutte le date</option>
+          <option value="day">Giorno specifico</option>
+          <option value="week">Settimana (7 giorni dal...)</option>
+          <option value="month">Mese specifico</option>
+          <option value="range">Intervallo Dal / Al</option>
+        </select>
       </div>
 
-      <!-- COMMENTI -->
-      <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 space-y-5">
-        <div class="flex items-center justify-between pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-          <h3 class="font-mono text-xs font-bold uppercase tracking-wider">Commenti</h3>
-          <span id="artCommentsCountLabel" class="font-mono text-xs text-[#6B7280]">0 commenti</span>
-        </div>
-        <div id="artCommentComposerBox"></div>
-        <div id="artCommentsList" class="space-y-3"></div>
+      <div id="archiveSingleDayWrap" class="hidden">
+        <label id="archiveSingleDayLabel" class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Seleziona Giorno</label>
+        <input type="date" id="archiveDayInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
       </div>
-    </section>
 
-    <!-- VISTA REDAZIONE / ORGANIGRAMMA -->
-    <section id="redazioneView" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#141414] dark:border-[#E5E7EB]">
+      <div id="archiveMonthWrap" class="hidden">
+        <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Seleziona Mese</label>
+        <input type="month" id="archiveMonthInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+      </div>
+
+      <div id="archiveRangeWrap" class="hidden flex flex-wrap items-end gap-2">
         <div>
-          <h2 data-editable-key="redazionePageTitle" class="font-serif font-bold text-3xl">Redazione</h2>
-          <p data-editable-key="redazionePageDesc" class="text-sm text-[#6B7280] mt-1">Tutti i giornalisti, i responsabili e la direzione che ogni giorno raccontano ZeroCity.</p>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Dal</label>
+          <input type="date" id="archiveFromDateInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
         </div>
-        <span id="redazioneTotalCount" class="font-mono text-xs font-bold px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414]">0 membri</span>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider text-[#6B7280] mb-1">Al</label>
+          <input type="date" id="archiveToDateInput" class="px-3 py-1.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+        </div>
       </div>
 
-      <div id="direttoreRedazioneTools" class="hidden p-5 bg-white dark:bg-editorial-darkCard border border-editorial-red/40 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-mono text-xs font-bold uppercase text-editorial-red">Gestione Organigramma Manuale (Solo Direttore)</h3>
-          <button type="button" id="repairSyncOrgBtn" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[11px] uppercase cursor-pointer">
-            ↻ Aggiorna Elenco
+      <div class="flex items-center gap-2 ml-auto">
+        <label class="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#4B5563] dark:text-[#9CA3AF] cursor-pointer">
+          <input type="checkbox" id="archiveOnlyArchivedCheck" class="accent-editorial-red" />
+          <span>Solo articoli archiviati</span>
+        </label>
+        <button type="button" id="resetArchiveFiltersBtn" class="px-3 py-1.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] uppercase cursor-pointer">
+          Reset Filtri
+        </button>
+      </div>
+    </div>
+
+    <div id="newsGrid" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 5B. VISTA ARTICOLO COMPLETO                                           -->
+  <!-- ===================================================================== -->
+  <section id="articleView" class="hidden max-w-[960px] mx-auto px-4 sm:px-8 pt-8 pb-20">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button id="backToHomeFromArticleBtn" type="button" class="font-mono text-xs uppercase tracking-wider hover:text-editorial-red cursor-pointer">
+        ← Torna alle Notizie
+      </button>
+      <button id="quickEditArticleBtn" type="button" class="hidden px-3.5 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-xs uppercase cursor-pointer">
+        ✎ Modifica questo articolo
+      </button>
+    </div>
+
+    <article class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark overflow-hidden">
+      <div class="p-6 sm:p-10 pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="artViewCategory" class="px-2.5 py-1 bg-editorial-red/10 text-editorial-red font-mono font-bold text-[11px] tracking-[0.14em] uppercase"></span>
+          <span id="artViewDate" class="font-mono text-xs text-[#6B7280]"></span>
+        </div>
+        <h1 id="artViewTitle" class="font-serif font-bold text-3xl sm:text-5xl leading-[1.12] tracking-tight"></h1>
+        <p id="artViewExcerpt" class="mt-5 text-base sm:text-lg leading-relaxed text-[#374151] dark:text-[#D1D5DB] border-l-4 border-editorial-red pl-4 italic font-serif"></p>
+        <div class="mt-6 pt-4 border-t border-editorial-borderLight dark:border-editorial-borderDark flex justify-between font-mono text-[11px] text-[#6B7280]">
+          <span>A cura di <strong id="artViewAuthor" class="text-[#141414] dark:text-white uppercase"></strong></span>
+          <span>ZERO FLASH • ZEROCITY</span>
+        </div>
+      </div>
+
+      <div id="artViewImageContainer" class="card-grid-pattern relative w-full h-64 sm:h-[420px] border-y border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-center overflow-hidden"></div>
+      <div id="artViewBody" class="p-6 sm:p-10 space-y-5 text-[16px] leading-[1.8]"></div>
+
+      <div class="border-t border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 bg-editorial-cream/40 dark:bg-[#12161F]/70 space-y-8">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-editorial-red">REAZIONI DEI LETTORI (MAX 1 PER UTENTE)</span>
+            <span id="artReactionsTotalLabel" class="font-mono text-[11px] text-[#6B7280]">0 reazioni</span>
+          </div>
+          <div id="artReactionsBar" class="flex flex-wrap gap-2.5"></div>
+          <p id="artReactionAuthHint" class="mt-2 font-mono text-[11px] text-[#6B7280]"></p>
+        </div>
+
+        <div class="pt-6 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-editorial-red">COMMENTI CITTADINI (MAX 1 PER UTENTE)</span>
+              <h3 class="font-serif font-bold text-2xl mt-0.5">Discussione sull'articolo</h3>
+            </div>
+            <span id="artCommentsCountLabel" class="font-mono text-xs text-[#6B7280]">0 commenti</span>
+          </div>
+
+          <div id="artCommentComposerBox"></div>
+          <div id="artCommentsList" class="space-y-3.5"></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5C. VISTA DEDICATA: REDAZIONE                                         -->
+  <!-- ===================================================================== -->
+  <section id="redazioneView" class="hidden max-w-[1180px] mx-auto px-4 sm:px-8 pt-8 pb-20">
+    <div class="flex items-center justify-between pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button type="button" data-nav-target="home" class="font-mono text-xs uppercase tracking-wider hover:text-editorial-red cursor-pointer">
+        ← Torna alla Homepage
+      </button>
+      <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-red">ORGANIGRAMMA UFFICIALE</span>
+    </div>
+
+    <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB] pb-5 mb-7">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-editorial-red block mb-1">LA SQUADRA DI ZERO FLASH</span>
+          <h2 data-editable-key="redazionePageTitle" class="font-serif font-bold text-3xl sm:text-4xl">Redazione</h2>
+          <p data-editable-key="redazionePageDesc" class="mt-2 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
+            Tutti i giornalisti, i responsabili e la direzione che ogni giorno raccontano ZeroCity.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="redazioneTotalCount">0 membri</span>
+        </div>
+      </div>
+
+      <div id="direttoreRedazioneTools" class="hidden mb-8 p-5 border-2 border-editorial-red/60 bg-editorial-cream/60 dark:bg-[#12161F]">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-editorial-borderLight dark:border-editorial-borderDark pb-3 mb-4">
+          <div>
+            <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-red">ESCLUSIVA DIRETTORE • CONTROLLO ORGANIGRAMMA</span>
+            <h3 class="font-serif font-bold text-lg mt-0.5">Sincronizzazione Automatica & Gestione Manuale</h3>
+          </div>
+          <button id="repairSyncOrgBtn" type="button" class="px-3 py-1.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
+            ↻ Risincronizza / Ripara
           </button>
         </div>
 
-        <form id="addOrgMemberForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-          <div>
+        <form id="addOrgMemberForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-3">
             <label class="block font-mono text-[10px] uppercase mb-1">Nick Minecraft *</label>
-            <input type="text" id="orgMcNickInput" required class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+            <input type="text" id="orgMcNickInput" required placeholder="Nick MC..." class="w-full px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
           </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase mb-1">Ruolo</label>
-            <select id="orgRoleInput" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
-              <option value="vicedirettore">Vice Direttore</option>
-              <option value="caporedattore">Capo Redattore</option>
-              <option value="vicecaporedattore">Vice Capo Redattore</option>
-              <option value="caposervizio">Caposervizio</option>
-              <option value="giornalista" selected>Giornalista</option>
-              <option value="giornalistajunior">Giornalista Junior</option>
-              <option value="aspirantegiornalista">Aspirante Giornalista</option>
+          <div class="sm:col-span-3">
+            <label class="block font-mono text-[10px] uppercase mb-1">Ruolo *</label>
+            <select id="orgRoleInput" class="w-full px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
+              <optgroup label="👑 DIREZIONE">
+                <option value="direttore">Direttore</option>
+                <option value="vicedirettore">Vice Direttore</option>
+              </optgroup>
+              <optgroup label="⚖️ COORDINAMENTO">
+                <option value="caporedattore">Capo Redattore</option>
+                <option value="vicecaporedattore">Vice Capo Redattore</option>
+              </optgroup>
+              <optgroup label="🖋️ REDAZIONE">
+                <option value="caposervizio">Caposervizio</option>
+                <option value="giornalista" selected>Giornalista</option>
+                <option value="giornalistajunior">Giornalista Junior</option>
+                <option value="aspirantegiornalista">Aspirante Giornalista</option>
+              </optgroup>
             </select>
           </div>
-          <div>
-            <label class="block font-mono text-[10px] uppercase mb-1">Sottotitolo / Sezione</label>
-            <input type="text" id="orgSubtitleInput" placeholder="Es. Cronaca & Economia" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+          <div class="sm:col-span-3">
+            <label class="block font-mono text-[10px] uppercase mb-1">Qualifica / Sottotitolo</label>
+            <input type="text" id="orgSubtitleInput" placeholder="Es. Inviato Speciale" class="w-full px-3 py-2 bg-white dark:bg-[#181E29] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="orgUploadCustomFaceBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[11px] uppercase cursor-pointer">
-              🖼 Avatar
+          <div class="sm:col-span-3 flex gap-2">
+            <button type="button" id="orgUploadCustomFaceBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark bg-white dark:bg-[#181E29] font-mono text-[10px] uppercase cursor-pointer">
+              📷 Foto
             </button>
-            <button type="submit" class="px-4 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase cursor-pointer">
+            <button type="submit" class="flex-1 py-2 bg-editorial-red text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
               + Aggiungi
             </button>
           </div>
         </form>
-        <p id="orgPendingFacePreview" class="hidden font-mono text-[11px] text-emerald-600">✓ Avatar personalizzato pronto per il salvataggio.</p>
-        <div id="direttoreOrgControlList" class="space-y-2"></div>
+        <div id="orgPendingFacePreview" class="hidden mt-2 font-mono text-[11px] text-emerald-600">
+          ✓ Foto manuale caricata per il nuovo inserimento.
+        </div>
+
+        <div id="direttoreOrgControlList" class="mt-4 pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-2 max-h-64 overflow-y-auto"></div>
       </div>
 
-      <div id="redazioneOrganigrammaContainer" class="space-y-6"></div>
-    </section>
+      <div id="redazioneOrganigrammaContainer" class="space-y-8"></div>
+    </div>
+  </section>
 
-    <!-- VISTA CHI SIAMO -->
-    <section id="chisiamoView" class="hidden max-w-4xl mx-auto bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 space-y-5">
-      <h2 data-editable-key="chiSiamoTitle" class="font-serif font-bold text-3xl">Chi siamo</h2>
-      <p data-editable-key="chiSiamoLead" class="font-serif italic text-lg text-[#4B5563] dark:text-[#9CA3AF] border-l-4 border-editorial-red pl-4">
+  <!-- ===================================================================== -->
+  <!-- 5D. VISTA DEDICATA: CHI SIAMO                                         -->
+  <!-- ===================================================================== -->
+  <section id="chisiamoView" class="hidden max-w-[960px] mx-auto px-4 sm:px-8 pt-8 pb-20">
+    <div class="flex items-center justify-between pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button type="button" data-nav-target="home" class="font-mono text-xs uppercase tracking-wider hover:text-editorial-red cursor-pointer">
+        ← Torna alla Homepage
+      </button>
+      <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-red">IDENTITÀ EDITORIALE</span>
+    </div>
+
+    <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 space-y-6">
+      <div class="border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB] pb-5">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-editorial-red block mb-1">LA NOSTRA MISSIONE</span>
+        <h2 data-editable-key="chiSiamoTitle" class="font-serif font-bold text-3xl sm:text-4xl">Chi siamo</h2>
+      </div>
+
+      <p data-editable-key="chiSiamoLead" class="font-serif italic text-lg sm:text-xl text-[#374151] dark:text-[#D1D5DB] border-l-4 border-editorial-red pl-4">
         ZERO FLASH è la testata giornalistica indipendente della community ZeroCity, nata per garantire informazione tempestiva, verificata e trasparente sui lavori parlamentari, le decisioni del Governo e la vita cittadina.
       </p>
-      <p data-editable-key="chiSiamoBody" class="text-[15px] leading-relaxed">
+
+      <div data-editable-key="chiSiamoBody" class="space-y-4 text-[15.5px] leading-[1.8] text-[#1F2937] dark:text-[#E5E7EB]">
         La redazione opera attraverso una struttura gerarchica chiara guidata dal Direttore, affiancato da Vicedirettori, Responsabili di sezione e Giornalisti sul campo. Ogni articolo viene verificato prima della pubblicazione per offrire ai cittadini di ZeroCity un punto di riferimento autorevole in ambito politico, economico, giudiziario e di cronaca.
-      </p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <!-- VISTA CANDIDATURE -->
-    <section id="applyView" class="hidden max-w-3xl mx-auto bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 space-y-6">
-      <div>
-        <h2 data-editable-key="applyPageTitle" class="font-serif font-bold text-3xl">Candidature Staff & Giornalisti</h2>
-        <p data-editable-key="applyPageDesc" class="text-sm text-[#6B7280] mt-1">Compila il modulo sottostante per candidarti nella redazione di Zero Flash. Le richieste vengono valutate direttamente dal Direttore.</p>
+  <!-- ===================================================================== -->
+  <!-- 5E. VISTA PUBBLICA: CANDIDATURE STAFF                                 -->
+  <!-- ===================================================================== -->
+  <section id="applyView" class="hidden max-w-[920px] mx-auto px-4 sm:px-8 pt-8 pb-20">
+    <div class="flex items-center justify-between pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button type="button" data-nav-target="home" class="font-mono text-xs uppercase tracking-wider hover:text-editorial-red cursor-pointer">
+        ← Torna alla Homepage
+      </button>
+      <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-red">RECLUTAMENTO REDAZIONE</span>
+    </div>
+
+    <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10">
+      <div class="border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB] pb-5 mb-7">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-editorial-red block mb-1">ENTRA NEL TEAM DI ZERO FLASH</span>
+        <h2 data-editable-key="applyPageTitle" class="font-serif font-bold text-3xl sm:text-4xl">Candidature Staff & Giornalisti</h2>
+        <p data-editable-key="applyPageDesc" class="mt-2 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
+          Compila il modulo sottostante per candidarti nella redazione di Zero Flash. Le richieste vengono valutate direttamente dal Direttore.
+        </p>
       </div>
 
-      <div id="applyCitizenRequiredBox" class="hidden p-4 border-l-4 border-editorial-red bg-red-500/10 text-xs font-mono">
-        Devi accedere con il tuo account per inviare una candidatura.
+      <div id="applySuccessBox" class="hidden mb-6 p-4 border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm">
+        <strong class="font-mono uppercase text-xs block mb-1">Candidatura inviata con successo</strong>
+        La tua candidatura è stata trasmessa alla Direzione. Se accettata, verrà creato il tuo profilo redazionale.
       </div>
 
-      <div id="applyAlreadySubmittedBox" class="hidden p-4 border-l-4 border-amber-500 bg-amber-500/10 text-xs font-mono space-y-1">
-        <div class="font-bold">Hai già una candidatura attiva:</div>
-        <div id="existingAppSummary"></div>
+      <div id="applyCitizenRequiredBox" class="hidden mb-6 p-5 border-l-4 border-editorial-red bg-red-500/10 text-sm space-y-2">
+        <strong class="font-mono uppercase text-xs text-editorial-red block">Accesso Cittadino Richiesto</strong>
+        <p>Per inviare una candidatura staff devi prima effettuare l'accesso con un profilo cittadino verificato tramite il pulsante <strong>Accedi / Registrati</strong> in alto.</p>
       </div>
 
-      <div id="applySuccessBox" class="hidden p-4 border-l-4 border-emerald-600 bg-emerald-500/10 text-xs font-mono text-emerald-700 dark:text-emerald-300">
-        ✓ Candidatura inviata con successo alla Direzione.
+      <div id="applyAlreadySubmittedBox" class="hidden mb-6 p-5 border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm space-y-2">
+        <strong class="font-mono uppercase text-xs block">Limite Anti-Spam • Candidatura già inviata</strong>
+        <p>Hai già inviato una candidatura per la redazione di ZERO FLASH (<span id="existingAppSummary" class="font-mono font-semibold"></span>). Ogni utente può inviare al massimo <strong>1 candidatura</strong>.</p>
+        <p class="text-xs opacity-80">Se hai commesso un errore nella compilazione, chiedi al Direttore di abilitarti a rifarla.</p>
       </div>
 
-      <p id="applyErrorMsg" class="hidden p-3 border-l-4 border-editorial-red bg-red-500/10 text-xs font-mono text-editorial-red"></p>
-
-      <form id="publicApplicationForm" class="space-y-4">
+      <form id="publicApplicationForm" class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block font-mono text-[11px] uppercase mb-1">Nick Minecraft *</label>
-            <input type="text" id="appMcNick" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Nickname in Gioco (Minecraft) *</label>
+            <input type="text" id="appMcNick" required placeholder="Es. Marco_ZeroCity" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase mb-1">Tag Discord *</label>
-            <input type="text" id="appDiscord" required placeholder="Es. nome.discord" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+            <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Contatto Discord *</label>
+            <input type="text" id="appDiscord" required placeholder="Es. marco#0001 oppure @marco" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
           </div>
         </div>
 
-        <div id="dynamicQuestionsContainer" class="space-y-4"></div>
+        <div id="dynamicQuestionsContainer" class="space-y-5"></div>
 
-        <button type="submit" id="applySubmitBtn" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Invia Candidatura alla Direzione
-        </button>
+        <p id="applyErrorMsg" class="hidden font-mono text-xs text-editorial-red"></p>
+
+        <div class="pt-3">
+          <button type="submit" id="applySubmitBtn" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+            Invia Candidatura alla Direzione
+          </button>
+        </div>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <!-- VISTA CONTATTACI -->
-    <section id="contattiView" class="hidden max-w-2xl mx-auto bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10 space-y-6">
-      <div>
-        <h2 data-editable-key="contattiPageTitle" class="font-serif font-bold text-3xl">Contattaci</h2>
-        <p data-editable-key="contattiPageDesc" class="text-sm text-[#6B7280] mt-1">Vuoi segnalare una notizia, inviare un comunicato stampa o contattare la redazione di ZERO FLASH? Scrivi qui sotto.</p>
+  <!-- ===================================================================== -->
+  <!-- 5F. VISTA PUBBLICA: CONTATTACI / SEGNALAZIONI                         -->
+  <!-- ===================================================================== -->
+  <section id="contattiView" class="hidden max-w-[920px] mx-auto px-4 sm:px-8 pt-8 pb-20">
+    <div class="flex items-center justify-between pb-5 mb-7 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+      <button type="button" data-nav-target="home" class="font-mono text-xs uppercase tracking-wider hover:text-editorial-red cursor-pointer">
+        ← Torna alla Homepage
+      </button>
+      <span class="font-mono text-[11px] uppercase tracking-widest text-editorial-red">FILO DIRETTO CON LA REDAZIONE</span>
+    </div>
+
+    <div class="bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark p-6 sm:p-10">
+      <div class="border-b-[1.5px] border-[#141414] dark:border-[#E5E7EB] pb-5 mb-7">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-editorial-red block mb-1">SEGNALAZIONI & COMUNICAZIONI</span>
+        <h2 data-editable-key="contattiPageTitle" class="font-serif font-bold text-3xl sm:text-4xl">Contattaci</h2>
+        <p data-editable-key="contattiPageDesc" class="mt-2 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
+          Vuoi segnalare una notizia, inviare un comunicato stampa o contattare la redazione di ZERO FLASH? Scrivi qui sotto.
+        </p>
       </div>
 
-      <div id="contactSuccessBox" class="hidden p-4 border-l-4 border-emerald-600 bg-emerald-500/10 text-xs font-mono text-emerald-700 dark:text-emerald-300">
-        ✓ Messaggio inviato correttamente alla redazione.
+      <div id="contactSuccessBox" class="hidden mb-6 p-4 border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm">
+        <strong class="font-mono uppercase text-xs block mb-1">Messaggio inviato alla Redazione</strong>
+        Grazie per averci scritto. La tua segnalazione è stata trasmessa al Direttore.
       </div>
-      <p id="contactErrorMsg" class="hidden p-3 border-l-4 border-editorial-red bg-red-500/10 text-xs font-mono text-editorial-red"></p>
 
       <form id="publicContactForm" class="space-y-4">
-        <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Il Tuo Nome / Nick *</label>
-          <input type="text" id="contactSenderName" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
-        </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Email o Contatto Discord per Risposta *</label>
-          <input type="text" id="contactSenderReply" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
-        </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Oggetto *</label>
-          <input type="text" id="contactSubject" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
-        </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Messaggio / Segnalazione *</label>
-          <textarea id="contactBody" rows="5" required class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
-        </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Tuo Nome / Nickname MC *</label>
+      <input type="text" id="contactSenderName" required minlength="2" maxlength="100" placeholder="Es. Luca_ZC" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+    </div>
+    <div>
+      <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Tua Email o Discord per risposta *</label>
+      <input type="text" id="contactSenderReply" required minlength="3" maxlength="150" placeholder="Es. luca@email.it oppure @luca" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+    </div>
+  </div>
+  <div>
+    <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Oggetto del Messaggio *</label>
+    <input type="text" id="contactSubject" required minlength="3" maxlength="200" placeholder="Es. Segnalazione evento in Parlamento / Comunicato aziendale" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red" />
+  </div>
+  <div>
+    <label class="block font-mono text-[11px] uppercase tracking-wider mb-1.5">Messaggio *</label>
+    <textarea id="contactBody" rows="5" required minlength="10" maxlength="4000" placeholder="Scrivi qui i dettagli della tua segnalazione..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#11151E] border border-editorial-borderLight dark:border-editorial-borderDark text-sm focus:outline-none focus:border-editorial-red"></textarea>
+  </div>
 
-        <button type="submit" id="contactSubmitBtn" class="px-6 py-3 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Invia Messaggio alla Redazione
-        </button>
-      </form>
-    </section>
-  </main>
+  <div id="contactTurnstileWidget" class="cf-turnstile" data-sitekey="0x4AAAAAAGmbHkT_Nip0EI1n"></div>
+  <p id="contactErrorMsg" class="hidden font-mono text-xs text-editorial-red"></p>
 
-  <!-- FOOTER -->
-  <footer class="border-t-2 border-[#141414] dark:border-[#E5E7EB] bg-white dark:bg-editorial-darkCard mt-14">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6B7280]">
-      <p data-editable-key="footerDesc">Testata giornalistica della community ZeroCity • Edizione digitale ufficiale.</p>
-      <p class="font-mono text-[11px]">ZERO FLASH © 2026</p>
+  <button type="submit" id="contactSubmitBtn" class="px-6 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+    Invia Messaggio alla Redazione
+  </button>
+</form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. FOOTER & FASCIA GRIGIA NOTE LEGALI                                 -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white dark:bg-[#0B0E14] border-t border-editorial-borderLight dark:border-editorial-borderDark">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <div class="font-sans font-black text-lg tracking-tight uppercase">ZERO FLASH</div>
+        <p data-editable-key="footerDesc" class="mt-1 font-mono text-xs text-[#6B7280]">
+          Testata giornalistica della community ZeroCity • Edizione digitale ufficiale.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 font-mono text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+        <button type="button" data-nav-target="home" class="hover:text-editorial-red cursor-pointer">Homepage</button>
+        <button type="button" data-nav-target="redazione" class="hover:text-editorial-red cursor-pointer">Redazione</button>
+        <button type="button" data-nav-target="chisiamo" class="hover:text-editorial-red cursor-pointer">Chi siamo</button>
+        <button type="button" data-nav-target="apply" class="hover:text-editorial-red cursor-pointer">Candidature Staff</button>
+        <button type="button" data-nav-target="contatti" class="hover:text-editorial-red cursor-pointer">Contattaci</button>
+      </div>
+    </div>
+
+    <div class="bg-[#EFECE6] dark:bg-[#0F131A] border-t border-editorial-borderLight dark:border-editorial-borderDark py-3.5 px-4 sm:px-8">
+      <div class="max-w-[1320px] mx-auto text-[10px] leading-snug text-[#6B7280] space-y-1">
+        <p>
+          <span class="font-semibold text-[#4B5563] dark:text-[#9CA3AF]">Note Legali & Roleplay:</span> ZeroCity è una città affiliata al server ZeroRoleplay. Tutti gli articoli, le notizie, gli organi istituzionali e gli eventi riportati su ZERO FLASH appartengono esclusivamente al contesto narrativo del gioco e non sono in alcun modo collegati alla vita reale.
+        </p>
+        <p>
+          <span class="font-semibold text-[#4B5563] dark:text-[#9CA3AF]">Disclaimer Mojang:</span> ZERO FLASH, ZeroCity e ZeroRoleplay sono progetti indipendenti della community e non sono affiliati, associati, autorizzati o approvati da Mojang Studios o Microsoft.
+        </p>
+        <p>
+          <span class="font-semibold text-[#4B5563] dark:text-[#9CA3AF]">Riservatezza e Sicurezza dei Dati:</span> Tutti i dati personali forniti dagli utenti in fase di registrazione o contatto (indirizzo email, nickname Minecraft e credenziali) vengono trattati nel rispetto della riservatezza, conservati in sicurezza esclusivamente per il funzionamento interno della piattaforma e non vengono ceduti né diffusi a terzi.
+        </p>
+      </div>
     </div>
   </footer>
 
-  <!-- MODALE 1: ACCESSO / REGISTRAZIONE CITTADINO -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 1: PROFILO CITTADINO                                           -->
+  <!-- ===================================================================== -->
   <div id="citizenAuthModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-md w-full p-6 sm:p-8 shadow-2xl my-8">
-      <div class="flex items-center justify-between pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-        <h3 class="font-serif font-bold text-2xl">Profilo Cittadino</h3>
+    <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-md w-full p-6 sm:p-8 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">AREA CITTADINI ZEROCITY</span>
+          <h3 id="citizenModalHeading" class="font-serif font-bold text-2xl mt-1">Profilo Utente</h3>
+        </div>
         <button id="closeCitizenModalBtn" type="button" class="text-lg font-mono px-2 hover:text-editorial-red cursor-pointer">✕</button>
       </div>
 
-      <div id="citizenTabsRow" class="grid grid-cols-2 border border-editorial-borderLight dark:border-editorial-borderDark mt-4">
+      <div id="citizenTabsRow" class="mt-4 grid grid-cols-2 border border-editorial-borderLight dark:border-editorial-borderDark">
         <button type="button" id="tabCitizenLoginBtn" class="py-2 font-mono text-xs font-bold uppercase bg-[#141414] text-white dark:bg-white dark:text-[#141414] cursor-pointer">
           Accedi
         </button>
@@ -516,229 +720,249 @@
         </button>
       </div>
 
-      <div id="citizenFeedbackBanner" class="hidden"></div>
+      <div id="citizenFeedbackBanner" class="hidden mt-4 p-3 text-xs border-l-4"></div>
 
       <form id="citizenLoginForm" class="mt-4 space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Email *</label>
-          <input type="email" id="citLoginIdentifier" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <label class="block font-mono text-[11px] uppercase mb-1">Email</label>
+          <input type="email" id="citLoginIdentifier" required placeholder="Es. tuo@email.it" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Password *</label>
-          <input type="password" id="citLoginPassword" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <label class="block font-mono text-[11px] uppercase mb-1">Password</label>
+          <input type="password" id="citLoginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
-        <button type="submit" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-xs font-bold uppercase cursor-pointer">
-          Entra nel Profilo
+        <button type="submit" class="w-full py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+          Accedi al Profilo
         </button>
       </form>
 
-      <form id="citizenRegisterForm" class="hidden mt-4 space-y-4">
+      <form id="citizenRegisterForm" class="hidden mt-4 space-y-3.5">
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Email *</label>
-          <input type="email" id="citRegEmail" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <label class="block font-mono text-[11px] uppercase mb-1">Indirizzo Email *</label>
+          <input type="email" id="citRegEmail" required placeholder="nome@esempio.it" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Nick Minecraft *</label>
-          <input type="text" id="citRegMcNick" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+          <label class="block font-mono text-[11px] uppercase mb-1">Nome Utente Minecraft (ZeroCity) *</label>
+          <input type="text" id="citRegMcNick" required minlength="3" maxlength="20" placeholder="Es. Alex_ZC" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
         </div>
         <div>
           <label class="block font-mono text-[11px] uppercase mb-1">Password (min. 6 caratteri) *</label>
-          <input type="password" id="citRegPassword" required minlength="6" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <input type="password" id="citRegPassword" required minlength="6" placeholder="Crea una password sicura" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
-        <button type="submit" id="citRegisterSubmitBtn" class="w-full py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
+        <p class="font-mono text-[10.5px] text-[#6B7280] leading-relaxed">
+          Riceverai un'email di conferma da Supabase Auth. Dopo la verifica email, il tuo profilo verrà attivato dopo l'approvazione del Direttore.
+        </p>
+        <button type="submit" id="citRegisterSubmitBtn" class="w-full py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
           Crea Profilo & Invia Conferma Email
         </button>
       </form>
 
       <form id="citizenVerifyForm" class="hidden mt-4 space-y-4">
-        <p class="text-xs text-[#6B7280]">Codice inviato a <strong id="verifyTargetEmailLabel" class="font-mono"></strong></p>
-        <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Codice OTP *</label>
-          <input type="text" id="citVerifyCodeInput" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm font-mono" />
+        <div class="p-3 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs space-y-1">
+          <p>Abbiamo inviato un link / codice di verifica all'indirizzo <strong id="verifyTargetEmailLabel" class="font-mono"></strong>.</p>
+          <p class="text-[11px] text-[#6B7280]">Apri il link nella tua email oppure inserisci il codice OTP ricevuto (controlla anche Spam).</p>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <button type="button" id="resendVerifyCodeBtn" class="font-mono text-[11px] underline text-[#6B7280] hover:text-editorial-red cursor-pointer">
-            Reinvia codice
+        <div>
+          <label class="block font-mono text-[11px] uppercase mb-1">Codice OTP (se presente nell'email)</label>
+          <input type="text" id="citVerifyCodeInput" maxlength="8" placeholder="123456" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-center font-mono text-lg tracking-[0.35em]" />
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
+            Conferma Email
           </button>
-          <button type="submit" class="px-5 py-2 bg-editorial-red text-white font-mono text-xs font-bold uppercase cursor-pointer">
-            Verifica Email
+          <button type="button" id="resendVerifyCodeBtn" class="px-3 py-2.5 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[11px] uppercase hover:border-editorial-red cursor-pointer">
+            Reinvia
           </button>
         </div>
       </form>
 
       <div id="citizenProfileCard" class="hidden mt-4 space-y-4">
-        <div class="flex items-center gap-3 p-3 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark">
-          <img id="citProfileAvatar" src="" alt="Avatar" class="w-12 h-12 rounded bg-white border border-editorial-borderLight" />
+        <div class="flex items-center gap-3.5 p-3.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark">
+          <img id="citProfileAvatar" src="" alt="Avatar MC" class="w-14 h-14 border border-editorial-borderLight dark:border-editorial-borderDark bg-white" />
           <div class="min-w-0">
-            <div id="citProfileNick" class="font-mono font-bold text-sm truncate"></div>
-            <div id="citProfileEmail" class="font-mono text-xs text-[#6B7280] truncate"></div>
-            <div id="citProfileStatusBadge" class="mt-1"></div>
+            <div class="font-bold text-base truncate" id="citProfileNick"></div>
+            <div class="font-mono text-[11px] text-[#6B7280] truncate" id="citProfileEmail"></div>
+            <div class="mt-1" id="citProfileStatusBadge"></div>
           </div>
         </div>
-        <p id="citProfileStatusDesc" class="text-xs text-[#6B7280]"></p>
+        <p id="citProfileStatusDesc" class="text-xs text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed"></p>
 
-        <form id="citizenChangePassForm" class="space-y-3 pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark">
-          <div class="font-mono text-[11px] font-bold uppercase">Cambia Password</div>
+        <form id="citizenChangePassForm" class="pt-3 border-t border-editorial-borderLight dark:border-editorial-borderDark space-y-2.5">
+          <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-editorial-red">🔑 Cambia la tua Password</span>
           <input type="password" id="citCurPassInput" required placeholder="Password attuale" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
-          <input type="password" id="citNewPassInput" required minlength="6" placeholder="Nuova password (min. 6)" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
-          <button type="submit" class="px-4 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[11px] font-bold uppercase cursor-pointer">
-            Aggiorna Password
+          <input type="password" id="citNewPassInput" required minlength="6" placeholder="Nuova password (min. 6 caratteri)" class="w-full px-3 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs" />
+          <button type="submit" class="w-full py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[11px] font-bold uppercase cursor-pointer">
+            Aggiorna Password Utente
           </button>
         </form>
 
-        <button type="button" id="citizenLogoutBtn" class="w-full py-2 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase cursor-pointer">
-          Esci dal Profilo
+        <button type="button" id="citizenLogoutBtn" class="w-full py-2.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-xs font-bold uppercase cursor-pointer">
+          Esci dal Profilo Utente
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODALE 2: ACCESSO REDAZIONE -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 2: ACCESSO REDAZIONE (LOGIN STAFF)                             -->
+  <!-- ===================================================================== -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-md w-full p-6 sm:p-8 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-        <h3 class="font-serif font-bold text-2xl">Accesso Redazione</h3>
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">AREA RISERVATA</span>
+          <h3 class="font-serif font-bold text-2xl mt-1">Accesso Redazione</h3>
+        </div>
         <button id="closeLoginModalBtn" type="button" class="text-lg font-mono px-2 hover:text-editorial-red cursor-pointer">✕</button>
       </div>
 
-      <p id="loginErrorMsg" class="hidden mt-4 p-3 border-l-4 border-editorial-red bg-red-500/10 text-xs font-mono text-editorial-red"></p>
-
-      <form id="loginForm" class="mt-4 space-y-4">
+      <form id="loginForm" class="mt-5 space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Username Redazione *</label>
-          <input type="text" id="loginUsername" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <label class="block font-mono text-[11px] uppercase mb-1.5">Username</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="_imIdontremember" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase mb-1">Password *</label>
-          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+          <label class="block font-mono text-[11px] uppercase mb-1.5">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
         </div>
-        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">
+        <p id="loginErrorMsg" class="hidden text-xs font-mono text-editorial-red"></p>
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red dark:hover:bg-editorial-red dark:hover:text-white font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
           Entra nella Redazione
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODALE 3: DASHBOARD REDAZIONE -->
-  <div id="dashboardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs overflow-y-auto p-4">
-    <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-5xl mx-auto my-6 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-editorial-cream dark:bg-[#0D1117] border-b border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
+  <!-- ===================================================================== -->
+  <!-- MODALE 3: AREA PERSONALE REDAZIONALE                                  -->
+  <!-- ===================================================================== -->
+  <div id="dashboardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+    <div class="bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark max-w-5xl mx-auto my-4 shadow-2xl overflow-hidden">
+      <div class="bg-[#141414] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-editorial-red font-bold">Pannello Gestione ZERO FLASH</span>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-editorial-red">ZERO FLASH • PANNELLO REDAZIONALE</span>
           <h3 id="dashWelcomeTitle" class="font-serif font-bold text-xl sm:text-2xl">Area Personale</h3>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="dashOpenLiveEditBtn" class="hidden px-3 py-1.5 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[11px] uppercase cursor-pointer">
-            ✎ Modifica Sito Live
+        <div class="flex items-center gap-2.5">
+          <button id="dashOpenLiveEditBtn" type="button" class="hidden px-3 py-1.5 bg-editorial-red hover:bg-red-700 text-white font-mono text-[11px] uppercase cursor-pointer">
+            ✎ Modifica testi e immagini sito
           </button>
-          <button type="button" id="closeDashboardBtn" class="px-3 py-1.5 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-xs cursor-pointer">
-            ✕ Chiudi
+          <button id="closeDashboardBtn" type="button" class="px-3 py-1.5 border border-white/25 hover:border-white font-mono text-xs cursor-pointer">
+            Chiudi ✕
           </button>
         </div>
       </div>
 
-      <!-- TAB DASHBOARD -->
-      <div class="px-6 border-b border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap gap-4 overflow-x-auto font-mono text-xs uppercase">
-        <button type="button" data-dash-tab="publish" class="dash-tab-btn py-3 border-b-2 border-editorial-red text-editorial-red font-bold cursor-pointer">
-          Pubblica News
+      <div class="flex flex-wrap border-b border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream dark:bg-[#11151E] px-4 sm:px-6">
+        <button type="button" data-dash-tab="publish" class="dash-tab-btn px-4 py-3 font-mono text-xs font-bold uppercase border-b-2 border-editorial-red text-editorial-red cursor-pointer">
+          + Pubblica News
         </button>
-        <button type="button" data-dash-tab="manageNews" class="dash-tab-btn py-3 border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+        <button type="button" data-dash-tab="manageNews" class="dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
           Gestisci News
         </button>
-        <button type="button" id="applicationsTabBtn" data-dash-tab="applications" class="hidden dash-tab-btn py-3 border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
-          Candidature (<span id="tabAppCount">0</span>)
+        <button type="button" id="applicationsTabBtn" data-dash-tab="applications" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+          Candidature Staff <span id="tabAppCount" class="ml-1 px-1.5 py-0.2 bg-editorial-red text-white rounded-full text-[10px]">0</span>
         </button>
-        <button type="button" id="citizensApprovalTabBtn" data-dash-tab="citizens" class="hidden dash-tab-btn py-3 border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
-          Cittadini & Integrazioni (<span id="tabCitizensCount">0</span>)
+        <button type="button" id="citizensApprovalTabBtn" data-dash-tab="citizens" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+          👤 Approva Utenti & Messaggi <span id="tabCitizensCount" class="ml-1 px-1.5 py-0.2 bg-editorial-red text-white rounded-full text-[10px]">0</span>
         </button>
-        <button type="button" id="staffManagerTabBtn" data-dash-tab="staff" class="hidden dash-tab-btn py-3 border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+        <button type="button" id="staffManagerTabBtn" data-dash-tab="staff" class="hidden dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
           Staff & Account
         </button>
-        <button type="button" data-dash-tab="accountSecurity" class="dash-tab-btn py-3 border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
-          La Mia Password
+        <button type="button" data-dash-tab="accountSecurity" class="dash-tab-btn px-4 py-3 font-mono text-xs uppercase border-b-2 border-transparent text-[#6B7280] hover:text-editorial-red cursor-pointer">
+          🔑 La Mia Password
         </button>
       </div>
 
-      <!-- TAB 1: PUBBLICA NEWS -->
-      <div id="dashTabPublish" class="p-6 sm:p-8 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="draftStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Bozza automatica attiva</span>
-          <button type="button" id="clearDraftBtn" class="font-mono text-[11px] text-editorial-red hover:underline cursor-pointer">
-            Svuota campi / Bozza
-          </button>
-        </div>
-
+      <!-- TAB 1: PUBBLICA NEWS + ANTEPRIMA LIVE + AI -->
+      <div id="dashTabPublish" class="p-6 sm:p-8">
         <form id="createNewsForm" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block font-mono text-[11px] uppercase mb-1">Categoria *</label>
-              <select id="newsCategoryInput" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
-                <option value="PARLAMENTO">Parlamento</option>
-                <option value="GOVERNO">Governo</option>
-                <option value="PARTITI">Partiti</option>
-                <option value="ELEZIONI">Elezioni</option>
-                <option value="ECONOMIA">Economia</option>
-                <option value="AZIENDE">Aziende</option>
-                <option value="GIUSTIZIA">Giustizia</option>
-                <option value="CRONACA" selected>Cronaca</option>
-              </select>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-editorial-borderLight dark:border-editorial-borderDark">
+            <span id="draftStatusLabel" class="font-mono text-[11px] text-[#6B7280]">Salvataggio automatico bozza locale attivo</span>
+            <button type="button" id="clearDraftBtn" class="font-mono text-[10.5px] text-editorial-red hover:underline cursor-pointer">Svuota campi</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block font-mono text-[11px] uppercase mb-1">Titolo dell'Articolo *</label>
+              <input type="text" id="newsTitleInput" required placeholder="Es. Il Parlamento approva la riforma fiscale..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
             </div>
             <div>
               <label class="block font-mono text-[11px] uppercase mb-1">Rubrica</label>
-              <input type="text" id="newsRubricaInput" value="📰 NOTIZIE" class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+              <select id="newsRubricaInput" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+                <option value="📰 NOTIZIE">📰 NOTIZIE</option>
+                <option value="🚨 ULTIM'ORA">🚨 ULTIM'ORA</option>
+                <option value="🔎 APPROFONDIMENTO">🔎 APPROFONDIMENTO</option>
+                <option value="🎙 DICHIARAZIONI">🎙 DICHIARAZIONI</option>
+                <option value="📊 SETTIMANA">📊 SETTIMANA</option>
+              </select>
             </div>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[11px] uppercase mb-1">Titolo Notizia *</label>
-            <input type="text" id="newsTitleInput" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm" />
+            <div>
+              <label class="block font-mono text-[11px] uppercase mb-1">Categoria *</label>
+              <select id="newsCategoryInput" class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm">
+                <option value="PARLAMENTO">🏛 Parlamento</option>
+                <option value="GOVERNO">🏛 Governo</option>
+                <option value="PARTITI">🏳️ Partiti</option>
+                <option value="ELEZIONI">🗳 Elezioni</option>
+                <option value="ECONOMIA">📈 Economia</option>
+                <option value="AZIENDE">🏢 Imprese / Aziende</option>
+                <option value="GIUSTIZIA">⚖️ Giustizia</option>
+                <option value="CRONACA">📰 Cronaca</option>
+              </select>
+            </div>
           </div>
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <label class="block font-mono text-[11px] uppercase">Corpo Articolo *</label>
-              <div class="flex flex-wrap items-center gap-1" id="richFormatToolbar" data-fmt-target="newsBodyInput">
+              <label class="block font-mono text-[11px] uppercase">Corpo Completo dell'Articolo *</label>
+              <div class="flex flex-wrap items-center gap-1" id="richFormatToolbar">
                 <button type="button" data-fmt="bold" title="Grassetto" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] font-bold cursor-pointer">B</button>
                 <button type="button" data-fmt="italic" title="Corsivo" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] italic cursor-pointer">I</button>
                 <button type="button" data-fmt="underline" title="Sottolineato" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] underline cursor-pointer">U</button>
                 <button type="button" data-fmt="strike" title="Barrato" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] line-through cursor-pointer">S</button>
                 <button type="button" data-fmt="quote" title="Citazione" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] cursor-pointer">❝ Citazione</button>
-                <button type="button" data-fmt="link" title="Inserisci link cliccabile" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] cursor-pointer">🔗 Link</button>
               </div>
             </div>
-            <textarea id="newsBodyInput" rows="7" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+            <textarea id="newsBodyInput" rows="6" required placeholder="Scrivi qui il testo (usa i pulsanti sopra per Grassetto, Corsivo, Sottolineato, Barrato e Citazione)..." class="w-full px-3.5 py-2.5 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
           </div>
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <label class="block font-mono text-[11px] uppercase">Sommario / Anteprima *</label>
-              <button type="button" id="aiGenerateExcerptBtn" class="font-mono text-[11px] text-editorial-red hover:underline cursor-pointer">
-                ✨ Genera sintesi automatica
+              <label class="block font-mono text-[11px] uppercase">Sommario / Anteprima Breve *</label>
+              <button type="button" id="aiGenerateExcerptBtn" class="px-2.5 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[10px] font-bold uppercase cursor-pointer">
+                ✨ Genera Anteprima con AI
               </button>
             </div>
-            <textarea id="newsExcerptInput" rows="2" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
-            <p id="aiExcerptStatusMsg" class="hidden font-mono text-[11px] text-emerald-600 mt-1"></p>
+            <textarea id="newsExcerptInput" rows="2" required placeholder="Breve introduzione che compare sulla scheda in homepage..." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+            <p id="aiExcerptStatusMsg" class="hidden mt-1 font-mono text-[11px] text-emerald-600"></p>
           </div>
 
-          <div class="space-y-2">
-            <label class="block font-mono text-[11px] uppercase">Immagine Articolo (URL o File)</label>
-            <div class="flex flex-wrap gap-2">
-              <input type="text" id="newsImageInput" placeholder="https://... oppure carica file" class="flex-1 min-w-[200px] px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
-              <button type="button" id="uploadNewsFileBtn" class="px-3.5 py-2 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-xs uppercase cursor-pointer">
-                📤 Carica Immagine
-              </button>
-              <button type="button" id="clearNewsPhotoBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark hover:text-editorial-red font-mono text-xs uppercase cursor-pointer">
-                Rimuovi
-              </button>
+          <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#0D1117]/60 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] uppercase font-semibold">Fotografia Articolo (Opzionale)</span>
+              <span class="font-mono text-[10.5px] text-[#6B7280]">Se non carichi nessuna foto, l'articolo verrà pubblicato in formato editoriale solo testo.</span>
             </div>
-            <div id="newNewsPhotoPreview" class="hidden">
-              <img id="newNewsPhotoPreviewImg" src="" alt="Anteprima foto" class="h-32 w-auto object-cover border border-editorial-borderLight" />
-            </div>
-          </div>
-
-          <div id="newsPreviewBox" class="hidden border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#0D1117]">
-            <div class="px-4 py-2 bg-[#141414] text-white flex items-center justify-between gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <input type="url" id="newsImageInput" placeholder="Incolla URL immagine (opzionale)..." class="w-full px-3.5 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
               <div class="flex items-center gap-2">
+                <button type="button" id="uploadNewsFileBtn" class="px-3.5 py-2 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[11px] uppercase cursor-pointer">
+                  📁 Carica da dispositivo
+                </button>
+                <button type="button" id="clearNewsPhotoBtn" class="px-3 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-[11px] uppercase hover:text-editorial-red cursor-pointer">
+                  Nessuna foto
+                </button>
+              </div>
+            </div>
+            <div id="newNewsPhotoPreview" class="hidden flex items-center gap-3 pt-1">
+              <img id="newNewsPhotoPreviewImg" src="" alt="Anteprima foto" class="w-20 h-14 object-cover border border-editorial-borderLight" />
+              <span class="font-mono text-[11px] text-emerald-600">✓ Fotografia caricata su Supabase Storage</span>
+            </div>
+          </div>
+
+          <div id="newsPreviewBox" class="hidden border-2 border-[#141414] dark:border-white bg-white dark:bg-[#0D1117] shadow-lg overflow-hidden">
+            <div class="bg-[#141414] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-editorial-red">ANTEPRIMA DI STAMPA LIVE</span>
                 <button type="button" data-preview-mode="article" class="prev-mode-btn px-2 py-0.5 bg-editorial-red text-white font-mono text-[10px] uppercase cursor-pointer">Articolo</button>
                 <button type="button" data-preview-mode="card" class="prev-mode-btn px-2 py-0.5 text-white/80 font-mono text-[10px] uppercase cursor-pointer">Card Homepage</button>
               </div>
@@ -797,7 +1021,7 @@
         <div id="applicationsList" class="space-y-4"></div>
       </div>
 
-      <!-- TAB 4: APPROVA UTENTI CITTADINI, INTEGRAZIONI & MESSAGGI -->
+      <!-- TAB 4: APPROVA UTENTI CITTADINI, INTEGRAZIONI & MESSAGGI (SOLO DIRETTORE) -->
       <div id="dashTabCitizens" class="hidden p-6 sm:p-8 space-y-6">
         <div class="p-5 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#0D1117] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -841,7 +1065,7 @@
         </div>
       </div>
 
-      <!-- TAB 5: STAFF & ACCOUNT -->
+      <!-- TAB 5: STAFF & ACCOUNT (SOLO DIRETTORE) -->
       <div id="dashTabStaff" class="hidden p-6 sm:p-8 space-y-6">
         <form id="createStaffForm" class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/60 dark:bg-[#0D1117] space-y-4">
           <h4 class="font-serif font-bold text-lg">Crea Nuovo Account Redazionale (Edge Function)</h4>
@@ -948,16 +1172,17 @@
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
             <label class="block font-mono text-[11px] uppercase">Corpo Completo *</label>
-            <div class="flex flex-wrap items-center gap-1" id="editRichFormatToolbar" data-fmt-target="editArtBody">
-              <button type="button" data-fmt="bold" title="Grassetto" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] font-bold cursor-pointer">B</button>
-              <button type="button" data-fmt="italic" title="Corsivo" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] italic cursor-pointer">I</button>
-              <button type="button" data-fmt="underline" title="Sottolineato" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] underline cursor-pointer">U</button>
-              <button type="button" data-fmt="strike" title="Barrato" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] line-through cursor-pointer">S</button>
-              <button type="button" data-fmt="quote" title="Citazione" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] cursor-pointer">❝ Citazione</button>
-              <button type="button" data-fmt="link" title="Inserisci link cliccabile" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] cursor-pointer">🔗 Link</button>
+            <div class="flex flex-wrap items-center gap-1" id="editRichFormatToolbar">
+              <button type="button" data-edit-fmt="bold" title="Grassetto" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] font-bold">B</button>
+              <button type="button" data-edit-fmt="italic" title="Corsivo" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] italic">I</button>
+              <button type="button" data-edit-fmt="underline" title="Sottolineato" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] underline">U</button>
+              <button type="button" data-edit-fmt="strike" title="Barrato" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px] line-through">S</button>
+              <button type="button" data-edit-fmt="quote" title="Citazione" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px]">❝ Citazione</button>
+              <button type="button" data-edit-fmt="link" title="Inserisci link" class="px-2 py-0.5 bg-white dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[11px]">↗ Link</button>
             </div>
           </div>
-          <textarea id="editArtBody" rows="6" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+          <textarea id="editArtBody" rows="8" required placeholder="Seleziona una parola o una frase e applica la formattazione. Per i link seleziona il testo e premi Link." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+          <p class="font-mono text-[10px] text-[#6B7280]">Per inserire un collegamento, seleziona la parola, premi “Link” e incolla un indirizzo https://.</p>
         </div>
         <div class="flex justify-end gap-3 pt-2">
           <button type="button" id="cancelEditArtBtn" class="px-4 py-2 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs uppercase cursor-pointer">Annulla</button>
@@ -982,12 +1207,9 @@
   </div>
 
   <script>
-    const SUPABASE_URL = window.ZF_SUPABASE_URL || '';
-    const SUPABASE_ANON_KEY = window.ZF_SUPABASE_ANON_KEY || '';
-    const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
+    // =======================================================================
+    // 1. STATO GLOBALE & CHIAVI STRETTAMENTE LOCALI (TEMA E BOZZA)
+    // =======================================================================
     const STORAGE_KEYS = {
       DRAFT_NEWS: 'zf_draft_news_v1',
       THEME: 'zf_theme_v1'
@@ -1037,7 +1259,7 @@
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
-      } catch (_e) {
+      } catch (e) {
         return JSON.parse(JSON.stringify(fallback));
       }
     }
@@ -1045,7 +1267,7 @@
     function saveLocalJSON(key, val) {
       try {
         localStorage.setItem(key, JSON.stringify(val));
-      } catch (_e) {}
+      } catch (e) {}
     }
 
     let supabaseSession = null;
@@ -1094,9 +1316,18 @@
     };
 
     const HIERARCHY_BRANCHES = [
-      { title: '👑 DIREZIONE', roles: ['direttore', 'vicedirettore'] },
-      { title: '⚖️ COORDINAMENTO', roles: ['caporedattore', 'vicecaporedattore'] },
-      { title: '🖋️ REDAZIONE', roles: ['caposervizio', 'giornalista', 'giornalistajunior', 'aspirantegiornalista'] }
+      {
+        title: '👑 DIREZIONE',
+        roles: ['direttore', 'vicedirettore']
+      },
+      {
+        title: '⚖️ COORDINAMENTO',
+        roles: ['caporedattore', 'vicecaporedattore']
+      },
+      {
+        title: '🖋️ REDAZIONE',
+        roles: ['caposervizio', 'giornalista', 'giornalistajunior', 'aspirantegiornalista']
+      }
     ];
 
     const COORD_AND_DIRECTION_ROLES = ['direttore', 'vicedirettore', 'caporedattore', 'vicecaporedattore'];
@@ -1124,6 +1355,14 @@
 
     const REACTION_EMOJIS = ['👍', '❤️', '😮', '👏'];
 
+    const RUBRICA_LIST = [
+      { key: "ULTIM'ORA", emoji: '🚨', full: "🚨 ULTIM'ORA" },
+      { key: 'NOTIZIE', emoji: '📰', full: '📰 NOTIZIE' },
+      { key: 'APPROFONDIMENTO', emoji: '🔎', full: '🔎 APPROFONDIMENTO' },
+      { key: 'DICHIARAZIONI', emoji: '🎙', full: '🎙 DICHIARAZIONI' },
+      { key: 'SETTIMANA', emoji: '📊', full: '📊 SETTIMANA' }
+    ];
+
     const CATEGORY_MAP_FROM_TG = [
       { tag: 'parlamento', siteCat: 'PARLAMENTO', emoji: '🏛', display: '🏛 PARLAMENTO' },
       { tag: 'governo', siteCat: 'GOVERNO', emoji: '🏛', display: '🏛 GOVERNO' },
@@ -1136,26 +1375,16 @@
       { tag: 'aziende', siteCat: 'AZIENDE', emoji: '🏢', display: '🏢 AZIENDE' }
     ];
 
+    // =======================================================================
+    // 2. UTILITY, TEMA, FORMATTAZIONE & SUPABASE DATA LOADERS
+    // =======================================================================
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
-    }
-
-    function sanitizeSafeUrl(rawUrl) {
-      const val = String(rawUrl || '').trim();
-      if (!val) return '';
-      if (/^\/[^\s/\\][^\s]*$/i.test(val)) return val;
-      try {
-        const parsed = new URL(val);
-        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-          return parsed.href;
-        }
-      } catch (_e) {}
-      return '';
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function getMcAvatarUrl(nick) {
@@ -1173,6 +1402,13 @@
       if (label) label.textContent = isDark ? 'Scuro' : 'Chiaro';
     }
 
+    function getItalianTodayLabel() {
+      const label = new Intl.DateTimeFormat('it-IT', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome'
+      }).format(new Date());
+      return label.charAt(0).toLocaleUpperCase('it-IT') + label.slice(1);
+    }
+
     function applySiteContentAndMedia() {
       document.querySelectorAll('[data-editable-key]').forEach(el => {
         const key = el.getAttribute('data-editable-key');
@@ -1180,6 +1416,10 @@
           el.textContent = state.site[key];
         }
       });
+
+      // La data in testata è sempre quella odierna in formato italiano, senza orario.
+      const topDateEl = document.querySelector('[data-editable-key="topDate"]');
+      if (topDateEl) topDateEl.textContent = getItalianTodayLabel();
 
       const breakingBar = document.getElementById('breakingNewsBar');
       const toggleBreakBtn = document.getElementById('toggleBreakingBannerBtn');
@@ -1204,17 +1444,13 @@
 
     function formatInlineRichText(raw) {
       let html = escapeHtml(raw);
-      html = html.replace(/\[([^\]]+?)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, (_m, label, url) => {
-        const safeUrl = sanitizeSafeUrl(url);
-        if (!safeUrl) return label;
-        const isExternal = /^https?:\/\//i.test(safeUrl);
-        const extraAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-        return `<a href="${escapeHtml(safeUrl)}"${extraAttrs} class="text-editorial-red underline underline-offset-2 hover:opacity-80 font-medium">${label}</a>`;
-      });
       html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/__(.+?)__/g, '<u>$1</u>');
       html = html.replace(/~~(.+?)~~/g, '<del>$1</del>');
       html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      // Sintassi link: [testo cliccabile](https://esempio.it)
+      html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-editorial-red underline underline-offset-2 hover:opacity-80">$1</a>');
       return html;
     }
 
@@ -1231,46 +1467,7 @@
       }).join('');
     }
 
-    function applyFormatToTextarea(textareaId, fmt) {
-      const ta = document.getElementById(textareaId);
-      if (!ta) return;
-      const start = ta.selectionStart || 0;
-      const end = ta.selectionEnd || 0;
-      const selected = ta.value.slice(start, end);
-
-      let wrapped = selected;
-      if (fmt === 'bold') {
-        wrapped = `**${selected || 'testo in grassetto'}**`;
-      } else if (fmt === 'italic') {
-        wrapped = `*${selected || 'testo in corsivo'}*`;
-      } else if (fmt === 'underline') {
-        wrapped = `__${selected || 'testo sottolineato'}__`;
-      } else if (fmt === 'strike') {
-        wrapped = `~~${selected || 'testo barrato'}~~`;
-      } else if (fmt === 'quote') {
-        wrapped = `> ${selected || 'Citazione'}`;
-      } else if (fmt === 'link') {
-        const enteredUrl = window.prompt('Inserisci URL (https://... oppure /percorso):', 'https://');
-        if (enteredUrl === null) return;
-        const safeUrl = sanitizeSafeUrl(enteredUrl);
-        if (!safeUrl) {
-          window.alert('URL non valido. Usa un link https://, http:// oppure relativo iniziato con /');
-          return;
-        }
-        const label = selected || window.prompt('Testo visibile del link:', 'Leggi qui') || 'Link';
-        wrapped = `[${label}](${safeUrl})`;
-      }
-
-      ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-      ta.focus();
-    }
-
     async function loadSiteSettingsFromSupabase() {
-      if (!supabaseClient) {
-        applySiteContentAndMedia();
-        return;
-      }
       try {
         const { data, error } = await supabaseClient
           .from('site_settings')
@@ -1295,10 +1492,6 @@
     }
 
     async function loadNewsAndInteractionsFromSupabase() {
-      if (!supabaseClient) {
-        renderNewsGrid();
-        return;
-      }
       try {
         const [newsRes, totalsRes, commentsRes] = await Promise.all([
           supabaseClient
@@ -1317,7 +1510,6 @@
 
         if (newsRes.error) {
           console.warn('Errore caricamento news:', newsRes.error.message);
-          renderNewsGrid();
           return;
         }
 
@@ -1378,12 +1570,10 @@
         }
       } catch (e) {
         console.warn('Errore caricamento notizie:', e.message);
-        renderNewsGrid();
       }
     }
 
     async function loadQuestionsFromSupabase() {
-      if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient
           .from('application_questions')
@@ -1405,7 +1595,6 @@
     }
 
     async function loadEditorialDirectoryFromSupabase() {
-      if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.rpc('get_public_editorial_directory');
         if (!error && Array.isArray(data)) {
@@ -1440,7 +1629,7 @@
     }
 
     async function loadDirectorPrivateData() {
-      if (!supabaseClient || !state.sessionStaff) return;
+      if (!state.sessionStaff) return;
       const isDirector = state.sessionStaff.role === 'direttore';
       const canManage = canManageAppsAndTelegram(state.sessionStaff);
 
@@ -1534,38 +1723,33 @@
     }
 
     function setupRealtimeReactionsSubscription() {
-      if (!supabaseClient || typeof supabaseClient.channel !== 'function' || reactionRealtimeChannel) return;
-      try {
-        reactionRealtimeChannel = supabaseClient
-          .channel('zf-reaction-totals')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'news_reaction_totals' },
-            payload => {
-              const row = payload.new || payload.old;
-              if (!row || !row.news_id) return;
-              const art = state.news.find(n => n.id === row.news_id);
-              if (!art) return;
-              if (!art.reactionTotals) art.reactionTotals = { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 };
-              if (payload.eventType === 'DELETE') {
-                art.reactionTotals[row.emoji] = 0;
-              } else {
-                art.reactionTotals[row.emoji] = Number(row.reaction_count || 0);
-              }
-              renderNewsGrid();
-              if (state.currentView === 'article' && state.activeArticleId === art.id) {
-                renderArticleInteractions(art);
-              }
+      if (reactionRealtimeChannel) return;
+      reactionRealtimeChannel = supabaseClient
+        .channel('zf-reaction-totals')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'news_reaction_totals' },
+          payload => {
+            const row = payload.new || payload.old;
+            if (!row || !row.news_id) return;
+            const art = state.news.find(n => n.id === row.news_id);
+            if (!art) return;
+            if (!art.reactionTotals) art.reactionTotals = { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 };
+            if (payload.eventType === 'DELETE') {
+              art.reactionTotals[row.emoji] = 0;
+            } else {
+              art.reactionTotals[row.emoji] = Number(row.reaction_count || 0);
             }
-          )
-          .subscribe();
-      } catch (e) {
-        console.warn('Realtime non disponibile:', e.message);
-      }
+            renderNewsGrid();
+            if (state.currentView === 'article' && state.activeArticleId === art.id) {
+              renderArticleInteractions(art);
+            }
+          }
+        )
+        .subscribe();
     }
 
     async function uploadImageToSupabaseStorage(file, bucketName, folderPrefix) {
-      if (!supabaseClient) throw new Error('Supabase non inizializzato.');
       const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
       const filePath = `${folderPrefix}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: uploadErr } = await supabaseClient.storage
@@ -1580,6 +1764,9 @@
       return pubData.publicUrl;
     }
 
+    // =======================================================================
+    // 3. SINCRONIZZAZIONE SESSIONE SUPABASE AUTH & PROFILI
+    // =======================================================================
     async function syncAuthSessionState(session) {
       supabaseSession = session || null;
       supabaseUser = session?.user || null;
@@ -1587,39 +1774,35 @@
       state.sessionStaff = null;
       state.sessionCitizen = null;
 
-      if (supabaseClient && supabaseUser) {
-        try {
-          const { data: profile, error } = await supabaseClient
-            .from('profiles')
-            .select('id, email, username, mc_nick, account_type, staff_role, staff_subtitle, staff_active, custom_face_url, email_verified, approval_status')
-            .eq('id', supabaseUser.id)
-            .maybeSingle();
+      if (supabaseUser) {
+        const { data: profile, error } = await supabaseClient
+          .from('profiles')
+          .select('id, email, username, mc_nick, account_type, staff_role, staff_subtitle, staff_active, custom_face_url, email_verified, approval_status')
+          .eq('id', supabaseUser.id)
+          .maybeSingle();
 
-          if (!error && profile) {
-            state.currentProfile = profile;
-            if (isAuthorizedStaffProfile(profile)) {
-              const normalizedRole = normalizeStaffRole(profile.staff_role);
-              state.sessionStaff = {
-                id: profile.id,
-                email: profile.email,
-                username: profile.username || profile.mc_nick,
-                mcNick: profile.mc_nick,
-                role: normalizedRole,
-                subtitle: profile.staff_subtitle || (ROLE_LABELS[normalizedRole] || 'Redazione'),
-                active: true
-              };
-            } else if (profile.account_type === 'citizen') {
-              state.sessionCitizen = {
-                id: profile.id,
-                email: profile.email,
-                mcNick: profile.mc_nick,
-                emailVerified: !!profile.email_verified || !!supabaseUser.email_confirmed_at,
-                approvalStatus: profile.approval_status || 'pending'
-              };
-            }
+        if (!error && profile) {
+          state.currentProfile = profile;
+          if (isAuthorizedStaffProfile(profile)) {
+            const normalizedRole = normalizeStaffRole(profile.staff_role);
+            state.sessionStaff = {
+              id: profile.id,
+              email: profile.email,
+              username: profile.username || profile.mc_nick,
+              mcNick: profile.mc_nick,
+              role: normalizedRole,
+              subtitle: profile.staff_subtitle || (ROLE_LABELS[normalizedRole] || 'Redazione'),
+              active: true
+            };
+          } else if (profile.account_type === 'citizen') {
+            state.sessionCitizen = {
+              id: profile.id,
+              email: profile.email,
+              mcNick: profile.mc_nick,
+              emailVerified: !!profile.email_verified || !!supabaseUser.email_confirmed_at,
+              approvalStatus: profile.approval_status || 'pending'
+            };
           }
-        } catch (e) {
-          console.warn('Errore profilo sessione:', e.message);
         }
       }
 
@@ -1673,33 +1856,31 @@
       const isDirector = !!(staff && staff.role === 'direttore');
       const canManage = canManageAppsAndTelegram(staff);
 
-      document.getElementById('direttoreEditSiteBtn')?.classList.toggle('hidden', !isDirector);
-      document.getElementById('direttoreEditSiteBtn')?.classList.toggle('inline-flex', isDirector);
-      document.getElementById('dashOpenLiveEditBtn')?.classList.toggle('hidden', !isDirector);
-      document.getElementById('changeHeroImgBtn')?.classList.toggle('hidden', !isDirector);
-      document.getElementById('changeHeroImgBtn')?.classList.toggle('inline-flex', isDirector);
-      document.getElementById('direttoreRedazioneTools')?.classList.toggle('hidden', !isDirector);
-      document.getElementById('applicationsTabBtn')?.classList.toggle('hidden', !canManage);
-      document.getElementById('syncFromTelegramBtn')?.classList.toggle('hidden', !canManage);
+      document.getElementById('direttoreEditSiteBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('direttoreEditSiteBtn').classList.toggle('inline-flex', isDirector);
+      document.getElementById('dashOpenLiveEditBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('changeHeroImgBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('changeHeroImgBtn').classList.toggle('inline-flex', isDirector);
+      document.getElementById('direttoreRedazioneTools').classList.toggle('hidden', !isDirector);
+      document.getElementById('applicationsTabBtn').classList.toggle('hidden', !canManage);
+      document.getElementById('syncFromTelegramBtn').classList.toggle('hidden', !canManage);
 
-      document.getElementById('openDashboardBtn')?.classList.toggle('hidden', !staff);
-      document.getElementById('openDashboardBtn')?.classList.toggle('inline-flex', !!staff);
-      const staffBtnLbl = document.getElementById('staffAuthBtnLabel');
-      if (staffBtnLbl) staffBtnLbl.textContent = staff ? 'Esci Redazione' : 'Accesso Redazione';
-      const citBtnLbl = document.getElementById('citizenAuthBtnLabel');
-      if (citBtnLbl) citBtnLbl.textContent = citizen ? `👤 ${citizen.mcNick}` : 'Accedi / Registrati';
+      document.getElementById('openDashboardBtn').classList.toggle('hidden', !staff);
+      document.getElementById('openDashboardBtn').classList.toggle('inline-flex', !!staff);
+      document.getElementById('staffAuthBtnLabel').textContent = staff ? 'Esci Redazione' : 'Accesso Redazione';
+      document.getElementById('citizenAuthBtnLabel').textContent = citizen ? `👤 ${citizen.mcNick}` : 'Accedi / Registrati';
 
       const userBadge = document.getElementById('loggedUserBadge');
       const userText = document.getElementById('loggedUserText');
-      if (staff && userBadge && userText) {
+      if (staff) {
         userBadge.classList.remove('hidden');
         userBadge.classList.add('inline-flex');
         userText.textContent = `${staff.username} • ${ROLE_LABELS[staff.role] || staff.role}`;
-      } else if (citizen && userBadge && userText) {
+      } else if (citizen) {
         userBadge.classList.remove('hidden');
         userBadge.classList.add('inline-flex');
         userText.textContent = `${citizen.mcNick} • Cittadino`;
-      } else if (userBadge) {
+      } else {
         userBadge.classList.add('hidden');
         userBadge.classList.remove('inline-flex');
       }
@@ -1707,6 +1888,9 @@
       updatePendingBadges();
     }
 
+    // =======================================================================
+    // 4. NAVIGAZIONE VISTE, HOMEPAGE, ARCHIVIO & ARTICOLO
+    // =======================================================================
     function switchView(viewName) {
       state.currentView = viewName;
       const views = {
@@ -1834,13 +2018,12 @@
         const totalReacts = REACTION_EMOJIS.reduce((acc, em) => acc + Number(totals[em] || 0), 0);
         const totalComments = (art.comments || []).length;
         const staggerDelay = Math.min(idx * 45, 360);
-        const safeImg = sanitizeSafeUrl(art.image);
         return `
           <article data-open-article="${escapeHtml(art.id)}" style="animation-delay:${staggerDelay}ms" class="animate-card-in news-card-hover group bg-white dark:bg-editorial-darkCard border border-editorial-borderLight dark:border-editorial-borderDark hover:border-[#141414] dark:hover:border-white flex flex-col justify-between cursor-pointer overflow-hidden">
             <div>
-              ${safeImg ? `
+              ${art.image ? `
                 <div class="w-full h-48 overflow-hidden border-b border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream dark:bg-[#11151E]">
-                  <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img src="${escapeHtml(art.image)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 </div>
               ` : `
                 <div class="card-grid-pattern px-5 py-3 border-b border-editorial-borderLight dark:border-editorial-borderDark flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase">
@@ -1860,7 +2043,7 @@
                   ${escapeHtml(art.title)}
                 </h3>
                 <p class="mt-2.5 text-[13.5px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] line-clamp-3">
-                  ${formatInlineRichText(art.excerpt)}
+                  ${escapeHtml(art.excerpt)}
                 </p>
               </div>
             </div>
@@ -1882,14 +2065,13 @@
       document.getElementById('artViewCategory').textContent = `${article.rubrica ? article.rubrica + ' • ' : ''}${article.categoryLabel || article.category}`;
       document.getElementById('artViewDate').textContent = article.date || '';
       document.getElementById('artViewTitle').textContent = article.title || '';
-      document.getElementById('artViewExcerpt').innerHTML = formatInlineRichText(article.excerpt || '');
+      document.getElementById('artViewExcerpt').textContent = article.excerpt || '';
       document.getElementById('artViewAuthor').textContent = article.author || 'Redazione';
 
       const imgBox = document.getElementById('artViewImageContainer');
-      const safeImg = sanitizeSafeUrl(article.image);
-      if (safeImg) {
+      if (article.image) {
         imgBox.classList.remove('hidden');
-        imgBox.innerHTML = `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover" />`;
+        imgBox.innerHTML = `<img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover" />`;
       } else {
         imgBox.classList.add('hidden');
         imgBox.innerHTML = '';
@@ -1956,7 +2138,6 @@
           if (cForm) {
             cForm.addEventListener('submit', async e => {
               e.preventDefault();
-              if (!supabaseClient) return;
               const txt = document.getElementById('artCommentInput').value.trim();
               if (!txt || !actorId) return;
               const subBtn = document.getElementById('artCommentSubmitBtn');
@@ -2017,6 +2198,9 @@
       }
     }
 
+    // =======================================================================
+    // 5. ORGANIGRAMMA REDAZIONE (GERARCHIA UFFICIALE DA SUPABASE)
+    // =======================================================================
     async function renderRedazioneView() {
       await loadEditorialDirectoryFromSupabase();
       const container = document.getElementById('redazioneOrganigrammaContainer');
@@ -2068,7 +2252,7 @@
       }
 
       const dirList = document.getElementById('direttoreOrgControlList');
-      if (dirList && state.sessionStaff && state.sessionStaff.role === 'direttore' && supabaseClient) {
+      if (dirList && state.sessionStaff && state.sessionStaff.role === 'direttore') {
         const manualMap = new Map(state.orgManual.map(m => [m.mcNick.toLowerCase(), m.id]));
         dirList.innerHTML = members.map(m => {
           const manualId = manualMap.get(m.mcNick.toLowerCase());
@@ -2091,6 +2275,9 @@
       }
     }
 
+    // =======================================================================
+    // 6. AREA REDAZIONE, CANDIDATURE, CITTADINI, STAFF & TELEGRAM IMPORT
+    // =======================================================================
     async function openDashboardModal(initialTab = 'publish') {
       if (!state.sessionStaff) return;
       const isDirector = state.sessionStaff.role === 'direttore';
@@ -2100,14 +2287,14 @@
         : (((initialTab === 'citizens' || initialTab === 'staff') && !isDirector) ? 'publish' : initialTab);
 
       document.getElementById('dashWelcomeTitle').textContent = `Area Personale • ${state.sessionStaff.username}`;
-      document.getElementById('applicationsTabBtn')?.classList.toggle('hidden', !canManage);
-      document.getElementById('citizensApprovalTabBtn')?.classList.toggle('hidden', !isDirector);
-      document.getElementById('staffManagerTabBtn')?.classList.toggle('hidden', !isDirector);
-      document.getElementById('directorQuestionsEditor')?.classList.toggle('hidden', !isDirector);
+      document.getElementById('applicationsTabBtn').classList.toggle('hidden', !canManage);
+      document.getElementById('citizensApprovalTabBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('staffManagerTabBtn').classList.toggle('hidden', !isDirector);
+      document.getElementById('directorQuestionsEditor').classList.toggle('hidden', !isDirector);
 
       await loadDirectorPrivateData();
       switchDashboardTab(safeTab);
-      document.getElementById('dashboardModal')?.classList.remove('hidden');
+      document.getElementById('dashboardModal').classList.remove('hidden');
     }
 
     function switchDashboardTab(tabName) {
@@ -2147,7 +2334,7 @@
     function renderManageNewsList() {
       const list = document.getElementById('manageNewsList');
       const countEl = document.getElementById('manageNewsCount');
-      document.getElementById('syncFromTelegramBtn')?.classList.toggle('hidden', !canManageAppsAndTelegram(state.sessionStaff));
+      document.getElementById('syncFromTelegramBtn').classList.toggle('hidden', !canManageAppsAndTelegram(state.sessionStaff));
       if (countEl) countEl.textContent = `${state.news.length} articoli`;
       if (!list) return;
 
@@ -2177,7 +2364,6 @@
 
       list.querySelectorAll('[data-arch-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!supabaseClient) return;
           const id = btn.getAttribute('data-arch-news');
           const art = state.news.find(x => x.id === id);
           if (!art) return;
@@ -2200,7 +2386,6 @@
 
       list.querySelectorAll('[data-del-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!supabaseClient) return;
           const id = btn.getAttribute('data-del-news');
           const { error } = await supabaseClient.from('news').delete().eq('id', id);
           if (!error) {
@@ -2220,7 +2405,7 @@
       document.getElementById('editArtCategory').value = art.category || 'CRONACA';
       document.getElementById('editArtExcerpt').value = art.excerpt || '';
       document.getElementById('editArtBody').value = art.body || '';
-      document.getElementById('editArticleModal')?.classList.remove('hidden');
+      document.getElementById('editArticleModal').classList.remove('hidden');
     }
 
     async function renderApplicationFormView() {
@@ -2242,7 +2427,7 @@
         `).join('');
       }
 
-      if (!supabaseClient || !supabaseUser || !state.currentProfile) {
+      if (!supabaseUser || !state.currentProfile) {
         if (citizenReqBox) citizenReqBox.classList.remove('hidden');
         if (alreadyBox) alreadyBox.classList.add('hidden');
         if (form) form.classList.add('hidden');
@@ -2278,7 +2463,7 @@
       if (!canManageAppsAndTelegram(state.sessionStaff)) return;
       const isDirector = state.sessionStaff && state.sessionStaff.role === 'direttore';
       const qList = document.getElementById('directorQuestionsList');
-      if (qList && isDirector && supabaseClient) {
+      if (qList && isDirector) {
         qList.innerHTML = state.questions.map((q, i) => `
           <div class="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs">
             <span><strong>${i + 1}.</strong> ${escapeHtml(q.label)} <span class="font-mono text-[10px] text-[#6B7280]">(${q.type})</span></span>
@@ -2331,7 +2516,6 @@
 
       appList.querySelectorAll('[data-app-action]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!supabaseClient) return;
           const action = btn.getAttribute('data-app-action');
           const id = btn.getAttribute('data-app-id');
           const app = state.apps.find(a => a.id === id);
@@ -2378,10 +2562,8 @@
     }
 
     function renderCitizensAndIntegrationsTab() {
-      const tgInp = document.getElementById('tgChannelInput');
-      const dirInp = document.getElementById('directorNotifyEmailInput');
-      if (tgInp) tgInp.value = state.integrations.tgChannel || '@zeroflashnews';
-      if (dirInp) dirInp.value = state.integrations.directorNotifyEmail || '';
+      document.getElementById('tgChannelInput').value = state.integrations.tgChannel || '@zeroflashnews';
+      document.getElementById('directorNotifyEmailInput').value = state.integrations.directorNotifyEmail || '';
 
       const citList = document.getElementById('citizensApprovalList');
       if (citList) {
@@ -2415,7 +2597,6 @@
           `).join('');
           citList.querySelectorAll('[data-cit-act]').forEach(btn => {
             btn.addEventListener('click', async () => {
-              if (!supabaseClient) return;
               const id = btn.getAttribute('data-cit-id');
               const act = btn.getAttribute('data-cit-act');
               const cit = state.citizens.find(x => x.id === id);
@@ -2490,7 +2671,6 @@
 
       box.querySelectorAll('[data-toggle-staff-active]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!supabaseClient) return;
           const id = btn.getAttribute('data-toggle-staff-active');
           const curActive = btn.getAttribute('data-current-active') === '1';
           const { error } = await supabaseClient
@@ -2507,8 +2687,12 @@
       });
     }
 
+    /**
+     * Importa i post del canale Telegram tramite la Edge Function server-side `telegram-import`
+     * senza esporre alcun bot token nel codice frontend.
+     */
     async function importPostsFromTelegramChannel() {
-      if (!canManageAppsAndTelegram(state.sessionStaff) || !supabaseClient) return;
+      if (!canManageAppsAndTelegram(state.sessionStaff)) return;
       const feedback = document.getElementById('tgSyncFeedback');
       const channel = (state.integrations.tgChannel || '@zeroflashnews').trim();
 
@@ -2550,10 +2734,12 @@
       }
     }
 
+    // =======================================================================
+    // 7. MODIFICA LIVE SITO & ANTEPRIMA ARTICOLO
+    // =======================================================================
     function buildLocalSmartExcerpt(bodyText, titleText) {
       const cleaned = String(bodyText || '')
         .replace(/^>.*$/gm, ' ')
-        .replace(/\[([^\]]+?)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '$1')
         .replace(/[*_~`]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
@@ -2592,7 +2778,7 @@
 
       state.liveEditActive = nextState;
       document.body.classList.toggle('site-edit-active', state.liveEditActive);
-      document.getElementById('liveEditBanner')?.classList.toggle('hidden', !state.liveEditActive);
+      document.getElementById('liveEditBanner').classList.toggle('hidden', !state.liveEditActive);
 
       document.querySelectorAll('[data-editable-key]').forEach(el => {
         el.contentEditable = state.liveEditActive ? 'true' : 'false';
@@ -2604,11 +2790,11 @@
       const content = document.getElementById('newsPreviewContent');
       if (!box || !content) return;
 
-      const title = document.getElementById('newsTitleInput')?.value || 'Titolo di anteprima';
-      const category = document.getElementById('newsCategoryInput')?.value || 'CRONACA';
-      const excerpt = document.getElementById('newsExcerptInput')?.value || 'Sommario dell’articolo...';
-      const body = document.getElementById('newsBodyInput')?.value || '';
-      const photo = sanitizeSafeUrl(document.getElementById('newsImageInput')?.value || '');
+      const title = document.getElementById('newsTitleInput').value || 'Titolo di anteprima';
+      const category = document.getElementById('newsCategoryInput').value || 'CRONACA';
+      const excerpt = document.getElementById('newsExcerptInput').value || 'Sommario dell’articolo...';
+      const body = document.getElementById('newsBodyInput').value || '';
+      const photo = document.getElementById('newsImageInput').value.trim();
 
       document.querySelectorAll('.prev-mode-btn').forEach(btn => {
         const isSel = btn.getAttribute('data-preview-mode') === state.previewMode;
@@ -2640,6 +2826,9 @@
       box.classList.remove('hidden');
     }
 
+    // =======================================================================
+    // 8. INIZIALIZZAZIONE & EVENT LISTENERS (SENZA DUPLICAZIONI)
+    // =======================================================================
     function bindAllEvents() {
       if (state.eventsBound) return;
       state.eventsBound = true;
@@ -2654,12 +2843,13 @@
         localStorage.setItem(STORAGE_KEYS.THEME, next);
         applyTheme();
       });
-
       bindClick('openNotesBtn', () => {
-        document.getElementById('notesModal')?.classList.remove('hidden');
+        const modal = document.getElementById('notesModal');
+        if (modal) modal.classList.remove('hidden');
       });
       bindClick('closeNotesModalBtn', () => {
-        document.getElementById('notesModal')?.classList.add('hidden');
+        const modal = document.getElementById('notesModal');
+        if (modal) modal.classList.add('hidden');
       });
 
       bindClick('brandResetBtn', () => {
@@ -2672,7 +2862,8 @@
 
       document.querySelectorAll('[data-nav-target]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('mobileMenuPanel')?.classList.add('hidden');
+          const mobilePanel = document.getElementById('mobileMenuPanel');
+          if (mobilePanel) mobilePanel.classList.add('hidden');
           const target = btn.getAttribute('data-nav-target');
           if (target === 'home') state.activeCategory = 'ALL';
           switchView(target);
@@ -2693,7 +2884,8 @@
         btn.addEventListener('click', () => {
           state.activeCategory = btn.getAttribute('data-filter-category') || 'ALL';
           if (catMenu) catMenu.classList.add('hidden');
-          document.getElementById('mobileMenuPanel')?.classList.add('hidden');
+          const mobilePanel = document.getElementById('mobileMenuPanel');
+          if (mobilePanel) mobilePanel.classList.add('hidden');
           switchView('home');
         });
       });
@@ -2704,7 +2896,8 @@
       });
 
       bindClick('mobileMenuBtn', () => {
-        document.getElementById('mobileMenuPanel')?.classList.toggle('hidden');
+        const mobilePanel = document.getElementById('mobileMenuPanel');
+        if (mobilePanel) mobilePanel.classList.toggle('hidden');
       });
 
       const searchNewsInput = document.getElementById('searchNewsInput');
@@ -2737,7 +2930,8 @@
       bindClick('resetArchiveFiltersBtn', () => {
         if (periodMode) periodMode.value = 'all';
         ['archiveSingleDayWrap', 'archiveMonthWrap', 'archiveRangeWrap'].forEach(id => {
-          document.getElementById(id)?.classList.add('hidden');
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
         });
         const onlyArchCheck = document.getElementById('archiveOnlyArchivedCheck');
         if (onlyArchCheck) onlyArchCheck.checked = false;
@@ -2756,10 +2950,10 @@
         if (state.activeArticleId) openEditArticleModal(state.activeArticleId);
       });
 
+      // Reazioni atomiche su Supabase (news_reactions -> trigger news_reaction_totals)
       const reactionsBar = document.getElementById('artReactionsBar');
       if (reactionsBar) {
         reactionsBar.addEventListener('click', async e => {
-          if (!supabaseClient) return;
           const btn = e.target.closest('[data-react-emoji]');
           if (!btn || !state.activeArticleId) return;
           const actorId = getCurrentActorId();
@@ -2807,6 +3001,7 @@
         });
       }
 
+      // Modale Cittadino (Supabase Auth + profiles)
       const citModal = document.getElementById('citizenAuthModal');
       function refreshCitizenModalView() {
         const citizen = getCurrentCitizen();
@@ -2863,12 +3058,13 @@
       }
 
       bindClick('citizenAuthBtn', () => {
-        document.getElementById('citizenFeedbackBanner')?.classList.add('hidden');
+        const fb = document.getElementById('citizenFeedbackBanner');
+        if (fb) fb.classList.add('hidden');
         refreshCitizenModalView();
-        citModal?.classList.remove('hidden');
+        if (citModal) citModal.classList.remove('hidden');
       });
       bindClick('closeCitizenModalBtn', () => {
-        citModal?.classList.add('hidden');
+        if (citModal) citModal.classList.add('hidden');
       });
 
       bindClick('tabCitizenLoginBtn', () => {
@@ -2895,10 +3091,6 @@
       if (citLoginForm) {
         citLoginForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) {
-            showCitizenFeedback('Servizio autenticazione non configurato.', true);
-            return;
-          }
           const emailVal = document.getElementById('citLoginIdentifier').value.trim().toLowerCase();
           const passVal = document.getElementById('citLoginPassword').value;
 
@@ -2931,10 +3123,6 @@
       if (citRegisterForm) {
         citRegisterForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) {
-            showCitizenFeedback('Servizio autenticazione non configurato.', true);
-            return;
-          }
           const email = document.getElementById('citRegEmail').value.trim().toLowerCase();
           const mcNick = document.getElementById('citRegMcNick').value.trim();
           const password = document.getElementById('citRegPassword').value;
@@ -2982,7 +3170,6 @@
       if (citVerifyForm) {
         citVerifyForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const token = document.getElementById('citVerifyCodeInput').value.trim();
           if (!state.pendingCitizenEmail || !token) {
             showCitizenFeedback('Inserisci il codice OTP ricevuto via email.', true);
@@ -3007,7 +3194,7 @@
       }
 
       bindClick('resendVerifyCodeBtn', async () => {
-        if (!supabaseClient || !state.pendingCitizenEmail) return;
+        if (!state.pendingCitizenEmail) return;
         const { error } = await supabaseClient.auth.resend({
           type: 'signup',
           email: state.pendingCitizenEmail
@@ -3016,7 +3203,7 @@
       });
 
       bindClick('citizenLogoutBtn', async () => {
-        if (supabaseClient) await supabaseClient.auth.signOut();
+        await supabaseClient.auth.signOut();
         await syncAuthSessionState(null);
         refreshCitizenModalView();
       });
@@ -3025,7 +3212,6 @@
       if (citChangePassForm) {
         citChangePassForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const cit = getCurrentCitizen();
           if (!cit) return;
           const cur = document.getElementById('citCurPassInput').value;
@@ -3051,18 +3237,19 @@
         });
       }
 
+      // Modale Staff Login tramite Edge Function `staff-login`
       const loginModal = document.getElementById('loginModal');
       bindClick('staffAuthBtn', async () => {
         if (state.sessionStaff) {
-          if (supabaseClient) await supabaseClient.auth.signOut();
+          await supabaseClient.auth.signOut();
           await syncAuthSessionState(null);
           return;
         }
         document.getElementById('loginErrorMsg')?.classList.add('hidden');
-        loginModal?.classList.remove('hidden');
+        if (loginModal) loginModal.classList.remove('hidden');
       });
       bindClick('closeLoginModalBtn', () => {
-        loginModal?.classList.add('hidden');
+        if (loginModal) loginModal.classList.add('hidden');
       });
 
       const loginForm = document.getElementById('loginForm');
@@ -3075,13 +3262,6 @@
           const subBtn = document.getElementById('loginSubmitBtn');
 
           if (errEl) errEl.classList.add('hidden');
-          if (!supabaseClient) {
-            if (errEl) {
-              errEl.textContent = 'Client Supabase non inizializzato.';
-              errEl.classList.remove('hidden');
-            }
-            return;
-          }
           if (subBtn) {
             subBtn.disabled = true;
             subBtn.textContent = 'Accesso in corso...';
@@ -3109,7 +3289,7 @@
             }
 
             loginForm.reset();
-            loginModal?.classList.add('hidden');
+            if (loginModal) loginModal.classList.add('hidden');
             await openDashboardModal('publish');
           } catch (err) {
             if (errEl) {
@@ -3134,13 +3314,13 @@
         btn.addEventListener('click', () => switchDashboardTab(btn.getAttribute('data-dash-tab')));
       });
 
+      // Live Site Edit salvato su `site_settings`
       bindClick('direttoreEditSiteBtn', () => toggleLiveEditMode(true));
       bindClick('dashOpenLiveEditBtn', () => {
         document.getElementById('dashboardModal')?.classList.add('hidden');
         toggleLiveEditMode(true);
       });
       bindClick('toggleBreakingBannerBtn', async () => {
-        if (!supabaseClient) return;
         const nextVal = state.site.breakingVisible === false ? true : false;
         const { error } = await supabaseClient
           .from('site_settings')
@@ -3161,28 +3341,25 @@
           }
         });
 
-        if (supabaseClient) {
-          const { error } = await supabaseClient
-            .from('site_settings')
-            .upsert({
-              id: 'main',
-              content: editableMap,
-              breaking_visible: state.site.breakingVisible !== false,
-              hero_img_url: state.site.heroImg || '',
-              logo_img_url: state.site.logoImg || '',
-              tg_channel: state.integrations.tgChannel || '@zeroflashnews',
-              updated_at: new Date().toISOString()
-            });
-          if (error) {
-            console.warn('Errore salvataggio impostazioni sito:', error.message);
-            return;
-          }
-        }
+        const { error } = await supabaseClient
+          .from('site_settings')
+          .upsert({
+            id: 'main',
+            content: editableMap,
+            breaking_visible: state.site.breakingVisible !== false,
+            hero_img_url: state.site.heroImg || '',
+            logo_img_url: state.site.logoImg || '',
+            tg_channel: state.integrations.tgChannel || '@zeroflashnews',
+            updated_at: new Date().toISOString()
+          });
 
-        toggleLiveEditMode(false);
-        applySiteContentAndMedia();
+        if (!error) {
+          toggleLiveEditMode(false);
+          applySiteContentAndMedia();
+        }
       });
 
+      // Uploader Immagini su Supabase Storage
       const fileInput = document.getElementById('hiddenImageUploader');
       bindClick('uploadNewsFileBtn', () => {
         state.uploadTarget = 'news';
@@ -3252,16 +3429,70 @@
         document.getElementById('newNewsPhotoPreview')?.classList.add('hidden');
       });
 
-      ['richFormatToolbar', 'editRichFormatToolbar'].forEach(toolbarId => {
-        const toolbar = document.getElementById(toolbarId);
-        if (!toolbar) return;
-        const targetTextareaId = toolbar.getAttribute('data-fmt-target');
-        toolbar.addEventListener('click', e => {
-          const btn = e.target.closest('[data-fmt]');
-          if (!btn || !targetTextareaId) return;
-          applyFormatToTextarea(targetTextareaId, btn.getAttribute('data-fmt'));
+      // Toolbar di formattazione anche per la modifica degli articoli già pubblicati.
+      const editRichToolbar = document.getElementById('editRichFormatToolbar');
+      if (editRichToolbar) {
+        editRichToolbar.addEventListener('click', e => {
+          const btn = e.target.closest('[data-edit-fmt]');
+          if (!btn) return;
+          const fmt = btn.getAttribute('data-edit-fmt');
+          const ta = document.getElementById('editArtBody');
+          if (!ta) return;
+          const start = ta.selectionStart ?? 0;
+          const end = ta.selectionEnd ?? 0;
+          const selected = ta.value.slice(start, end);
+          let wrapped = selected;
+
+          if (fmt === 'link') {
+            if (!selected) {
+              alert('seleziona prima la parola o la frase da rendere cliccabile.');
+              ta.focus();
+              return;
+            }
+            const url = prompt('incolla il link completo (https://...)');
+            if (!url) return;
+            if (!/^https?:\/\//i.test(url.trim())) {
+              alert('inserisci un indirizzo che inizi con https:// oppure http://');
+              return;
+            }
+            wrapped = `[${selected}](${url.trim()})`;
+          } else if (fmt === 'bold') wrapped = `**${selected || 'testo in grassetto'}**`;
+          else if (fmt === 'italic') wrapped = `*${selected || 'testo in corsivo'}*`;
+          else if (fmt === 'underline') wrapped = `__${selected || 'testo sottolineato'}__`;
+          else if (fmt === 'strike') wrapped = `~~${selected || 'testo barrato'}~~`;
+          else if (fmt === 'quote') wrapped = `> ${selected || 'Citazione'}`;
+
+          ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+          ta.focus();
+          const cursor = start + wrapped.length;
+          ta.setSelectionRange(cursor, cursor);
         });
-      });
+      }
+
+      // Toolbar Formattazione Testo
+      const richToolbar = document.getElementById('richFormatToolbar');
+      if (richToolbar) {
+        richToolbar.addEventListener('click', e => {
+          const btn = e.target.closest('[data-fmt]');
+          if (!btn) return;
+          const fmt = btn.getAttribute('data-fmt');
+          const ta = document.getElementById('newsBodyInput');
+          if (!ta) return;
+          const start = ta.selectionStart || 0;
+          const end = ta.selectionEnd || 0;
+          const selected = ta.value.slice(start, end);
+
+          let wrapped = selected;
+          if (fmt === 'bold') wrapped = `**${selected || 'testo in grassetto'}**`;
+          else if (fmt === 'italic') wrapped = `*${selected || 'testo in corsivo'}*`;
+          else if (fmt === 'underline') wrapped = `__${selected || 'testo sottolineato'}__`;
+          else if (fmt === 'strike') wrapped = `~~${selected || 'testo barrato'}~~`;
+          else if (fmt === 'quote') wrapped = `> ${selected || 'Citazione'}`;
+
+          ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
+          ta.focus();
+        });
+      }
 
       bindClick('aiGenerateExcerptBtn', () => {
         const body = document.getElementById('newsBodyInput')?.value || '';
@@ -3287,6 +3518,7 @@
         });
       });
 
+      // Bozza locale non sensibile + Pubblicazione News su Supabase
       const draftSaved = loadLocalJSON(STORAGE_KEYS.DRAFT_NEWS, null);
       if (draftSaved) {
         if (draftSaved.title && document.getElementById('newsTitleInput')) document.getElementById('newsTitleInput').value = draftSaved.title;
@@ -3322,7 +3554,7 @@
       if (createNewsForm) {
         createNewsForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient || !state.sessionStaff || !supabaseUser) return;
+          if (!state.sessionStaff || !supabaseUser) return;
 
           const subBtn = document.getElementById('publishNewsSubmitBtn');
           const fb = document.getElementById('publishNewsFeedback');
@@ -3353,7 +3585,7 @@
                 author_id: supabaseUser.id,
                 published_date_label: dateLabel,
                 iso_date: isoDate,
-                image_url: sanitizeSafeUrl(document.getElementById('newsImageInput')?.value || ''),
+                image_url: (document.getElementById('newsImageInput')?.value || '').trim(),
                 archived: false,
                 source: 'editorial'
               });
@@ -3384,13 +3616,13 @@
         });
       }
 
+      // Modifica Articolo su Supabase
       bindClick('closeEditArticleModalBtn', () => document.getElementById('editArticleModal')?.classList.add('hidden'));
       bindClick('cancelEditArtBtn', () => document.getElementById('editArticleModal')?.classList.add('hidden'));
       const editArticleForm = document.getElementById('editArticleForm');
       if (editArticleForm) {
         editArticleForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const id = document.getElementById('editArtId')?.value || '';
           const art = state.news.find(x => x.id === id);
           if (!art) return;
@@ -3428,10 +3660,11 @@
         });
       }
 
+      // Importazione da Telegram via Edge Function
       bindClick('syncFromTelegramBtn', importPostsFromTelegramChannel);
 
+      // Domande & Candidature Staff via RPC atomica `submit_staff_application`
       bindClick('addQuestionBtn', async () => {
-        if (!supabaseClient) return;
         const qInp = document.getElementById('newQuestionInput');
         const txt = (qInp?.value || '').trim();
         const type = document.getElementById('newQuestionType')?.value || 'textarea';
@@ -3464,7 +3697,6 @@
       if (publicAppForm) {
         publicAppForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const mcNick = (document.getElementById('appMcNick')?.value || '').trim();
           const discord = (document.getElementById('appDiscord')?.value || '').trim();
           const errEl = document.getElementById('applyErrorMsg');
@@ -3509,78 +3741,92 @@
         });
       }
 
-      const publicContactForm = document.getElementById('publicContactForm');
-      if (publicContactForm) {
-        publicContactForm.addEventListener('submit', async e => {
-          e.preventDefault();
-          if (!supabaseClient) return;
+      // Contattaci -> Edge Function submit-contact-message
+const publicContactForm = document.getElementById('publicContactForm');
 
-          const senderName = (document.getElementById('contactSenderName')?.value || '').trim();
-          const senderReply = (document.getElementById('contactSenderReply')?.value || '').trim();
-          const subject = (document.getElementById('contactSubject')?.value || '').trim();
-          const body = (document.getElementById('contactBody')?.value || '').trim();
+if (publicContactForm) {
+  publicContactForm.addEventListener('submit', async e => {
+    e.preventDefault();
 
-          const errEl = document.getElementById('contactErrorMsg');
-          const successBox = document.getElementById('contactSuccessBox');
-          const subBtn = document.getElementById('contactSubmitBtn');
+    const senderName = (document.getElementById('contactSenderName')?.value || '').trim();
+    const senderReply = (document.getElementById('contactSenderReply')?.value || '').trim();
+    const subject = (document.getElementById('contactSubject')?.value || '').trim();
+    const body = (document.getElementById('contactBody')?.value || '').trim();
 
-          if (errEl) errEl.classList.add('hidden');
-          if (successBox) successBox.classList.add('hidden');
+    const errEl = document.getElementById('contactErrorMsg');
+    const successBox = document.getElementById('contactSuccessBox');
+    const subBtn = document.getElementById('contactSubmitBtn');
 
-          const turnstileToken = typeof window.turnstile !== 'undefined'
-            ? window.turnstile.getResponse()
-            : '';
+    if (errEl) errEl.classList.add('hidden');
+    if (successBox) successBox.classList.add('hidden');
 
-          if (subBtn) {
-            subBtn.disabled = true;
-            subBtn.textContent = 'Invio in corso...';
+    const turnstileToken = typeof window.turnstile !== 'undefined'
+      ? window.turnstile.getResponse()
+      : '';
+
+    if (!turnstileToken) {
+      if (errEl) {
+        errEl.textContent = 'Completa la verifica anti-bot prima di inviare il messaggio.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (subBtn) {
+      subBtn.disabled = true;
+      subBtn.textContent = 'Invio in corso...';
+    }
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        'submit-contact-message',
+        {
+          body: {
+            senderName,
+            senderReply,
+            subject,
+            body,
+            turnstileToken
           }
+        }
+      );
 
-          try {
-            const { data, error } = await supabaseClient.functions.invoke(
-              'submit-contact-message',
-              {
-                body: {
-                  senderName,
-                  senderReply,
-                  subject,
-                  body,
-                  turnstileToken
-                }
-              }
-            );
-
-            if (error || data?.error) {
-              throw new Error(data?.error || error?.message || 'Errore durante l’invio.');
-            }
-
-            publicContactForm.reset();
-            if (typeof window.turnstile !== 'undefined') {
-              window.turnstile.reset();
-            }
-            if (successBox) successBox.classList.remove('hidden');
-          } catch (err) {
-            if (errEl) {
-              errEl.textContent = err.message || 'Errore durante l’invio della segnalazione.';
-              errEl.classList.remove('hidden');
-            }
-            if (typeof window.turnstile !== 'undefined') {
-              window.turnstile.reset();
-            }
-          } finally {
-            if (subBtn) {
-              subBtn.disabled = false;
-              subBtn.textContent = 'Invia Messaggio alla Redazione';
-            }
-          }
-        });
+      if (error || data?.error) {
+        throw new Error(data?.error || error?.message || 'Errore durante l’invio.');
       }
 
+      publicContactForm.reset();
+
+      if (typeof window.turnstile !== 'undefined') {
+        window.turnstile.reset();
+      }
+
+      if (successBox) successBox.classList.remove('hidden');
+
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || 'Errore durante l’invio della segnalazione.';
+        errEl.classList.remove('hidden');
+      }
+
+      if (typeof window.turnstile !== 'undefined') {
+        window.turnstile.reset();
+      }
+
+    } finally {
+      if (subBtn) {
+        subBtn.disabled = false;
+        subBtn.textContent = 'Invia Messaggio alla Redazione';
+      }
+    }
+  });
+}
+
+      // Configurazione Canale Telegram (`site_settings`) & Email Privata Direttore (`private_director_settings`)
       const ejsConfigForm = document.getElementById('emailJsConfigForm');
       if (ejsConfigForm) {
         ejsConfigForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const tgChannel = (document.getElementById('tgChannelInput')?.value || '').trim() || '@zeroflashnews';
           const directorEmail = (document.getElementById('directorNotifyEmailInput')?.value || '').trim();
           const resEl = document.getElementById('emailJsTestResult');
@@ -3613,11 +3859,11 @@
         });
       }
 
+      // Organigramma & Creazione Account Staff tramite Edge Function `create-staff-account`
       const addOrgForm = document.getElementById('addOrgMemberForm');
       if (addOrgForm) {
         addOrgForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const mcNick = (document.getElementById('orgMcNickInput')?.value || '').trim();
           if (!mcNick) return;
           const { error } = await supabaseClient
@@ -3644,7 +3890,6 @@
       if (createStaffForm) {
         createStaffForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const email = (document.getElementById('newStaffEmail')?.value || '').trim().toLowerCase();
           const username = (document.getElementById('newStaffUsername')?.value || '').trim();
           const mcNick = (document.getElementById('newStaffMcNick')?.value || '').trim();
@@ -3710,11 +3955,11 @@
         });
       }
 
+      // Cambio Password Personale Staff con verifica password attuale + Supabase Auth updateUser
       const changePassForm = document.getElementById('changeMyPasswordForm');
       if (changePassForm) {
         changePassForm.addEventListener('submit', async e => {
           e.preventDefault();
-          if (!supabaseClient) return;
           const cur = document.getElementById('secCurrentPass')?.value || '';
           const np = document.getElementById('secNewPass')?.value || '';
           const cp = document.getElementById('secConfirmPass')?.value || '';
@@ -3776,10 +4021,6 @@
     window.addEventListener('DOMContentLoaded', async () => {
       applyTheme();
       bindAllEvents();
-      renderNewsGrid();
-
-      if (!supabaseClient) return;
-
       setupRealtimeReactionsSubscription();
 
       await Promise.all([
@@ -3788,16 +4029,12 @@
         loadEditorialDirectoryFromSupabase()
       ]);
 
-      try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        await syncAuthSessionState(session);
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      await syncAuthSessionState(session);
 
-        supabaseClient.auth.onAuthStateChange(async (_event, newSession) => {
-          await syncAuthSessionState(newSession);
-        });
-      } catch (e) {
-        console.warn('Errore sessione Auth:', e.message);
-      }
+      supabaseClient.auth.onAuthStateChange(async (_event, newSession) => {
+        await syncAuthSessionState(newSession);
+      });
     });
   </script>
 </body>
