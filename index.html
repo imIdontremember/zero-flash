@@ -996,7 +996,7 @@
       <!-- TAB 2: GESTISCI NEWS -->
       <div id="dashTabManageNews" class="hidden p-6 sm:p-8 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-editorial-borderLight dark:border-editorial-borderDark">
-          <p class="text-xs text-[#6B7280]">Modifica, archivia o importa i nuovi post direttamente dal canale Telegram.</p>
+          <p class="text-xs text-[#6B7280]">Approva o rifiuta le proposte dei giornalisti, modifica e gestisci le notizie pubblicate.</p>
           <div class="flex items-center gap-3">
             <button type="button" id="syncFromTelegramBtn" class="hidden px-3 py-1.5 bg-[#0088cc] hover:bg-[#0077b5] text-white font-mono text-[11px] font-bold uppercase cursor-pointer">
               ✈️ Importa da @zeroflashnews
@@ -1473,10 +1473,14 @@
       );
     }
 
-    function canManageAppsAndTelegram(staffMember) {
+    function isDirectionStaff(staffMember) {
       if (!staffMember) return false;
       const role = normalizeStaffRole(staffMember.role || staffMember.staff_role);
-      return COORD_AND_DIRECTION_ROLES.includes(role);
+      return role === 'direttore' || role === 'vicedirettore';
+    }
+
+    function canManageAppsAndTelegram(staffMember) {
+      return isDirectionStaff(staffMember);
     }
 
     const REACTION_EMOJIS = ['👍', '❤️', '😮', '👏'];
@@ -1627,7 +1631,7 @@
         const [newsRes, totalsRes, commentsRes] = await Promise.all([
           supabaseClient
             .from('news')
-            .select('id, rubrica, title, category, category_label, excerpt, body, author, author_id, published_date_label, iso_date, image_url, archived, created_at')
+            .select('id, rubrica, title, category, category_label, excerpt, body, author, author_id, published_date_label, iso_date, image_url, archived, publication_status, created_at')
             .order('iso_date', { ascending: false })
             .order('created_at', { ascending: false }),
           supabaseClient
@@ -1689,6 +1693,7 @@
           isoDate: row.iso_date,
           image: row.image_url || '',
           archived: !!row.archived,
+          publicationStatus: row.publication_status || 'published',
           reactionTotals: totalsByNews.get(row.id) || { '👍': 0, '❤️': 0, '😮': 0, '👏': 0 },
           myReaction: myReactionsMap.get(row.id) || null,
           comments: commentsByNews.get(row.id) || []
@@ -1996,6 +2001,8 @@
       document.getElementById('applicationsTabBtn').classList.toggle('hidden', !canManage);
       document.getElementById('syncFromTelegramBtn').classList.toggle('hidden', !canManage);
 
+      const publishSubmitBtn = document.getElementById('publishNewsSubmitBtn');
+      if (publishSubmitBtn) publishSubmitBtn.textContent = isDirectionStaff(staff) ? 'Pubblica Notizia Ora' : 'Invia alla Direzione';
       document.getElementById('openDashboardBtn').classList.toggle('hidden', !staff);
       document.getElementById('openDashboardBtn').classList.toggle('inline-flex', !!staff);
       document.getElementById('staffAuthBtnLabel').textContent = staff ? 'Esci Redazione' : 'Accesso Redazione';
@@ -2105,6 +2112,7 @@
       const onlyArch = document.getElementById('archiveOnlyArchivedCheck')?.checked || false;
 
       let filtered = state.news.filter(art => {
+        if (art.publicationStatus !== 'published') return false;
         if (!isArchive && art.archived) return false;
         if (isArchive && onlyArch && !art.archived) return false;
         if (state.activeCategory !== 'ALL' && art.category !== state.activeCategory) return false;
@@ -2191,6 +2199,7 @@
     function openArticleView(articleId) {
       const article = state.news.find(n => n.id === articleId);
       if (!article) return;
+      if (article.publicationStatus !== 'published' && !isDirectionStaff(state.sessionStaff)) return;
       state.activeArticleId = article.id;
 
       document.getElementById('artViewCategory').textContent = `${article.rubrica ? article.rubrica + ' • ' : ''}${article.categoryLabel || article.category}`;
@@ -2209,7 +2218,7 @@
       }
 
       document.getElementById('artViewBody').innerHTML = renderRichArticleBody(article.body);
-      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !state.sessionStaff);
+      document.getElementById('quickEditArticleBtn').classList.toggle('hidden', !isDirectionStaff(state.sessionStaff));
 
       renderArticleInteractions(article);
       switchView('article');
@@ -2316,15 +2325,34 @@
         if (!comments.length) {
           commentsList.innerHTML = `<p class="font-mono text-xs text-[#6B7280]">Nessun commento ancora pubblicato.</p>`;
         } else {
+          const canDeleteComments = isDirectionStaff(state.sessionStaff);
           commentsList.innerHTML = comments.map(c => `
             <div class="p-4 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark">
-              <div class="flex items-center justify-between font-mono text-[11px] mb-1">
+              <div class="flex items-center justify-between gap-3 font-mono text-[11px] mb-1">
                 <strong class="text-editorial-red">${escapeHtml(c.author)}</strong>
-                <span class="text-[#6B7280]">${escapeHtml(c.date)}</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-[#6B7280]">${escapeHtml(c.date)}</span>
+                  ${canDeleteComments ? `<button type="button" data-delete-comment="${escapeHtml(c.id)}" class="text-editorial-red hover:underline cursor-pointer uppercase">Elimina</button>` : ''}
+                </div>
               </div>
               <p class="text-sm leading-relaxed">${escapeHtml(c.text)}</p>
             </div>
           `).join('');
+          if (canDeleteComments) {
+            commentsList.querySelectorAll('[data-delete-comment]').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                const commentId = btn.getAttribute('data-delete-comment');
+                const { error } = await supabaseClient.from('news_comments').delete().eq('id', commentId);
+                if (error) {
+                  console.warn('Errore eliminazione commento:', error.message);
+                  return;
+                }
+                article.comments = (article.comments || []).filter(item => item.id !== commentId);
+                renderArticleInteractions(article);
+                renderNewsGrid();
+              });
+            });
+          }
         }
       }
     }
@@ -2412,33 +2440,38 @@
     async function openDashboardModal(initialTab = 'publish') {
       if (!state.sessionStaff) return;
       const isDirector = state.sessionStaff.role === 'direttore';
+      const isDirection = isDirectionStaff(state.sessionStaff);
       const canManage = canManageAppsAndTelegram(state.sessionStaff);
-      const safeTab = (initialTab === 'applications' && !canManage)
-        ? 'publish'
-        : (((initialTab === 'citizens' || initialTab === 'staff') && !isDirector) ? 'publish' : initialTab);
+      const safeTab = !isDirection && initialTab !== 'accountSecurity' ? 'publish'
+        : ((initialTab === 'applications' && !canManage) ? 'publish'
+        : (((initialTab === 'citizens' || initialTab === 'staff') && !isDirector) ? 'publish' : initialTab));
 
       document.getElementById('dashWelcomeTitle').textContent = `Area Personale • ${state.sessionStaff.username}`;
+      document.querySelector('[data-dash-tab="manageNews"]')?.classList.toggle('hidden', !isDirection);
       document.getElementById('applicationsTabBtn').classList.toggle('hidden', !canManage);
       document.getElementById('citizensApprovalTabBtn').classList.toggle('hidden', !isDirector);
       document.getElementById('staffManagerTabBtn').classList.toggle('hidden', !isDirector);
       document.getElementById('directorQuestionsEditor').classList.toggle('hidden', !isDirector);
       const tgTabBtn = document.getElementById('telegramQueueTabBtn');
-      if (tgTabBtn) tgTabBtn.classList.toggle('hidden', !hasTgQueueAccess());
+      if (tgTabBtn) tgTabBtn.classList.toggle('hidden', !isDirection || !hasTgQueueAccess());
       const tgImportBtn = document.getElementById('runTgEdgeAndQueueBtn');
-      if (tgImportBtn) tgImportBtn.classList.toggle('hidden', !canManage);
+      if (tgImportBtn) tgImportBtn.classList.toggle('hidden', !isDirection);
 
       await loadDirectorPrivateData();
       switchDashboardTab(safeTab);
       document.getElementById('dashboardModal').classList.remove('hidden');
-      if (hasTgQueueAccess()) await loadTelegramQueueRows();
+      if (isDirection && hasTgQueueAccess()) await loadTelegramQueueRows();
     }
 
     function switchDashboardTab(tabName) {
       const isDirector = !!(state.sessionStaff && state.sessionStaff.role === 'direttore');
+      const isDirection = isDirectionStaff(state.sessionStaff);
       const canManage = canManageAppsAndTelegram(state.sessionStaff);
+      if (!isDirection && !['publish', 'accountSecurity'].includes(tabName)) tabName = 'publish';
+      if (tabName === 'manageNews' && !isDirection) tabName = 'publish';
       if (tabName === 'applications' && !canManage) tabName = 'publish';
       if ((tabName === 'citizens' || tabName === 'staff') && !isDirector) tabName = 'publish';
-      if (tabName === 'telegramQueue' && !hasTgQueueAccess()) tabName = 'publish';
+      if (tabName === 'telegramQueue' && (!isDirection || !hasTgQueueAccess())) tabName = 'publish';
 
       document.querySelectorAll('.dash-tab-btn').forEach(btn => {
         const active = btn.getAttribute('data-dash-tab') === tabName;
@@ -2473,33 +2506,89 @@
     function renderManageNewsList() {
       const list = document.getElementById('manageNewsList');
       const countEl = document.getElementById('manageNewsCount');
-      document.getElementById('syncFromTelegramBtn').classList.toggle('hidden', !canManageAppsAndTelegram(state.sessionStaff));
-      if (countEl) countEl.textContent = `${state.news.length} articoli`;
+      const syncBtn = document.getElementById('syncFromTelegramBtn');
+      const isDirection = isDirectionStaff(state.sessionStaff);
+      if (syncBtn) syncBtn.classList.toggle('hidden', !isDirection);
+      if (countEl) {
+        const pendingCount = state.news.filter(n => n.publicationStatus === 'pending').length;
+        countEl.textContent = `${state.news.length} articoli • ${pendingCount} da approvare`;
+      }
       if (!list) return;
+      if (!isDirection) {
+        list.innerHTML = '';
+        return;
+      }
 
-      list.innerHTML = state.news.map(n => `
-        <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 font-mono text-[10px] uppercase">
-              <span class="text-editorial-red font-bold">${escapeHtml(n.category)}</span>
-              <span class="text-[#6B7280]">${escapeHtml(n.date)}</span>
-              ${n.archived ? `<span class="px-1.5 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300">ARCHIVIATO</span>` : ''}
+      list.innerHTML = state.news.map(n => {
+        const statusLabel = n.publicationStatus === 'pending' ? 'IN ATTESA DI APPROVAZIONE'
+          : n.publicationStatus === 'rejected' ? 'RIFIUTATA' : 'PUBBLICATA';
+        const statusClass = n.publicationStatus === 'pending' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+          : n.publicationStatus === 'rejected' ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+        return `
+          <div class="p-4 bg-editorial-cream/60 dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase">
+                <span class="text-editorial-red font-bold">${escapeHtml(n.category)}</span>
+                <span class="text-[#6B7280]">${escapeHtml(n.date)}</span>
+                <span class="px-1.5 py-0.5 ${statusClass}">${statusLabel}</span>
+                ${n.archived ? `<span class="px-1.5 py-0.5 bg-amber-500/20 text-amber-700 dark:text-amber-300">ARCHIVIATO</span>` : ''}
+              </div>
+              <div class="font-serif font-bold text-base mt-0.5 truncate">${escapeHtml(n.title)}</div>
+              <div class="font-mono text-[10px] text-[#6B7280] mt-1">di ${escapeHtml(n.author || 'Redazione')}</div>
             </div>
-            <div class="font-serif font-bold text-base mt-0.5 truncate">${escapeHtml(n.title)}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${n.publicationStatus === 'pending' ? `
+                <button type="button" data-approve-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer">✓ Approva e pubblica</button>
+                <button type="button" data-reject-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">Rifiuta</button>
+              ` : ''}
+              ${n.publicationStatus === 'published' ? `
+                <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}</button>
+              ` : ''}
+              <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">✎ Modifica</button>
+              <button type="button" data-del-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">Elimina</button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-arch-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-borderLight dark:border-editorial-borderDark hover:border-editorial-red font-mono text-[10px] uppercase cursor-pointer">
-              ${n.archived ? '↑ Rimetti in Home' : '📦 Archivia'}
-            </button>
-            <button type="button" data-edit-news="${escapeHtml(n.id)}" class="px-3 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] font-mono text-[10px] font-bold uppercase cursor-pointer">
-              ✎ Modifica
-            </button>
-            <button type="button" data-del-news="${escapeHtml(n.id)}" class="px-3 py-1 border border-editorial-red text-editorial-red hover:bg-editorial-red hover:text-white font-mono text-[10px] uppercase cursor-pointer">
-              Elimina
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('') || `<p class="font-mono text-xs text-[#6B7280]">Nessuna notizia disponibile.</p>`;
+
+      list.querySelectorAll('[data-approve-news]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-approve-news');
+          btn.disabled = true;
+          const { error } = await supabaseClient.from('news')
+            .update({ publication_status: 'published', updated_at: new Date().toISOString() })
+            .eq('id', id);
+          if (error) {
+            console.warn('Errore approvazione news:', error.message);
+            btn.disabled = false;
+            return;
+          }
+          const art = state.news.find(x => x.id === id);
+          if (art) art.publicationStatus = 'published';
+          renderManageNewsList();
+          renderNewsGrid();
+        });
+      });
+
+      list.querySelectorAll('[data-reject-news]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-reject-news');
+          btn.disabled = true;
+          const { error } = await supabaseClient.from('news')
+            .update({ publication_status: 'rejected', updated_at: new Date().toISOString() })
+            .eq('id', id);
+          if (error) {
+            console.warn('Errore rifiuto news:', error.message);
+            btn.disabled = false;
+            return;
+          }
+          const art = state.news.find(x => x.id === id);
+          if (art) art.publicationStatus = 'rejected';
+          renderManageNewsList();
+          renderNewsGrid();
+        });
+      });
 
       list.querySelectorAll('[data-arch-news]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -2507,10 +2596,8 @@
           const art = state.news.find(x => x.id === id);
           if (!art) return;
           const nextArch = !art.archived;
-          const { error } = await supabaseClient
-            .from('news')
-            .update({ archived: nextArch, updated_at: new Date().toISOString() })
-            .eq('id', id);
+          const { error } = await supabaseClient.from('news')
+            .update({ archived: nextArch, updated_at: new Date().toISOString() }).eq('id', id);
           if (!error) {
             art.archived = nextArch;
             renderManageNewsList();
@@ -2531,6 +2618,8 @@
             state.news = state.news.filter(x => x.id !== id);
             renderManageNewsList();
             renderNewsGrid();
+          } else {
+            console.warn('Errore eliminazione news:', error.message);
           }
         });
       });
@@ -3358,7 +3447,6 @@
             email,
             password,
             options: {
-              emailRedirectTo: 'https://imidontremember.github.io/zero-flash/',
               data: {
                 account_type: 'citizen',
                 mc_nick: mcNick
@@ -3856,9 +3944,10 @@
           const subBtn = document.getElementById('publishNewsSubmitBtn');
           const fb = document.getElementById('publishNewsFeedback');
           if (fb) fb.classList.add('hidden');
+          const isDirection = isDirectionStaff(state.sessionStaff);
           if (subBtn) {
             subBtn.disabled = true;
-            subBtn.textContent = 'Pubblicazione in corso...';
+            subBtn.textContent = isDirection ? 'Pubblicazione in corso...' : 'Invio in corso...';
           }
 
           try {
@@ -3884,6 +3973,7 @@
                 iso_date: isoDate,
                 image_url: (document.getElementById('newsImageInput')?.value || '').trim(),
                 archived: false,
+                publication_status: isDirection ? 'published' : 'pending',
                 source: 'editorial'
               });
 
@@ -3895,9 +3985,13 @@
             createNewsForm.reset();
             document.getElementById('newNewsPhotoPreview')?.classList.add('hidden');
             document.getElementById('newsPreviewBox')?.classList.add('hidden');
-            document.getElementById('dashboardModal')?.classList.add('hidden');
             await loadNewsAndInteractionsFromSupabase();
-            switchView('home');
+            if (fb) {
+              fb.textContent = isDirection ? '✓ Notizia pubblicata correttamente.' : '✓ Notizia inviata alla Direzione. Sarà visibile sul sito dopo l’approvazione.';
+              fb.className = 'font-mono text-xs text-emerald-600';
+              fb.classList.remove('hidden');
+            }
+            if (isDirection) renderNewsGrid();
           } catch (err) {
             if (fb) {
               fb.textContent = `Errore pubblicazione: ${err.message}`;
@@ -3907,7 +4001,7 @@
           } finally {
             if (subBtn) {
               subBtn.disabled = false;
-              subBtn.textContent = 'Pubblica Notizia Ora';
+              subBtn.textContent = isDirectionStaff(state.sessionStaff) ? 'Pubblica Notizia Ora' : 'Invia alla Direzione';
             }
           }
         });
@@ -4360,8 +4454,7 @@ if (publicContactForm) {
     };
 
     function hasTgQueueAccess() {
-      // L'Area Redazione è già riservata agli account staff autenticati.
-      return !!state.sessionStaff;
+      return isDirectionStaff(state.sessionStaff);
     }
 
     function isEmptyTgText(raw) {
