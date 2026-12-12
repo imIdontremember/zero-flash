@@ -935,10 +935,14 @@
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <label class="block font-mono text-[11px] uppercase">Sommario / Anteprima Breve (compilazione manuale) *</label>
-</div>
-            <textarea id="newsExcerptInput" rows="2" required placeholder="Scrivi una breve introduzione che comparirà sulla scheda in homepage..." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
-</div>
+              <label class="block font-mono text-[11px] uppercase">Sommario / Anteprima Breve *</label>
+              <button type="button" id="aiGenerateExcerptBtn" class="px-2.5 py-1 bg-[#141414] dark:bg-white text-white dark:text-[#141414] hover:bg-editorial-red font-mono text-[10px] font-bold uppercase cursor-pointer">
+                ✨ Genera Anteprima
+              </button>
+            </div>
+            <textarea id="newsExcerptInput" rows="2" required placeholder="Breve introduzione che compare sulla scheda in homepage..." class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
+            <p id="aiExcerptStatusMsg" class="hidden mt-1 font-mono text-[11px] text-emerald-600"></p>
+          </div>
 
           <div class="p-4 border border-editorial-borderLight dark:border-editorial-borderDark bg-editorial-cream/50 dark:bg-[#0D1117]/60 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1270,6 +1274,24 @@
           <label class="block font-mono text-[11px] uppercase mb-1">Sommario *</label>
           <textarea id="editArtExcerpt" rows="2" required class="w-full px-3.5 py-2 bg-editorial-cream dark:bg-[#0D1117] border border-editorial-borderLight dark:border-editorial-borderDark text-sm"></textarea>
         </div>
+        <section id="editArticlePhotoSection" class="space-y-3 border-2 border-editorial-red bg-editorial-cream dark:bg-[#0D1117] p-4 sm:p-5 rounded-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="editArtImageInput" class="block font-mono text-xs font-bold uppercase tracking-wider">📷 fotografia della notizia</label>
+            <span class="font-mono text-[10px] uppercase text-editorial-red">modifica immagine</span>
+          </div>
+          <p class="text-xs text-[#6B7280]">da qui puoi caricare una nuova foto, sostituire quella attuale oppure rimuoverla. la modifica viene salvata quando premi “salva modifiche”.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" id="uploadEditNewsFileBtn" class="w-full sm:w-auto px-5 py-3 bg-editorial-red hover:bg-red-700 text-white font-mono text-xs font-bold uppercase cursor-pointer">📷 carica / cambia foto</button>
+            <button type="button" id="clearEditNewsPhotoBtn" class="w-full sm:w-auto px-4 py-3 border border-editorial-borderLight dark:border-editorial-borderDark font-mono text-xs uppercase cursor-pointer">rimuovi foto</button>
+          </div>
+          <input type="file" id="editArtImageFileInput" accept="image/*" class="hidden" />
+          <input type="url" id="editArtImageInput" placeholder="oppure incolla qui l’URL della foto..." class="w-full px-3 py-3 bg-white dark:bg-[#161B26] border border-editorial-borderLight dark:border-editorial-borderDark text-xs font-mono" />
+          <p id="editNewsPhotoStatus" class="hidden text-xs font-mono" role="status" aria-live="polite"></p>
+          <div id="editNewsPhotoPreview" class="hidden flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 border border-editorial-borderLight dark:border-editorial-borderDark bg-white/70 dark:bg-black/20">
+            <img id="editNewsPhotoPreviewImg" src="" alt="Anteprima fotografia articolo" class="w-36 h-24 object-cover border border-editorial-borderLight dark:border-editorial-borderDark" />
+            <span class="font-mono text-[10px] text-[#6B7280]">anteprima della foto che verrà associata alla notizia al salvataggio.</span>
+          </div>
+        </section>
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
             <label class="block font-mono text-[11px] uppercase">Corpo Completo *</label>
@@ -1563,9 +1585,14 @@
       return blocks.map(block => {
         const trimmed = block.trim();
         if (!trimmed) return '';
-        if (trimmed.startsWith('>')) {
-          const quoteContent = trimmed.split('\n').map(l => l.replace(/^>\s?/, '')).join('<br>');
-          return `<blockquote class="border-l-4 border-editorial-red pl-4 py-1.5 my-3 bg-editorial-cream/60 dark:bg-[#11151E] italic font-serif text-[#374151] dark:text-[#D1D5DB]">${formatInlineRichText(quoteContent)}</blockquote>`;
+        // Le citazioni possono arrivare da Telegram con newline, <br> letterali o il simbolo ».
+        const quoteCandidate = trimmed.replace(/^\*{1,2}\s*/, '').trim();
+        if (/^(?:>|»)/.test(quoteCandidate)) {
+          const quoteLines = quoteCandidate
+            .split(/(?:\\?<br\s*\/?\s*>|&lt;br\s*\/?&gt;|\r?\n)/i)
+            .map(line => line.trim().replace(/^\*{1,2}\s*/, '').replace(/\s*\*{1,2}$/, '').replace(/^(?:>|»)+\s*/, '').trim())
+            .filter(Boolean);
+          return `<blockquote class="border-l-4 border-editorial-red pl-4 py-1.5 my-3 bg-editorial-cream/60 dark:bg-[#11151E] italic font-serif text-[#374151] dark:text-[#D1D5DB]">${quoteLines.map(line => `<div>${formatInlineRichText(line)}</div>`).join('')}</blockquote>`;
         }
         return `<p>${formatInlineRichText(trimmed).replace(/\n/g, '<br>')}</p>`;
       }).join('');
@@ -2517,6 +2544,16 @@
       document.getElementById('editArtCategory').value = art.category || 'CRONACA';
       document.getElementById('editArtExcerpt').value = art.excerpt || '';
       document.getElementById('editArtBody').value = art.body || '';
+      const editImageInput = document.getElementById('editArtImageInput');
+      const editImagePreview = document.getElementById('editNewsPhotoPreview');
+      const editImagePreviewImg = document.getElementById('editNewsPhotoPreviewImg');
+      if (editImageInput) editImageInput.value = art.image || '';
+      if (editImagePreviewImg) editImagePreviewImg.src = art.image || '';
+      if (editImagePreview) editImagePreview.classList.toggle('hidden', !art.image);
+      const photoStatus = document.getElementById('editNewsPhotoStatus');
+      if (photoStatus) { photoStatus.textContent = ''; photoStatus.classList.add('hidden'); }
+      const photoFileInput = document.getElementById('editArtImageFileInput');
+      if (photoFileInput) photoFileInput.value = '';
       document.getElementById('editArticleModal').classList.remove('hidden');
     }
 
@@ -3549,6 +3586,67 @@
         state.uploadTarget = 'news';
         if (fileInput) fileInput.click();
       });
+      // Upload dedicato alla foto della notizia in modifica: non dipende
+      // dall'uploader condiviso delle altre sezioni del sito.
+      bindClick('uploadEditNewsFileBtn', () => {
+        document.getElementById('editArtImageFileInput')?.click();
+      });
+      const editPhotoFileInput = document.getElementById('editArtImageFileInput');
+      if (editPhotoFileInput) {
+        editPhotoFileInput.addEventListener('change', async () => {
+          const file = editPhotoFileInput.files?.[0];
+          if (!file) return;
+          const status = document.getElementById('editNewsPhotoStatus');
+          const showStatus = (message, isError = false) => {
+            if (!status) return;
+            status.textContent = message;
+            status.classList.remove('hidden', 'text-red-600', 'text-green-700');
+            status.classList.add(isError ? 'text-red-600' : 'text-green-700');
+          };
+          if (!file.type.startsWith('image/')) {
+            showStatus('seleziona un file immagine valido.', true);
+            editPhotoFileInput.value = '';
+            return;
+          }
+          showStatus('caricamento della foto in corso...');
+          const uploadButton = document.getElementById('uploadEditNewsFileBtn');
+          if (uploadButton) uploadButton.disabled = true;
+          try {
+            const publicUrl = await uploadImageToSupabaseStorage(file, 'news-images', 'articles');
+            const imageInput = document.getElementById('editArtImageInput');
+            const preview = document.getElementById('editNewsPhotoPreview');
+            const previewImg = document.getElementById('editNewsPhotoPreviewImg');
+            if (imageInput) imageInput.value = publicUrl;
+            if (previewImg) previewImg.src = publicUrl;
+            preview?.classList.remove('hidden');
+            showStatus('foto caricata. premi “salva modifiche” per applicarla alla notizia.');
+          } catch (error) {
+            showStatus(`errore durante il caricamento: ${error.message || 'controlla le impostazioni di Supabase Storage.'}`, true);
+          } finally {
+            if (uploadButton) uploadButton.disabled = false;
+            editPhotoFileInput.value = '';
+          }
+        });
+      }
+      bindClick('clearEditNewsPhotoBtn', () => {
+        const input = document.getElementById('editArtImageInput');
+        if (input) input.value = '';
+        document.getElementById('editNewsPhotoPreview')?.classList.add('hidden');
+      });
+      const editArtImageInput = document.getElementById('editArtImageInput');
+      if (editArtImageInput) {
+        editArtImageInput.addEventListener('input', () => {
+          const url = editArtImageInput.value.trim();
+          const preview = document.getElementById('editNewsPhotoPreviewImg');
+          const box = document.getElementById('editNewsPhotoPreview');
+          if (url && preview && box) {
+            preview.src = url;
+            box.classList.remove('hidden');
+          } else {
+            box?.classList.add('hidden');
+          }
+        });
+      }
       bindClick('changeHeroImgBtn', () => {
         state.uploadTarget = 'hero';
         if (fileInput) fileInput.click();
@@ -3576,6 +3674,14 @@
               if (imgInp) imgInp.value = publicUrl;
               if (prevImg) prevImg.src = publicUrl;
               document.getElementById('newNewsPhotoPreview')?.classList.remove('hidden');
+            } else if (state.uploadTarget === 'editNews') {
+              // Carica la foto anche durante la modifica di un articolo già pubblicato.
+              const publicUrl = await uploadImageToSupabaseStorage(file, 'news-images', 'articles');
+              const imgInp = document.getElementById('editArtImageInput');
+              const prevImg = document.getElementById('editNewsPhotoPreviewImg');
+              if (imgInp) imgInp.value = publicUrl;
+              if (prevImg) prevImg.src = publicUrl;
+              document.getElementById('editNewsPhotoPreview')?.classList.remove('hidden');
             } else if (state.uploadTarget === 'hero') {
               const publicUrl = await uploadImageToSupabaseStorage(file, 'site-media', 'hero');
               const { error } = await supabaseClient
@@ -3677,6 +3783,26 @@
           ta.focus();
         });
       }
+      bindClick('aiGenerateExcerptBtn', () => {
+        const body = document.getElementById('newsBodyInput')?.value || '';
+        const title = document.getElementById('newsTitleInput')?.value || '';
+        const excerptField = document.getElementById('newsExcerptInput');
+        const status = document.getElementById('aiExcerptStatusMsg');
+        if (!body.trim()) {
+          if (status) {
+            status.textContent = 'Inserisci prima il testo della notizia.';
+            status.classList.remove('hidden');
+          }
+          document.getElementById('newsBodyInput')?.focus();
+          return;
+        }
+        if (excerptField) excerptField.value = buildLocalSmartExcerpt(body, title);
+        if (status) {
+          status.textContent = '✓ Anteprima sintetica generata dal contenuto della notizia. Puoi modificarla prima di pubblicare.';
+          status.classList.remove('hidden');
+        }
+      });
+
       bindClick('previewNewsBtn', renderNewsLivePreview);
       bindClick('closePreviewBtn', () => {
         document.getElementById('newsPreviewBox')?.classList.add('hidden');
@@ -3803,6 +3929,7 @@
           const newCatLabel = catMeta ? catMeta.display : newCat;
           const newExcerpt = (document.getElementById('editArtExcerpt')?.value || '').trim();
           const newBody = (document.getElementById('editArtBody')?.value || '').trim();
+          const newImage = (document.getElementById('editArtImageInput')?.value || '').trim();
 
           const { error } = await supabaseClient
             .from('news')
@@ -3812,6 +3939,7 @@
               category_label: newCatLabel,
               excerpt: newExcerpt,
               body: newBody,
+              image_url: newImage || null,
               updated_at: new Date().toISOString()
             })
             .eq('id', id);
@@ -3822,6 +3950,7 @@
             art.categoryLabel = newCatLabel;
             art.excerpt = newExcerpt;
             art.body = newBody;
+            art.image = newImage;
             document.getElementById('editArticleModal')?.classList.add('hidden');
             renderManageNewsList();
             renderNewsGrid();
